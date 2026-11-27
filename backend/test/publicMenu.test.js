@@ -77,6 +77,54 @@ test('public Hero resolves only a tenant-owned available product in an active ca
   assert.equal(serializePublicRestaurant(await resolvePublicRestaurant(connection, 'cafe')).heroProduct, null);
 });
 
+test('combined public catalog uses one active tenant and the same category visibility as the menu', async () => {
+  const restaurantId = new mongoose.Types.ObjectId();
+  const category = { _id: new mongoose.Types.ObjectId(), name: 'Meals', slug: 'meals', sortOrder: 0 };
+  const product = { _id: new mongoose.Types.ObjectId(), categoryId: category._id, name: 'Lunch',
+    slug: 'lunch', price: 18, isFeatured: true };
+  let lookups = 0;
+  const connection = { readyState: 1, models: {
+    Restaurant: { findOne({ slug, status }) {
+      assert.deepEqual(status, { $ne: 'suspended' });
+      lookups++;
+      return { select: () => ({ lean: async () => slug === 'one'
+        ? { _id: restaurantId, slug, currency: 'EGP' } : null }) };
+    } },
+    Category: {
+      collection: { name: 'categories' },
+      find(filter) {
+        assert.deepEqual(filter, { restaurantId, isActive: true });
+        return { select() { return this; }, sort() { return this; }, skip() { return this; },
+          limit() { return this; }, lean: async () => [category] };
+      },
+      async countDocuments() { return 1; },
+    },
+    Product: { aggregate(pipeline) {
+      assert.deepEqual(pipeline[0].$match, { restaurantId, isAvailable: true });
+      assert.deepEqual(pipeline[3].$match.visibleCategory.$elemMatch, { restaurantId, isActive: true });
+      assert.deepEqual(pipeline.at(-1).$facet.featured, [
+        { $match: { isFeatured: true } }, { $sort: { name: 1, _id: 1 } }, { $limit: 5 },
+      ]);
+      return { option: async () => [{ products: [product], featured: [product], count: [{ value: 1 }] }] };
+    } },
+  } };
+  const server = createApp({ connection }).listen(0, '127.0.0.1');
+  try {
+    await new Promise(resolve => server.once('listening', resolve));
+    const path = `http://127.0.0.1:${server.address().port}/api/public/restaurants`;
+    const response = await fetch(path + '/one/catalog');
+    assert.equal(response.headers.get('cache-control'), 'no-store');
+    const result = await response.json();
+    assert.equal(lookups, 1);
+    assert.equal(result.categories.categories[0].id, String(category._id));
+    assert.equal(result.listing.products[0].price, 18);
+    assert.deepEqual(result.featured, result.listing.products);
+    assert.equal(result.heroProduct, null);
+    assert.equal((await fetch(path + '/other/catalog')).status, 404);
+    assert.equal((await fetch(path + '/one/catalog?restaurantId=other')).status, 400);
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
 test('public CORS is non-credentialed and does not change owner CORS', async () => {
   const server = createApp({ allowedOrigins: 'https://dashboard.example.test' })
     .listen(0, '127.0.0.1');

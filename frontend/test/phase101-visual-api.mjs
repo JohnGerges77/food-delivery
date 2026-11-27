@@ -196,6 +196,15 @@ createServer(async (request, response) => {
   const demo = slug === demoRestaurant.slug;
   const productList = demo ? demoProducts : cafe ? cafeProducts : products;
   const categoryList = demo ? demoCategories : cafe ? cafeCategories : categories;
+  if (suffix === "/catalog") {
+    const page = total => ({ page: 1, limit: 100, total, hasNext: false });
+    return response.writeHead(200).end(JSON.stringify({
+      categories: { categories: categoryList, pagination: page(categoryList.length) },
+      listing: { currency: "EGP", products: productList, pagination: page(productList.length) },
+      featured: productList.filter(item => item.isFeatured).slice(0, 5),
+      heroProduct: (cafe ? productList[0] : productList[1]) ?? null,
+    }));
+  }
   let listing = suffix === "/categories" ? categoryList : productList;
   if (suffix === "/products" && url.searchParams.has("categoryId")) {
     listing = listing.filter((item) => item.categoryId === url.searchParams.get("categoryId"));
@@ -206,7 +215,8 @@ createServer(async (request, response) => {
       ...(slug === restaurant.slug && brandingFixtures ? { branding: ownerBranding, heroImageUrl: ownerHero } : {}),
       ...(demo && entitlementFixtures ? { onlineOrderingEnabled: orderingEnabled,
         checkoutAvailability: orderingEnabled ? "available" : "menu-only" } : {}),
-      heroProductSelected: true, heroProduct: cafe ? productList[0] : productList[1],
+      heroProductSelected: true, heroProduct: url.searchParams.get("includeHero") === "false"
+        ? null : (cafe ? productList[0] : productList[1]) ?? null,
       whatsappOrderingAvailable: slug === "phase101-classic",
       socialLinks: { facebook: null, instagram: null, whatsapp: "https://wa.me/201000000000" },
     } } : {

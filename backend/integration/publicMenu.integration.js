@@ -99,6 +99,27 @@ test('public restaurant and menu API on savora_test', async (t) => {
       `${base}/api/public/restaurants/${slug}${path}`;
     const get = (slug, path = '', headers = {}) => fetch(publicUrl(slug, path), { headers });
 
+    await t.test('combined catalog preserves public lists and hero filtering across tenants', async () => {
+      await Restaurant.updateOne({ _id: a._id }, { $set: { heroProductId: visible1._id } });
+      const response = await get(a.slug, '/catalog');
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      const catalog = await response.json();
+      assert.deepEqual(catalog.categories, await (await get(a.slug, '/categories?limit=100')).json());
+      assert.deepEqual(catalog.listing, await (await get(a.slug, '/products?limit=100')).json());
+      assert.deepEqual(catalog.featured.map(p => p.id), [String(visible1._id)]);
+      assert.equal(catalog.heroProduct.id, String(visible1._id));
+      const { restaurant: summary } = await (await get(a.slug, '?includeHero=false')).json();
+      assert.equal(summary.heroProductSelected, true);
+      assert.equal(summary.heroProduct, null);
+      const other = await (await get(b.slug, '/catalog')).json();
+      assert.deepEqual(other.listing.products.map(p => p.id), [String(otherTenantProduct._id)]);
+      assert.equal(other.heroProduct, null);
+      assert.equal((await get(suspended.slug, '/catalog')).status, 404);
+      assert.equal((await get(a.slug, '/catalog?restaurantId=foreign')).status, 400);
+      await Restaurant.updateOne({ _id: a._id }, { $unset: { heroProductId: '' } });
+    });
+
     await t.test('product detail uses the tenant and visible category and returns only public data', async () => {
       const path = `/products/${visible1._id}`;
       const response = await get(a.slug, path);

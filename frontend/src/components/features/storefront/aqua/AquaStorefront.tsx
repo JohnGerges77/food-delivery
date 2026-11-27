@@ -122,5 +122,5 @@ export function AquaFooter() {
 }
 
 export function AquaFrame({ children, className, ...scope }: import("../StorefrontFrame").ThemeFrameProps) {
-  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><AquaNavbar />{children}<AquaFooter /></div>;
+  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><AquaNavbar />{children}</div>;
 }

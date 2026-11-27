@@ -17,15 +17,17 @@ export function HeroSection({ restaurant }: { restaurant: PublicRestaurant }) {
   const { href, orderingEnabled } = useStorefront();
   const ar = useLocale() === "ar";
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
-  const photo = [
+  const photos = [
     safePublicImage(restaurant.heroImageUrl),
     restaurant.slug === "savora-beta-demo" ? demoPhoto : null,
     safePublicImage(restaurant.heroProduct?.imageUrl || restaurant.heroProduct?.images[0]),
-  ].find((url) => url && !failedPhotos.includes(url));
+  ];
+  const photo = photos.find((url) => url && !failedPhotos.includes(url));
   const delivery = restaurant.deliverySettings.deliveryAvailable;
 
   return (
-    <section className={styles.hero} data-classic-hero data-photo={photo === demoPhoto ? "demo" : photo ? "tenant" : undefined}>
+    <section className={styles.hero} data-classic-hero data-photo-layout={photos.some(Boolean) ? "" : undefined}
+      data-photo={photo === demoPhoto ? "demo" : photo ? "tenant" : undefined}>
       {photo && <div className={styles.visual} aria-hidden="true">
         {photo === demoPhoto ? <picture>
           <source media="(max-width: 899px)" srcSet={demoMobilePhoto} />

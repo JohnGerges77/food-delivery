@@ -4,6 +4,9 @@ import { createApp } from './app.js';
 import { connectDB } from './config/db.js';
 import { inspectConnectionIndexes } from './cli/check-indexes.js';
 import { betaWhatsAppPolicy } from './services/whatsappOrdering.js';
+import { createPublicTimingMiddleware, markExpressDispatch, recordPublicTiming,
+  timePublicOperation, watchPublicMongoClient } from './observability/publicTiming.js';
+import { performance } from 'node:perf_hooks';
 
 const STAGING_BRANCH = 'codex/savora-staging-preview';
 
@@ -94,8 +97,10 @@ export function createVercelEntry({ env = process.env, connection = mongoose.con
   let connecting;
   let inspecting;
   let checkedDatabase;
+  entry.use(createPublicTimingMiddleware());
   entry.use(async (req, res) => {
     try {
+      const startup = performance.now();
       const config = vercelConfig(env);
       const verifyDatabase = () => {
         if (connection.readyState !== 1 || connection.db?.databaseName !== config.databaseName) {
@@ -105,12 +110,12 @@ export function createVercelEntry({ env = process.env, connection = mongoose.con
       if (connection.readyState === 1) verifyDatabase();
       else {
         connecting ??= connect(config.mongoUri, { maxPoolSize: 5,
-          autoIndex: false, autoCreate: false })
+          autoIndex: false, autoCreate: false, monitorCommands: true }, watchPublicMongoClient)
           .then(verifyDatabase).catch(async (error) => {
             await disconnect();
             throw error;
           }).finally(() => { connecting = undefined; });
-        await connecting;
+        await timePublicOperation('mongo_connect', () => connecting);
       }
       verifyDatabase();
       if (config.databaseName === 'savora_beta' && checkedDatabase !== connection.db) {
@@ -120,9 +125,12 @@ export function createVercelEntry({ env = process.env, connection = mongoose.con
           if (findings.length || connection.db !== database) throw new Error('Beta indexes require review');
           checkedDatabase = database;
         }).finally(() => { inspecting = undefined; });
-        await inspecting;
+        await timePublicOperation('index_readiness', () => inspecting);
       }
       verifyDatabase();
+      recordPublicTiming('db_ready', performance.now() - startup);
+      const initialize = !app;
+      const appStart = performance.now();
       app ??= makeApp({ connection, env, allowedOrigins: config.allowedOrigins,
         secureCookies: true, trustProxyHops: 0, mediaStorage: null,
         checkoutEnabled: config.checkoutEnabled,
@@ -130,6 +138,8 @@ export function createVercelEntry({ env = process.env, connection = mongoose.con
           checkoutAllowedOrigins: config.allowedOrigins.split(','), checkoutLimit: 10,
           betaCheckout: true,
           betaWhatsAppTargets: betaWhatsAppPolicy(env.SAVORA_BETA_WHATSAPP_TARGETS) } : {}) });
+      if (initialize) recordPublicTiming('app_init', performance.now() - appStart);
+      markExpressDispatch();
       app(req, res);
     } catch {
       res.status(503).json({ error: 'Service unavailable' });

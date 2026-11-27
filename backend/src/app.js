@@ -16,6 +16,7 @@ import { CheckoutConflict, CheckoutUnavailable, InvalidCheckout } from './servic
 import { OnlineOrderingDisabled } from './services/restaurantOrdering.js';
 import { createMediaStorage, storageConfig } from './services/mediaStorage.js';
 import { InvalidMedia, MediaConflict, MediaIndexesUnavailable } from './services/ownerMedia.js';
+import { markPublicHandler } from './observability/publicTiming.js';
 
 export function handleApiError(error, _req, res, _next) {
   if (error instanceof InvalidAdminInput) return res.status(400).json({ error: 'Invalid admin input' });
@@ -83,6 +84,7 @@ export function createApp(options) {
   app.use('/api/owner', createOwnerRouter({ ...options, mediaStorage }));
   app.use('/api/public', createPublicRouter({ ...options, mediaStorage }));
   app.get('/api/health', (_req, res) => {
+    markPublicHandler();
     if (connection.readyState !== 1) {
       return res.status(503).json({ status: 'unavailable' });
     }

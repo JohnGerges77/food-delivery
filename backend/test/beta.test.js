@@ -83,8 +83,8 @@ test('pre-existing wrong connection is never reused; effective name is checked o
 });
 
 test('Production startup shares one connect; constructs app only after beta identity is verified', async () => {
-  const connection = { readyState: 0 }; let connects = 0; let constructions = 0;
-  const app = createVercelEntry({ env: valid, connection, checkIndexes: async () => [], connect: async () => {
+  const connection = { readyState: 0 }; let connects = 0; let constructions = 0; let inspections = 0;
+  const app = createVercelEntry({ env: valid, connection, checkIndexes: async () => { inspections++; return []; }, connect: async () => {
     connects++; await new Promise(resolve => setTimeout(resolve, 10));
     connection.readyState = 1; connection.db = { databaseName: 'savora_beta' };
   }, makeApp: options => {
@@ -97,6 +97,17 @@ test('Production startup shares one connect; constructs app only after beta iden
     const results = await Promise.all([fetch(base + '/api/health'), fetch(base + '/api/health')]);
     assert.deepEqual(results.map(r => r.status), [200, 200]);
     assert.equal(connects, 1); assert.equal(constructions, 1);
+    assert.equal(inspections, 1);
+    for (const response of results) {
+      const timings = response.headers.get('server-timing');
+      assert.match(timings, /mongo_connect;dur=/);
+      assert.match(timings, /db_ready;dur=/);
+      assert.match(timings, /serialize;dur=/);
+      assert.doesNotMatch(timings, /savora_beta|mongodb|localhost/);
+    }
+    const warm = await fetch(base + '/api/health');
+    assert.doesNotMatch(warm.headers.get('server-timing'), /mongo_connect|index_readiness/);
+    assert.equal(inspections, 1);
     assert.equal((await fetch(base + '/api/owner/restaurant')).status, 401);
     assert.equal((await fetch(base + '/api/admin/restaurants')).status, 401);
     connection.db.databaseName = 'savora_staging';

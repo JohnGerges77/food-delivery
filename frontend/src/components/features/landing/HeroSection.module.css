@@ -32,7 +32,7 @@
   padding: clamp(44px, 6vw, 104px) clamp(20px, 5.4vw, 84px);
 }
 .copy { width: min(100%, 35rem); }
-.hero[data-photo] .copy { max-width: 42%; }
+.hero[data-photo-layout] .copy { max-width: 42%; }
 .hero h1 {
   max-width: 13ch;
   font-size: clamp(3rem, 5.75vw, 7rem);
@@ -84,9 +84,9 @@
 
 @media (max-width: 899px) {
   .inner { min-height: auto; }
-  .hero[data-photo] .inner { padding-block-start: clamp(232px, 53vw, 415px); }
-  .hero[data-photo] .copy { max-width: none; }
-  .hero[data-photo] .visual { inset-block-end: auto; height: clamp(360px, 68vw, 580px); }
+  .hero[data-photo-layout] .inner { padding-block-start: clamp(232px, 53vw, 415px); }
+  .hero[data-photo-layout] .copy { max-width: none; }
+  .hero[data-photo-layout] .visual { inset-block-end: auto; height: clamp(360px, 68vw, 580px); }
   .hero[data-photo="demo"] .visual img { object-position: 76% center; }
   .hero .visual::after, .hero:dir(rtl) .visual::after {
     background: linear-gradient(to bottom, transparent 22%, rgb(13 13 13 / .27) 39%, var(--sf-background) 88%);

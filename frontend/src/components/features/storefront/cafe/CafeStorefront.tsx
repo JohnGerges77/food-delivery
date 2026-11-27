@@ -127,5 +127,5 @@ export function CafeFooter() {
   return <footer className={styles.footer}><div className={styles.footerTop}><strong>{restaurant.name}</strong><nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}><Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link><Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link><Link href={href("/#contact")}>{ar ? "تواصل معنا" : "Contact"}</Link></nav></div><div className={styles.footerBottom}><span>© {new Date().getFullYear()} {restaurant.name}</span>{restaurant.address && <span>{restaurant.address}</span>}</div></footer>;
 }
 export function CafeFrame({ children, className, ...scope }: import("../StorefrontFrame").ThemeFrameProps) {
-  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><CafeNavbar />{children}<CafeFooter /></div>;
+  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><CafeNavbar />{children}</div>;
 }

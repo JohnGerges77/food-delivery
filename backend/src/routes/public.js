@@ -1,7 +1,8 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import { findPublicProduct, listPublicCategories, listPublicProducts, resolvePublicRestaurant,
-  serializePublicRestaurant } from '../services/publicMenu.js';
+import { findPublicProduct, InvalidPublicRequest, listPublicCatalog, listPublicCategories, listPublicProducts,
+  resolvePublicRestaurant, serializePublicRestaurant } from '../services/publicMenu.js';
+import { markPublicHandler, timePublicDto } from '../observability/publicTiming.js';
 import { createGuestOrder, betaCheckoutBody } from '../services/guestCheckout.js';
 import { publicMedia } from '../services/ownerMedia.js';
 
@@ -36,6 +37,7 @@ export function createPublicRouter({ connection = mongoose.connection, mediaStor
   router.use((req, res, next) => {
     res.set('Access-Control-Allow-Origin', '*');
     res.set('Cache-Control', 'no-store');
+    markPublicHandler();
     if (req.method !== 'OPTIONS') return next();
     if (!['GET', 'HEAD', 'POST'].includes(req.get('Access-Control-Request-Method'))) {
       return res.sendStatus(405);
@@ -46,8 +48,14 @@ export function createPublicRouter({ connection = mongoose.connection, mediaStor
   });
 
   router.get('/restaurants/:slug', async (req, res) => {
-    const restaurant = await resolvePublicRestaurant(connection, req.params.slug);
-    res.json({ restaurant: serializePublicRestaurant(restaurant, { checkoutEnabled, betaWhatsAppTargets: betaTargets }) });
+    const restaurant = await resolvePublicRestaurant(connection, req.params.slug, { includeHero: req.query.includeHero !== 'false' });
+    res.json({ restaurant: timePublicDto(() => serializePublicRestaurant(restaurant, { checkoutEnabled, betaWhatsAppTargets: betaTargets })) });
+  });
+
+  router.get('/restaurants/:slug/catalog', async (req, res) => {
+    if (Object.keys(req.query).length) throw new InvalidPublicRequest();
+    const restaurant = await resolvePublicRestaurant(connection, req.params.slug, { includeHero: false });
+    res.json(await listPublicCatalog(connection, restaurant));
   });
 
   router.get('/restaurants/:slug/categories', async (req, res) => {

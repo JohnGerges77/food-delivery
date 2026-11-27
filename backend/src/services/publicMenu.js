@@ -3,6 +3,7 @@ import RestaurantSchema from '../models/Restaurant.js';
 import CategorySchema from '../models/Category.js';
 import ProductSchema from '../models/Product.js';
 import { effectiveOrdering } from './restaurantOrdering.js';
+import { timeMongoRead, timePublicDto, timePublicOperation } from '../observability/publicTiming.js';
 
 export class InvalidPublicRequest extends Error {
   constructor() { super('Invalid public request'); }
@@ -126,54 +127,72 @@ function modelsFor(connection) {
 
 export async function resolvePublicRestaurant(connection, slug, { includeHero = true } = {}) {
   const normalized = normalizePublicSlug(slug);
-  const { Restaurant, Product, Category } = modelsFor(connection);
-  const restaurant = await Restaurant.findOne({ slug: normalized, status: { $ne: 'suspended' } })
+  const { Restaurant } = modelsFor(connection);
+  const restaurant = await timePublicOperation('restaurant', () => timeMongoRead(() =>
+    Restaurant.findOne({ slug: normalized, status: { $ne: 'suspended' } })
     .select('_id name slug status onlineOrderingEnabled storefrontTheme heroProductId heroImageUrl description logoUrl aboutImageUrl currency phone contactEmail address openingHours deliverySettings socialLinks branding')
-    .lean();
+    .lean()));
   if (!restaurant) throw new PublicRestaurantNotFound();
-  if (includeHero && restaurant.heroProductId) {
-    const product = await Product.findOne({ _id: restaurant.heroProductId,
-      restaurantId: restaurant._id, isAvailable: true }).lean();
-    if (product && (!product.variants?.length || product.variants.some((v) => v.isAvailable)) && await Category.exists({ _id: product.categoryId,
-      restaurantId: restaurant._id, isActive: true })) {
-      restaurant.heroProduct = serializePublicProduct(product);
-    }
-  }
+  const hero = includeHero && await publicHeroProduct(connection, restaurant);
+  if (hero) restaurant.heroProduct = hero;
   return restaurant;
+}
+
+async function publicHeroProduct(connection, restaurant) {
+  if (!restaurant.heroProductId) return null;
+  const { Product, Category } = modelsFor(connection);
+  return timePublicOperation('hero', async () => {
+    const product = await timeMongoRead(() => Product.findOne({ _id: restaurant.heroProductId,
+      restaurantId: restaurant._id, isAvailable: true }).lean());
+    if (!product || (product.variants?.length && !product.variants.some((v) => v.isAvailable))) return null;
+    const visible = await timeMongoRead(() => Category.exists({ _id: product.categoryId,
+      restaurantId: restaurant._id, isActive: true }));
+    return visible ? timePublicDto(() => serializePublicProduct(product)) : null;
+  });
+}
+
+export async function listPublicCatalog(connection, restaurant) {
+  const [categories, { featured, ...listing }, heroProduct] = await Promise.all([
+    listPublicCategories(connection, restaurant, { limit: '100' }),
+    listPublicProducts(connection, restaurant, { limit: '100' }, { includeFeatured: true }),
+    publicHeroProduct(connection, restaurant),
+  ]);
+  return { categories, listing, featured, heroProduct };
 }
 
 export async function findPublicProduct(connection, restaurant, id) {
   if (!OBJECT_ID.test(id)) throw new PublicRestaurantNotFound();
   const { Product, Category } = modelsFor(connection);
-  const product = await Product.findOne({ _id: id, restaurantId: restaurant._id, isAvailable: true,
+  const product = await timePublicOperation('product', () => timeMongoRead(() => Product.findOne({ _id: id, restaurantId: restaurant._id, isAvailable: true,
     $or: [{ 'variants.0': { $exists: false } }, { variants: { $elemMatch: { isAvailable: true } } }],
-  }).select('_id categoryId name slug description price oldPrice imageUrl images isFeatured preparationTime calories variants').lean();
+  }).select('_id categoryId name slug description price oldPrice imageUrl images isFeatured preparationTime calories variants').lean()));
   if (!product) throw new PublicRestaurantNotFound();
-  const category = await Category.findOne({ _id: product.categoryId, restaurantId: restaurant._id, isActive: true })
-    .select('_id name slug description imageUrl sortOrder').lean();
+  const category = await timePublicOperation('category', () => timeMongoRead(() =>
+    Category.findOne({ _id: product.categoryId, restaurantId: restaurant._id, isActive: true })
+      .select('_id name slug description imageUrl sortOrder').lean()));
   if (!category) throw new PublicRestaurantNotFound();
-  return { product: serializePublicProduct(product), category: serializePublicCategory(category) };
+  return timePublicDto(() => ({ product: serializePublicProduct(product), category: serializePublicCategory(category) }));
 }
 
 export async function listPublicCategories(connection, restaurant, query) {
   const { page, limit } = parsePublicCategoriesQuery(query);
   const { Category } = modelsFor(connection);
   const criteria = { restaurantId: restaurant._id, isActive: true };
-  const [categories, total] = await Promise.all([
-    Category.find(criteria).select('_id name slug description imageUrl sortOrder')
-      .sort({ sortOrder: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
-    Category.countDocuments(criteria),
-  ]);
-  return { categories: categories.map(serializePublicCategory),
-    pagination: { page, limit, total, hasNext: page * limit < total } };
+  const [categories, total] = await timePublicOperation('categories', () => Promise.all([
+    timeMongoRead(() => Category.find(criteria).select('_id name slug description imageUrl sortOrder')
+      .sort({ sortOrder: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean()),
+    timeMongoRead(() => Category.countDocuments(criteria)),
+  ]));
+  return timePublicDto(() => ({ categories: categories.map(serializePublicCategory),
+    pagination: { page, limit, total, hasNext: page * limit < total } }));
 }
 
-export async function listPublicProducts(connection, restaurant, query) {
+export async function listPublicProducts(connection, restaurant, query, { includeFeatured = false } = {}) {
   const { page, limit, sort, filters } = parsePublicProductsQuery(query);
   const { Category, Product } = modelsFor(connection);
   const descending = sort.startsWith('-');
   const field = descending ? sort.slice(1) : sort;
-  const [result] = await Product.aggregate([
+  const [result] = await timePublicOperation('products', () => timeMongoRead(() => Product.aggregate([
     { $match: { restaurantId: restaurant._id, isAvailable: true, ...filters } },
     { $match: { $or: [{ 'variants.0': { $exists: false } }, { variants: { $elemMatch: { isAvailable: true } } }] } },
     { $lookup: { from: Category.collection.name, localField: 'categoryId',
@@ -192,9 +211,14 @@ export async function listPublicProducts(connection, restaurant, query) {
         { $skip: (page - 1) * limit }, { $limit: limit },
       ],
       count: [{ $count: 'value' }],
+      ...(includeFeatured ? { featured: [
+        { $match: { isFeatured: true } }, { $sort: { name: 1, _id: 1 } }, { $limit: 5 },
+      ] } : {}),
     } },
-  ]).option({ maxTimeMS: 5000 });
+  ]).option({ maxTimeMS: 5000 })));
   const total = result.count[0]?.value ?? 0;
-  return { currency: restaurant.currency, products: result.products.map(serializePublicProduct),
-    pagination: { page, limit, total, hasNext: page * limit < total } };
+  return timePublicDto(() => ({ currency: restaurant.currency, products: result.products.map(serializePublicProduct),
+    pagination: { page, limit, total, hasNext: page * limit < total },
+    ...(includeFeatured ? { featured: result.featured.map(serializePublicProduct) } : {}),
+  }));
 }

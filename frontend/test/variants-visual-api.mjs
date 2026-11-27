@@ -13,6 +13,12 @@ createServer((req,res)=>{
   const [,theme,path]=match;const slug=`variant-${theme}`;
   const restaurant={name:`Variants ${theme}`,slug,storefrontTheme:`savora-${theme}`,description:'Local verification',logoUrl:null,currency:'EGP',phone:null,contactEmail:null,address:null,openingHours:null,deliverySettings:{deliveryFee:5,minimumOrder:0,estimatedDeliveryTime:null,deliveryAvailable:true},socialLinks:{facebook:null,instagram:null,whatsapp:'https://wa.me/201000000000'},branding:{brandName:null,primaryColor:null}};
   if(!path)res.end(JSON.stringify({restaurant}));
+  else if(path==='/catalog')res.end(JSON.stringify({
+    categories:{categories:[{id:categoryId,name:'Meals',slug:'meals',description:null,imageUrl:null,sortOrder:0}],
+      pagination:{page:1,limit:100,total:1,hasNext:false}},
+    listing:{currency:'EGP',products,pagination:{page:1,limit:100,total:products.length,hasNext:false}},
+    featured:products.filter(p=>p.isFeatured),heroProduct:null,
+  }));
   else if(path==='/categories')res.end(JSON.stringify({categories:[{id:categoryId,name:'Meals',slug:'meals',description:null,imageUrl:null,sortOrder:0}],pagination:{page:1,limit:100,total:1,hasNext:false}}));
   else if(path==='/products'){const list=url.searchParams.get('isFeatured')==='true'?products.filter(p=>p.isFeatured):products;res.end(JSON.stringify({currency:'EGP',products:list,pagination:{page:1,limit:100,total:list.length,hasNext:false}}));}
   else if(path.startsWith('/products/')){const product=products.find(p=>p.id===path.slice(10));res.writeHead(product?200:404).end(JSON.stringify({product,category:{id:categoryId,name:'Meals',slug:'meals',description:null,imageUrl:null,sortOrder:0}}));}

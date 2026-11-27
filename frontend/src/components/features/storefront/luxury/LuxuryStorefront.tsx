@@ -121,5 +121,5 @@ export function LuxuryFooter() {
   return <footer className={styles.footer}><div className={styles.footerTop}><strong>{restaurant.name}</strong><nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}><Link href={href("/")}>{ar ? "الرئيسية" : "Home"}</Link><Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link><Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link>{orderingEnabled && <Link href={href("/cart")}>{ar ? "السلة" : "Cart"}</Link>}</nav></div><div className={styles.footerBottom}><span>© {new Date().getFullYear()} {restaurant.name}</span>{restaurant.address && <span>{restaurant.address}</span>}</div></footer>;
 }
 export function LuxuryFrame({ children, className, ...scope }: import("../StorefrontFrame").ThemeFrameProps) {
-  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><LuxuryNavbar />{children}<LuxuryFooter /></div>;
+  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><LuxuryNavbar />{children}</div>;
 }

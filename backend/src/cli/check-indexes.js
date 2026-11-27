@@ -51,8 +51,8 @@ export async function ensureModelIndexes(model, {
 
 // Read-only inspection of an already verified connection; never builds or drops indexes.
 export async function inspectConnectionIndexes(connection) {
-  const findings = [];
-  for (const model of MODELS) {
+  // Keep the same fail-closed readiness check while sharing the independent reads over the pool.
+  const results = await Promise.allSettled(MODELS.map(async (model) => {
     let actual;
     try {
       actual = await connection.db.collection(model.collection.collectionName)
@@ -61,11 +61,13 @@ export async function inspectConnectionIndexes(connection) {
       if (error.codeName !== 'NamespaceNotFound') throw error;
       actual = [];
     }
-    for (const finding of compareIndexes(model.schema.indexes(), actual)) {
-      findings.push({ collection: model.collection.collectionName, ...finding });
-    }
-  }
-  return findings;
+    return compareIndexes(model.schema.indexes(), actual)
+      .map(finding => ({ collection: model.collection.collectionName, ...finding }));
+  }));
+  return results.flatMap(result => {
+    if (result.status === 'rejected') throw result.reason;
+    return result.value;
+  });
 }
 
 export async function inspectIndexes(uri, expectedDatabase) {

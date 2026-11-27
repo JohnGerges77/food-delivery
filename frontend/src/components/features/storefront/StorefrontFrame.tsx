@@ -20,13 +20,25 @@ const noCategories: PublicCategory[] = [];
 export type ThemeFrameProps = ComponentProps<"div"> & { children: ReactNode };
 
 function ClassicFrame({ children, ...scope }: ThemeFrameProps) {
-  return <div {...scope}><PublicNavbar />{children}<Footer /></div>;
+  return <div {...scope}><PublicNavbar />{children}</div>;
 }
 
 const frames = {
   "savora-classic": ClassicFrame, "savora-aqua": AquaFrame,
   "savora-cafe": CafeFrame, "savora-luxury": LuxuryFrame,
 };
+
+const footers = {
+  "savora-classic": Footer,
+  "savora-aqua": dynamic(() => import("./aqua/AquaStorefront").then((m) => m.AquaFooter)),
+  "savora-cafe": dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeFooter)),
+  "savora-luxury": dynamic(() => import("./luxury/LuxuryStorefront").then((m) => m.LuxuryFooter)),
+};
+
+export function StorefrontFooter({ theme }: { theme: keyof typeof footers }) {
+  const Footer = footers[theme];
+  return <Footer />;
+}
 
 export function StorefrontFrame({ initialRestaurant, basePath, children }: {
   initialRestaurant: PublicRestaurant; basePath: string; children: ReactNode;

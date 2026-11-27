@@ -2,19 +2,20 @@ import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { cache, Suspense, type ReactNode } from "react";
-import { PublicMenuError, getAllPublicCategories, getPublicProductDetail, getPublicProducts,
-  getPublicRestaurant, localPreviewSlug, validateStorefrontSlug, selectOffers } from "@/services/public-menu";
+import { PublicMenuError, getPublicCatalog, getPublicProductDetail, getPublicRestaurant, localPreviewSlug,
+  validateStorefrontSlug, type PublicCategory, type PublicRestaurant } from "@/services/public-menu";
 import { createPublicCatalogCache } from "@/services/public-catalog-cache";
 import { storefrontCheckoutAvailability } from "@/services/guest-checkout-service";
 import { resolveStorefrontTheme } from "@/lib/storefront-theme";
 import { HeroSection } from "@/components/features/landing/HeroSection";
-import { StorefrontFrame, StorefrontPageScope } from "./StorefrontFrame";
+import { safePublicImage } from "@/lib/public-menu-presentation";
+import { StorefrontFooter, StorefrontFrame, StorefrontPageScope } from "./StorefrontFrame";
 import { StorefrontContent } from "./StorefrontContent";
 
 export type StorefrontPage = "home" | "menu" | "product" | "cart" | "checkout" | "about";
 
 const isBeta = () => process.env.VERCEL_ENV === "production" && process.env.SAVORA_DEPLOYMENT_MODE === "beta";
-const storefrontRestaurant = cache(getPublicRestaurant);
+const storefrontRestaurant = cache((slug: string, locale: string) => getPublicRestaurant(slug, locale, { includeHero: false }));
 const readCatalog = createPublicCatalogCache();
 
 function resolveSlug(slug?: string) {
@@ -62,31 +63,38 @@ export async function StorefrontLayout({ slug, children }: { slug?: string; chil
   return <StorefrontFrame initialRestaurant={restaurant} basePath={slug ? `/r/${resolved}` : ""}>{children}</StorefrontFrame>;
 }
 
-function loadMenu(slug: string, locale: string) {
-  return Promise.all([
-    readCatalog([slug, locale, "categories"], () => getAllPublicCategories(slug, locale)),
-    readCatalog([slug, locale, "products"], () => getPublicProducts(slug, 1, { locale })),
-  ]);
-}
-
-async function CatalogPage({ page, restaurant, basePath, menu, featured }: {
-  page: "home" | "menu";
-  restaurant: Awaited<ReturnType<typeof getStorefrontRestaurant>>;
-  basePath: string;
-  menu: ReturnType<typeof loadMenu>;
-  featured: ReturnType<typeof getPublicProducts> | null;
+function CompletedPage({ restaurant, basePath, categories, children }: {
+  restaurant: PublicRestaurant; basePath: string; categories?: PublicCategory[]; children: ReactNode;
 }) {
-  const [[categories, listing], offers] = await Promise.all([menu, featured]).catch(unavailable);
   return <StorefrontPageScope restaurant={restaurant} basePath={basePath} categories={categories}>
-    {page === "home"
-      ? <StorefrontContent page="home" initialProducts={listing.products} offers={selectOffers(offers?.products ?? [])} />
-      : <StorefrontContent page="menu" initialProducts={listing.products} initialPagination={listing.pagination} />}
+    {children}
+    <StorefrontFooter theme={resolveStorefrontTheme(restaurant)} />
   </StorefrontPageScope>;
 }
 
-export async function StorefrontLoading() {
+async function CatalogPage({ page, restaurant, basePath, catalog }: {
+  page: "home" | "menu";
+  restaurant: PublicRestaurant;
+  basePath: string;
+  catalog: ReturnType<typeof getPublicCatalog>;
+}) {
+  const { categories, listing, featured, heroProduct } = await catalog.catch(unavailable);
+  if (page === "menu") return <CompletedPage restaurant={restaurant} basePath={basePath} categories={categories}>
+    <StorefrontContent page="menu" initialProducts={listing.products} initialPagination={listing.pagination} />
+  </CompletedPage>;
+
+  const home = { ...restaurant, heroProduct: restaurant.heroProductSelected ? heroProduct : null };
+  const content = <StorefrontContent page="home" initialProducts={listing.products} offers={featured} />;
+  return <CompletedPage restaurant={home} basePath={basePath} categories={categories}>
+    {resolveStorefrontTheme(home) === "savora-classic"
+      ? <main><HeroSection restaurant={home} />{content}</main>
+      : content}
+  </CompletedPage>;
+}
+
+export async function StorefrontLoading({ compact = false }: { compact?: boolean } = {}) {
   const ar = (await getLocale()) === "ar";
-  return <div role="status" aria-busy="true" className="min-h-[45vh] px-4 py-16 text-[color:var(--sf-text-muted)] sm:px-8">
+  return <div role="status" aria-busy="true" className={`px-4 py-16 text-[color:var(--sf-text-muted)] sm:px-8 ${compact ? "" : "min-h-[100svh]"}`}>
     <div className="mx-auto max-w-7xl">
       <span className="block w-fit border-b-2 border-[color:var(--sf-primary)] pb-2 text-sm">{ar ? "جاري التحميل…" : "Loading…"}</span>
     </div>
@@ -101,32 +109,32 @@ export async function StorefrontView({ slug, page, productId }: {
   const basePath = slug ? `/r/${resolved}` : "";
   const locale = await getLocale();
   const restaurantRequest = getStorefrontRestaurant(resolved, locale);
-  const menu = page === "home" || page === "menu" ? loadMenu(resolved, locale) : null;
-  const featured = page === "home" ? readCatalog([resolved, locale, "featured"],
-    () => getPublicProducts(resolved, 1, { locale, isFeatured: true, limit: 5 })) : null;
+  const catalog = page === "home" || page === "menu" ? readCatalog([resolved, locale, "catalog"],
+    () => getPublicCatalog(resolved, locale)) : null;
   const detail = page === "product" && productId ? readCatalog([resolved, locale, "product", productId.toLowerCase()],
     () => getPublicProductDetail(resolved, productId, locale)) : null;
   // These requests start in parallel. A failed live tenant check can end this render early.
-  void menu?.catch(() => {});
-  void featured?.catch(() => {});
+  void catalog?.catch(() => {});
   void detail?.catch(() => {});
   const restaurant = await restaurantRequest;
 
-  if (page === "home" && menu && resolveStorefrontTheme(restaurant) === "savora-classic") {
-    return <main>
-      <StorefrontPageScope restaurant={restaurant} basePath={basePath}><HeroSection restaurant={restaurant} /></StorefrontPageScope>
-      <Suspense fallback={<StorefrontLoading />}>
-        <CatalogPage page={page} restaurant={restaurant} basePath={basePath} menu={menu} featured={featured} />
-      </Suspense>
-    </main>;
-  }
-  if (menu && (page === "home" || page === "menu")) {
-    return await CatalogPage({ page, restaurant, basePath, menu, featured });
+  if (catalog && (page === "home" || page === "menu")) {
+    const canPaintHero = page === "home" && resolveStorefrontTheme(restaurant) === "savora-classic" &&
+      (Boolean(safePublicImage(restaurant.heroImageUrl)) || restaurant.slug === "savora-beta-demo" || !restaurant.heroProductSelected);
+    if (!canPaintHero) return await CatalogPage({ page, restaurant, basePath, catalog });
+
+    // Paint the same above-the-fold hero while the catalog is pending. Reveal
+    // the complete page and its footer in a single boundary.
+    return <Suspense fallback={<StorefrontPageScope restaurant={restaurant} basePath={basePath}>
+      <main><HeroSection restaurant={restaurant} /><StorefrontLoading compact /></main>
+    </StorefrontPageScope>}>
+      <CatalogPage page={page} restaurant={restaurant} basePath={basePath} catalog={catalog} />
+    </Suspense>;
   }
   if (page === "product") {
     if (!detail) notFound();
     const { product, category } = await detail.catch(unavailable);
-    return <StorefrontPageScope restaurant={restaurant} basePath={basePath} categories={[category]}><StorefrontContent page={page} product={product} /></StorefrontPageScope>;
+    return <CompletedPage restaurant={restaurant} basePath={basePath} categories={[category]}><StorefrontContent page={page} product={product} /></CompletedPage>;
   }
 
   if (page === "cart" || page === "checkout") {
@@ -135,9 +143,9 @@ export async function StorefrontView({ slug, page, productId }: {
       process.env.SAVORA_BETA_CHECKOUT_ENABLED === "true", restaurant.deliverySettings.deliveryAvailable,
       restaurant.onlineOrderingEnabled, restaurant.checkoutAvailability);
     if (checkoutAvailability === "menu-only") redirect(`/${locale}${basePath}/menu`);
-    return <StorefrontPageScope restaurant={restaurant} basePath={basePath}>
+    return <CompletedPage restaurant={restaurant} basePath={basePath}>
       <StorefrontContent page={page} beta={beta} checkoutAvailability={checkoutAvailability} />
-    </StorefrontPageScope>;
+    </CompletedPage>;
   }
-  return <StorefrontPageScope restaurant={restaurant} basePath={basePath}><StorefrontContent page="about" /></StorefrontPageScope>;
+  return <CompletedPage restaurant={restaurant} basePath={basePath}><StorefrontContent page="about" /></CompletedPage>;
 }

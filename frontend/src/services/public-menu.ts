@@ -28,6 +28,8 @@ export type PublicProduct = { id: string; categoryId: string; name: string; slug
 export type PublicPage = { page: number; limit: number; total: number; hasNext: boolean };
 export type PublicCategoriesResponse = { categories: PublicCategory[]; pagination: PublicPage };
 export type PublicProductsResponse = { currency: string; products: PublicProduct[]; pagination: PublicPage };
+type PublicCatalogResponse = { categories: PublicCategoriesResponse; listing: PublicProductsResponse;
+  featured: PublicProduct[]; heroProduct: PublicProduct | null };
 
 export function selectOffers(products: PublicProduct[]): PublicProduct[] {
   return products.filter((product) => product.isFeatured).slice(0, 5);
@@ -82,8 +84,9 @@ async function request<T>(slug: string, suffix = "", params?: URLSearchParams): 
   catch { throw new PublicMenuError(null, "Invalid menu response"); }
 }
 
-export async function getPublicRestaurant(slug: string, locale = "en"): Promise<PublicRestaurant> {
-  const data = await request<{ restaurant: PublicRestaurant }>(slug);
+export async function getPublicRestaurant(slug: string, locale = "en", { includeHero = true } = {}): Promise<PublicRestaurant> {
+  const params = includeHero ? undefined : new URLSearchParams({ includeHero: "false" });
+  const data = await request<{ restaurant: PublicRestaurant }>(slug, "", params);
   if (!data?.restaurant || data.restaurant.slug !== validateStorefrontSlug(slug)) throw new PublicMenuError(null, "Invalid restaurant response");
   const restaurant = data.restaurant;
   return { ...restaurant, ...(typeof restaurant.name === "string" ? { name: westernDigits(restaurant.name) } : {}),
@@ -108,13 +111,16 @@ function presentProduct(product: PublicProduct, text: ReturnType<typeof demoCata
     } : {}),
   };
 }
+function presentCategory(category: PublicCategory, text: ReturnType<typeof demoCatalogText>): PublicCategory {
+  return { ...category, name: text?.category(category.slug) ?? presentText(category.name),
+    description: presentText(category.description) };
+}
+
 export function getPublicCategories(slug: string, page = 1, locale = "en") {
   return request<PublicCategoriesResponse>(slug, "/categories", new URLSearchParams({ page: String(page), limit: "100" }))
     .then((result) => {
       const text = demoCatalogText(validateStorefrontSlug(slug), locale);
-      return { ...result, categories: result.categories.map((category) => ({ ...category,
-        name: text?.category(category.slug) ?? presentText(category.name),
-        description: presentText(category.description) })) };
+      return { ...result, categories: result.categories.map((category) => presentCategory(category, text)) };
     });
 }
 export function getPublicProducts(slug: string, page = 1, options: { categoryId?: string; isFeatured?: boolean; sort?: string; locale?: string; limit?: number } = {}) {
@@ -129,14 +135,26 @@ export function getPublicProducts(slug: string, page = 1, options: { categoryId?
     });
 }
 
-export async function getAllPublicCategories(slug: string, locale = "en"): Promise<PublicCategory[]> {
+export async function getAllPublicCategories(slug: string, locale = "en",
+  initial?: PublicCategoriesResponse): Promise<PublicCategory[]> {
   const categories: PublicCategory[] = [];
   for (let page = 1; page <= 10; page++) {
-    const result = await getPublicCategories(slug, page, locale);
+    const result = page === 1 && initial ? initial : await getPublicCategories(slug, page, locale);
     categories.push(...result.categories);
     if (!result.pagination.hasNext) return categories;
   }
   throw new PublicMenuError(null, "Category list exceeds the supported preview size");
+}
+
+export async function getPublicCatalog(slug: string, locale = "en") {
+  const result = await request<PublicCatalogResponse>(slug, "/catalog");
+  const text = demoCatalogText(validateStorefrontSlug(slug), locale);
+  const categories = await getAllPublicCategories(slug, locale, { ...result.categories,
+    categories: result.categories.categories.map(category => presentCategory(category, text)) });
+  return { categories, listing: { ...result.listing,
+    products: result.listing.products.map(product => presentProduct(product, text)) },
+    featured: selectOffers(result.featured.map(product => presentProduct(product, text))),
+    heroProduct: result.heroProduct && presentProduct(result.heroProduct, text) };
 }
 
 export async function getPublicProductDetail(slug: string, id: string, locale = "en") {

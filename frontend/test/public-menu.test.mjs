@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
-import { getAllPublicCategories, getPublicProducts, getPublicRestaurant, getPublicProductDetail,
+import { getAllPublicCategories, getPublicCatalog, getPublicProducts, getPublicRestaurant, getPublicProductDetail,
   localPreviewSlug, validateStorefrontSlug, PublicMenuError, selectOffers } from "../src/services/public-menu.ts";
 import { publicMoney, safePublicImage } from "../src/lib/public-menu-presentation.ts";
 import { westernDigits } from "../src/lib/western-digits.ts";
@@ -20,6 +20,28 @@ test("offers filter before limiting and preserve menu order", () => {
   assert.deepEqual(selectOffers([{ ...product, id: "ordinary" }, ...featured]).map((item) => item.id), ["0", "1", "2", "3", "4"]);
   assert.equal(selectOffers(featured.slice(0, 2)).length, 2);
   assert.deepEqual(selectOffers([product]), []);
+});
+
+test("catalog translates the first category page, featured products and hero without refetching the first page", async () => {
+  const calls = [];
+  const side = { id: categoryId, name: "Sides", slug: "sides", description: null };
+  const burger = { ...product, slug: "cheese-burger", name: "Cheese Burger", isFeatured: true };
+  globalThis.fetch = async url => {
+    calls.push(url);
+    if (url.endsWith("/catalog")) return json({
+      categories: { categories: [side], pagination: { hasNext: true } },
+      listing: { currency: "EGP", products: [burger], pagination: { hasNext: false } },
+      featured: [burger], heroProduct: burger,
+    });
+    return json({ categories: [], pagination: { hasNext: false } });
+  };
+  const catalog = await getPublicCatalog("savora-beta-demo", "ar");
+  assert.match(catalog.categories[0].name, /[\u0600-\u06ff]/);
+  assert.match(catalog.heroProduct.name, /[\u0600-\u06ff]/);
+  assert.equal(catalog.featured[0].name, catalog.listing.products[0].name);
+  assert.equal(catalog.featured[0].id, id);
+  assert.equal(calls.length, 2);
+  assert.ok(calls[1].endsWith("/categories?page=2&limit=100"));
 });
 
 test("Arabic demo catalog translation preserves tenant data, IDs, and variant prices", async () => {
