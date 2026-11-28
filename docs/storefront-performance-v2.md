@@ -24,3 +24,5 @@ Read-only health and catalog responses include fixed-name `Server-Timing` fields
 | `serialize`, `response_ready`, `total` | Express JSON serialization, entry to the response write, and entry to response finish. Total is available in the sampled runtime log. |
 
 Index readiness still checks every required index against the verified database and blocks on missing or conflicting definitions. It now reads independent collections concurrently. In-flight connections and index inspections are still shared per instance and the inspection result is reused only for the same verified database handle.
+
+The Vercel MongoDB pool permits up to five simultaneous connection initializations, matching its existing five-connection pool limit. This reduces queueing while the independent index reads start. The limit does not increase the pool's maximum connection count.

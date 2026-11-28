@@ -66,6 +66,7 @@ test('effective wrong database after connect is disconnected before application 
     const app = createVercelEntry({ env: valid, connection,
       connect: async (_uri, options) => {
         assert.equal(options.autoIndex, false); assert.equal(options.autoCreate, false);
+        assert.equal(options.maxPoolSize, 5); assert.equal(options.maxConnecting, 5);
         connection.readyState = 1; connection.db = { databaseName: db };
       }, disconnect: async () => { disconnected = true; connection.readyState = 0; },
       makeApp: () => assert.fail('must not construct app') });

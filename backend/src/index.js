@@ -109,7 +109,7 @@ export function createVercelEntry({ env = process.env, connection = mongoose.con
       };
       if (connection.readyState === 1) verifyDatabase();
       else {
-        connecting ??= connect(config.mongoUri, { maxPoolSize: 5,
+        connecting ??= connect(config.mongoUri, { maxPoolSize: 5, maxConnecting: 5,
           autoIndex: false, autoCreate: false, monitorCommands: true }, watchPublicMongoClient)
           .then(verifyDatabase).catch(async (error) => {
             await disconnect();
