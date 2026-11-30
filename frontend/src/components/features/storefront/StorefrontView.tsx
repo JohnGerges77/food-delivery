@@ -10,6 +10,7 @@ import { resolveStorefrontTheme } from "@/lib/storefront-theme";
 import { HeroSection } from "@/components/features/landing/HeroSection";
 import { safePublicImage } from "@/lib/public-menu-presentation";
 import { StorefrontFooter, StorefrontFrame, StorefrontPageScope } from "./StorefrontFrame";
+import { storefrontPath } from "@/lib/storefront-url";
 import { StorefrontContent } from "./StorefrontContent";
 
 export type StorefrontPage = "home" | "menu" | "product" | "cart" | "checkout" | "about";
@@ -60,7 +61,7 @@ export async function StorefrontLayout({ slug, children }: { slug?: string; chil
   const resolved = resolveRouteSlug(slug);
   if (!resolved) return children;
   const restaurant = await getStorefrontRestaurant(resolved, await getLocale());
-  return <StorefrontFrame initialRestaurant={restaurant} basePath={slug ? `/r/${resolved}` : ""}>{children}</StorefrontFrame>;
+  return <StorefrontFrame initialRestaurant={restaurant} basePath={slug || isBeta() ? storefrontPath(resolved) : ""}>{children}</StorefrontFrame>;
 }
 
 function CompletedPage({ restaurant, basePath, categories, children }: {
@@ -106,7 +107,7 @@ export async function StorefrontView({ slug, page, productId }: {
 }) {
   const resolved = resolveRouteSlug(slug);
   if (!resolved) return <main className="mx-auto max-w-2xl px-6 py-28 text-center text-[color:var(--text)]"><h1 className="text-3xl font-semibold">Storefront unavailable</h1><p className="mt-4 text-[color:var(--text-muted)]">Open a restaurant URL to browse its menu.</p></main>;
-  const basePath = slug ? `/r/${resolved}` : "";
+  const basePath = slug || isBeta() ? storefrontPath(resolved) : "";
   const locale = await getLocale();
   const restaurantRequest = getStorefrontRestaurant(resolved, locale);
   const catalog = page === "home" || page === "menu" ? readCatalog([resolved, locale, "catalog"],

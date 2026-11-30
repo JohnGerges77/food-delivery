@@ -4,6 +4,7 @@ import { useLocale } from "next-intl";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createAdminRestaurant, PlatformApiError } from "@/services/platform-admin-service";
+import { isAvailableRestaurantSlug, isReservedRestaurantSlug } from "../../../../../shared/restaurant-slugs.mjs";
 
 export function AdminCreateRestaurant() {
   const locale = useLocale(); const ar = locale === "ar"; const router = useRouter();
@@ -20,7 +21,10 @@ export function AdminCreateRestaurant() {
     const owner = { name: String(fields.get("ownerName") ?? "").trim(),
       email: String(fields.get("ownerEmail") ?? "").trim().toLowerCase(),
       password: String(fields.get("ownerPassword") ?? "") };
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(restaurant.slug) ||
+    if (isReservedRestaurantSlug(restaurant.slug)) {
+      setError(ar ? "الرابط ده محجوز للمنصة. اختار رابط تاني." : "This slug is reserved by the platform. Choose another slug."); return;
+    }
+    if (!isAvailableRestaurantSlug(restaurant.slug) ||
         owner.password.length < 12 || owner.password.length > 128) {
       setError(ar ? "تحقق من الرابط وكلمة المرور (12 إلى 128 حرفًا)." : "Check the slug and password (12 to 128 characters)."); return;
     }

@@ -93,12 +93,20 @@ test('Platform Admin API journey, suspension, audit and exact fixture teardown',
       owner: { name: 'Integration Owner', email: ownerEmail, password } };
     assert.equal((await call('/api/admin/restaurants', { method: 'POST', headers: {
       ...jsonHeaders, Cookie: adminCookie }, body: body(createBody) })).status, 403);
+    for (const reservedSlug of ['ADMIN', 'Dashboard', 'r', 'en', 'ar', 'menu', 'about']) {
+      assert.equal((await call('/api/admin/restaurants', { method: 'POST', headers: mutation,
+        body: body({ ...createBody, restaurant: { ...createBody.restaurant, slug: reservedSlug } }) })).status, 400);
+    }
+    assert.equal(await User.countDocuments({ email: ownerEmail }), 0);
     const created = await call('/api/admin/restaurants', { method: 'POST', headers: mutation,
       body: body(createBody) });
     assert.equal(created.status, 201);
     const createdJson = await created.json();
     restaurantId = createdJson.restaurant.id;
     ownerId = createdJson.restaurant.owner.id;
+    await assert.rejects(Restaurant.updateOne({ _id: restaurantId }, { $set: { slug: 'ADMIN' } },
+      { runValidators: true }), { name: 'ValidationError' });
+    assert.equal((await Restaurant.findById(restaurantId).lean()).slug, slug);
     assert.equal(JSON.stringify(createdJson).includes(password), false);
     assert.equal(createdJson.restaurant.storefrontTheme, 'savora-luxury');
     assert.equal(createdJson.restaurant.onlineOrderingEnabled, false);

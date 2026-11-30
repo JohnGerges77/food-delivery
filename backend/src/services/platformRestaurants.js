@@ -5,6 +5,7 @@ import UserSchema from '../models/User.js';
 import AuditSchema from '../models/PlatformAudit.js';
 import { hashPassword, validatePassword } from '../security/password.js';
 import { currencyFractionDigits } from './ownerProducts.js';
+import { isAvailableRestaurantSlug } from '../../../shared/restaurant-slugs.mjs';
 import { onlineOrderingEnabled } from './restaurantOrdering.js';
 
 export class InvalidAdminInput extends Error {}
@@ -45,7 +46,7 @@ function validateCreation(body) {
   };
   if (Object.hasOwn(body.restaurant, 'onlineOrderingEnabled') &&
       typeof body.restaurant.onlineOrderingEnabled !== 'boolean') throw new InvalidAdminInput();
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(restaurant.slug)) throw new InvalidAdminInput();
+  if (!isAvailableRestaurantSlug(restaurant.slug)) throw new InvalidAdminInput();
   try {
     if (!Intl.supportedValuesOf('currency').includes(restaurant.currency)) throw new Error();
     currencyFractionDigits(restaurant.currency);

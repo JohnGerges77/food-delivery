@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { isReservedRestaurantSlug } from '../../../shared/restaurant-slugs.mjs';
 
 const deliverySettingsSchema = new mongoose.Schema(
   {
@@ -61,6 +62,14 @@ const restaurantSchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
       match: [/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Must be a valid slug'],
+      validate: {
+        validator(value) {
+          // Existing reserved names can still save unrelated settings; never rename data here.
+          if (this instanceof mongoose.Document && !this.isNew && !this.isModified('slug')) return true;
+          return !isReservedRestaurantSlug(value);
+        },
+        message: 'Restaurant slug is reserved by the platform',
+      },
     },
     description: { type: String, trim: true },
     logoUrl: { type: String, trim: true },

@@ -10,6 +10,13 @@ const nextConfig: NextConfig = {
     }];
   },
   experimental: { cpus: 1 },
+  async redirects() {
+    return [{
+      source: "/:locale(en|ar)/r/:slug/:path*",
+      destination: "/:locale/:slug/:path*",
+      permanent: true,
+    }];
+  },
   turbopack: {
     root: process.cwd(),
   },

@@ -41,7 +41,7 @@ try {
   for (const slug of themes) {
     for (const [locale, width, height] of [["en", 1440, 900], ["en", 768, 900], ["en", 390, 844], ["ar", 375, 812]]) {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-      const base = `http://localhost:3101/${locale}/r/${slug}`;
+      const base = `http://localhost:3101/${locale}/${slug}`;
       await send("Page.navigate", { url: base });
       await waitFor("document.readyState === 'complete' && !!document.querySelector('main')");
       await new Promise((done) => setTimeout(done, 900));
@@ -97,7 +97,7 @@ try {
     }
   }
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  await send("Page.navigate", { url: "http://localhost:3101/ar/r/phase101-classic/checkout" });
+  await send("Page.navigate", { url: "http://localhost:3101/ar/phase101-classic/checkout" });
   await waitFor("!!document.querySelector('form')");
   assert.equal(await evaluate("!!document.querySelector('input[name=email]')"), false);
   const checkout = await send("Page.captureScreenshot", { format: "png" });

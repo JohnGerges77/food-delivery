@@ -218,7 +218,7 @@ test('real Platform Admin browser journey on isolated savora_test', async () => 
       'Admin restaurant details', 480);
     await waitFor(() => evaluate("document.body.textContent.includes('Savora Café')"), 'Cafe Admin assignment');
     await screenshot('phase9-admin-details-en.png');
-    await navigate(`/en/r/${slug}`);
+    await navigate(`/en/${slug}`);
     await waitFor(() => evaluate("document.querySelector('[data-storefront-theme]')?.getAttribute('data-storefront-theme') === 'savora-cafe'"),
       'Cafe storefront from saved Admin assignment');
     await screenshot('phase103-admin-assigned-cafe-en.png');

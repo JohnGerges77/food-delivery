@@ -175,7 +175,7 @@ test('real browser, Next and Express journey on isolated savora_test', async () 
     'separately started isolated Next frontend', 120);
     browser = await browserSession(process.env.SAVORA_CDP_PORT);
     const { evaluate, navigate, fill, fillId, click, screenshot, requests } = browser;
-    await navigate(`/en/r/${a.slug}/menu/${product._id}`);
+    await navigate(`/en/${a.slug}/menu/${product._id}`);
     await waitFor(() => evaluate("[...document.querySelectorAll('button')].some((el) => el.textContent.includes('Add to cart'))"),
       'test product detail');
     await click("(() => { const el = [...document.querySelectorAll('button')].find((x) => x.textContent.includes('Add to cart')); if (!el) return false; el.click(); return true; })()");

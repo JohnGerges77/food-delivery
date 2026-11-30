@@ -2,6 +2,7 @@ import { ensureModelIndexes } from '../cli/check-indexes.js';
 import RestaurantSchema from '../models/Restaurant.js';
 import UserSchema from '../models/User.js';
 import { hashPassword, validatePassword } from '../security/password.js';
+import { isAvailableRestaurantSlug } from '../../../shared/restaurant-slugs.mjs';
 
 export class ProvisioningError extends Error {
   constructor(code, message) {
@@ -29,7 +30,8 @@ function modelsFor(connection) {
 export async function provisionRestaurantOwner(input, { connection } = {}) {
   if (!hasOnlyKeys(input, ['restaurant', 'owner', 'password']) ||
       !hasOnlyKeys(input.restaurant, ['name', 'slug', 'currency']) ||
-      !hasOnlyKeys(input.owner, ['name', 'email'])) {
+      !hasOnlyKeys(input.owner, ['name', 'email']) ||
+      !isAvailableRestaurantSlug(input.restaurant.slug)) {
     throw new ProvisioningError('INVALID_INPUT', 'Invalid provisioning data');
   }
 

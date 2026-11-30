@@ -40,7 +40,7 @@ try {
     ["phase102-aqua", "ar", "menu", 390, 844, "aqua-menu-mobile-ar"],
   ]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-    await send("Page.navigate", { url: `http://127.0.0.1:3103/${locale}/r/${slug}/${page}` });
+    await send("Page.navigate", { url: `http://127.0.0.1:3103/${locale}/${slug}/${page}` });
     await waitFor(`document.readyState === 'complete' && !!document.querySelector('[data-storefront-theme]')`);
     await new Promise((done) => setTimeout(done, 450));
     const state = await evaluate(`(() => ({ theme: document.querySelector('[data-storefront-theme]')?.getAttribute('data-storefront-theme'), dir: document.documentElement.dir, font: getComputedStyle(document.body).fontFamily, overflow: document.documentElement.scrollWidth > innerWidth, width: innerWidth, cards: document.querySelectorAll('[data-menu-card]').length }))()`);
@@ -53,7 +53,7 @@ try {
   }
   for (const [width, height, locale, label] of [[390, 844, "ar", "mobile-ar"], [375, 812, "en", "small-mobile-en"]]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: true });
-    await send("Page.navigate", { url: `http://127.0.0.1:3103/${locale}/r/phase103-cafe/menu/507f1f77bcf86cd799439041` });
+    await send("Page.navigate", { url: `http://127.0.0.1:3103/${locale}/phase103-cafe/menu/507f1f77bcf86cd799439041` });
     await waitFor("!!document.querySelector('[data-storefront-page=product] button')");
     await evaluate("document.querySelector('[data-storefront-page=product] button').click()");
     await waitFor("document.querySelector('[aria-label*=cart], [aria-label*=السلة]')?.textContent.includes('1')");

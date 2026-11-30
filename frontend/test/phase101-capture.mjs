@@ -46,7 +46,7 @@ await mkdir(output, { recursive: true });
 try {
   for (const [locale, width, height, label] of [["en", 1440, 900, "desktop-en"], ["ar", 390, 844, "mobile-ar"]]) {
     await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1, mobile: width < 600 });
-    await send("Page.navigate", { url: `http://localhost:3101/${locale}/r/phase101-classic/menu` });
+    await send("Page.navigate", { url: `http://localhost:3101/${locale}/phase101-classic/menu` });
     await waitForMenu();
     await new Promise((done) => setTimeout(done, 450));
     const measurements = await evaluate(`(() => {

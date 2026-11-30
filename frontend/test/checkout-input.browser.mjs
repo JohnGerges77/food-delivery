@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 // Run against a local Chromium DevTools port and the read-only Savora storefront.
 const cdpPort = process.env.SAVORA_CDP_PORT || "9334";
-const checkoutUrl = process.env.SAVORA_CHECKOUT_URL || "http://localhost:3000/en/r/savora-demo/checkout";
+const checkoutUrl = process.env.SAVORA_CHECKOUT_URL || "http://localhost:3000/en/savora-demo/checkout";
 const arabicUrl = checkoutUrl.replace("/en/", "/ar/");
 assert.notEqual(arabicUrl, checkoutUrl, "checkout URL must contain /en/");
 const targets = await fetch(`http://127.0.0.1:${cdpPort}/json/list`).then((response) => response.json());

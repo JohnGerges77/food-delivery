@@ -1,0 +1,141 @@
+{
+  "baselineCommit": "617bd22158959bc4b9c68eb7f4ca8edaffb7b794",
+  "apiLatencyMs": 30,
+  "roundsAfterWarmup": 6,
+  "samples": [
+    {
+      "theme": "classic",
+      "locale": "en",
+      "kind": "document",
+      "baselineMedianMs": 90.94,
+      "candidateMedianMs": 102.64,
+      "apiReads": 3
+    },
+    {
+      "theme": "classic",
+      "locale": "en",
+      "kind": "rsc",
+      "baselineMedianMs": 93.14,
+      "candidateMedianMs": 93.83,
+      "apiReads": 3
+    },
+    {
+      "theme": "classic",
+      "locale": "ar",
+      "kind": "document",
+      "baselineMedianMs": 97.78,
+      "candidateMedianMs": 88.08,
+      "apiReads": 3
+    },
+    {
+      "theme": "classic",
+      "locale": "ar",
+      "kind": "rsc",
+      "baselineMedianMs": 88.96,
+      "candidateMedianMs": 106.18,
+      "apiReads": 3
+    },
+    {
+      "theme": "aqua",
+      "locale": "en",
+      "kind": "document",
+      "baselineMedianMs": 84.72,
+      "candidateMedianMs": 92.62,
+      "apiReads": 3
+    },
+    {
+      "theme": "aqua",
+      "locale": "en",
+      "kind": "rsc",
+      "baselineMedianMs": 92.43,
+      "candidateMedianMs": 87.09,
+      "apiReads": 3
+    },
+    {
+      "theme": "aqua",
+      "locale": "ar",
+      "kind": "document",
+      "baselineMedianMs": 96.81,
+      "candidateMedianMs": 93.76,
+      "apiReads": 3
+    },
+    {
+      "theme": "aqua",
+      "locale": "ar",
+      "kind": "rsc",
+      "baselineMedianMs": 94.04,
+      "candidateMedianMs": 94.04,
+      "apiReads": 3
+    },
+    {
+      "theme": "cafe",
+      "locale": "en",
+      "kind": "document",
+      "baselineMedianMs": 104.55,
+      "candidateMedianMs": 94.83,
+      "apiReads": 3
+    },
+    {
+      "theme": "cafe",
+      "locale": "en",
+      "kind": "rsc",
+      "baselineMedianMs": 89.26,
+      "candidateMedianMs": 97,
+      "apiReads": 3
+    },
+    {
+      "theme": "cafe",
+      "locale": "ar",
+      "kind": "document",
+      "baselineMedianMs": 89.62,
+      "candidateMedianMs": 97.75,
+      "apiReads": 3
+    },
+    {
+      "theme": "cafe",
+      "locale": "ar",
+      "kind": "rsc",
+      "baselineMedianMs": 94.69,
+      "candidateMedianMs": 97.61,
+      "apiReads": 3
+    },
+    {
+      "theme": "luxury",
+      "locale": "en",
+      "kind": "document",
+      "baselineMedianMs": 100.63,
+      "candidateMedianMs": 99.08,
+      "apiReads": 3
+    },
+    {
+      "theme": "luxury",
+      "locale": "en",
+      "kind": "rsc",
+      "baselineMedianMs": 89.03,
+      "candidateMedianMs": 92.64,
+      "apiReads": 3
+    },
+    {
+      "theme": "luxury",
+      "locale": "ar",
+      "kind": "document",
+      "baselineMedianMs": 90.58,
+      "candidateMedianMs": 95.31,
+      "apiReads": 3
+    },
+    {
+      "theme": "luxury",
+      "locale": "ar",
+      "kind": "rsc",
+      "baselineMedianMs": 95.31,
+      "candidateMedianMs": 87.08,
+      "apiReads": 3
+    }
+  ],
+  "aggregateMedianMs": {
+    "baseline": 93.14,
+    "candidate": 94.83
+  },
+  "normalNavigationRedirects": 0,
+  "scope": "Local production menu document + RSC requests; not an Internet/Core Web Vitals benchmark"
+}

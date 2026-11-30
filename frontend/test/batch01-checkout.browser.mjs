@@ -65,7 +65,7 @@ try {
   for (const [locale, mobile] of [["en", false], ["ar", true]]) {
     await send("Emulation.setDeviceMetricsOverride", { width: mobile ? 390 : 1440,
       height: mobile ? 844 : 900, deviceScaleFactor: 1, mobile });
-    await send("Page.navigate", { url: `${base}/${locale}/r/phase101-classic/menu` });
+    await send("Page.navigate", { url: `${base}/${locale}/phase101-classic/menu` });
     await waitFor("document.querySelector('[data-menu-card] button:last-child') && Object.keys(document.querySelector('[data-menu-card] button:last-child')).some((key) => key.startsWith('__reactProps'))");
     await evaluate("document.querySelector('[data-menu-card] button:last-child').click()");
     await evaluate("[...document.querySelectorAll('a')].find((a) => new URL(a.href).pathname.endsWith('/cart')).click()");

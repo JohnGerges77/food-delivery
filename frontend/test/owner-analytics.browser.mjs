@@ -51,6 +51,7 @@ socket.addEventListener("message", (event) => {
     else if (url.pathname === "/api/auth/me") body = { user: { id: "507f1f77bcf86cd799439015", name: "Owner", email: "owner@example.com" }, restaurant: { id: "507f1f77bcf86cd799439016", name: "Savora", slug: "savora-demo", currency: "EGP" } };
     else if (url.pathname === "/api/owner/orders") body = { orders: [], pagination: { page: 1, limit: 5, total: 0, hasNext: false } };
     else if (url.pathname === "/api/owner/restaurant") body = { restaurant };
+    else if (url.pathname === "/api/owner/media/capabilities") body = { available: false };
     else if (url.pathname === "/api/owner/categories") body = { categories: [category], pagination: { page: 1, limit: Number(url.searchParams.get("limit") || 12), total: 1, hasNext: false } };
     else if (url.pathname === "/api/owner/products") body = { products: [product], pagination: { page: 1, limit: Number(url.searchParams.get("limit") || 12), total: 1, hasNext: false } };
     else if (url.pathname.startsWith("/api/owner/stats/")) { const section = url.pathname.split("/").at(-1); body = response(section, url.searchParams.get("period"), url); if (section === "overview" && failOverview) { body = { error: "Service unavailable" }; code = 503; } }
@@ -72,8 +73,8 @@ try {
   await send("Fetch.enable", { patterns: [{ urlPattern: "*://localhost:5000/api/*", requestStage: "Request" }] });
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: `${base}/en/dashboard` });
-  await until(() => evaluate("document.body.textContent.includes('Historical Burger') && document.querySelectorAll('svg[role=img]').length >= 4"), "English Overview");
-  assert.equal(await evaluate("document.body.textContent.includes('Delivered Order Value') && document.querySelectorAll('svg[role=img]').length >= 4"), true);
+  await until(() => evaluate("document.body.textContent.includes('Historical Burger') && document.querySelectorAll('svg[role=img]').length === 3"), "English Overview");
+  assert.equal(await evaluate("document.body.textContent.includes('Delivered Order Value') && document.querySelectorAll('svg[role=img]').length === 3"), true);
   assert.equal(await evaluate("document.body.textContent.includes('Cancellation Rate') && document.body.textContent.includes('50%')"), true, "operational rate cards reflect the fixture");
   assert.equal(await evaluate("getComputedStyle(document.body).fontFamily.includes('Arial')"), true, "English font unchanged");
   assert.equal(await evaluate("document.body.textContent.includes('Today Revenue') || document.body.textContent.includes('Restaurant Open')"), false);
@@ -114,7 +115,8 @@ try {
     await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile });
     for (const [page, marker] of [["settings", "Restaurant Name"], ["categories", "Burgers"], ["products", "Historical Burger"]]) {
       await send("Page.navigate", { url: `${base}/${locale}/dashboard/${page}` });
-      await until(() => evaluate(`document.body.textContent.includes(${JSON.stringify(marker)})`), `${locale} ${page}`);
+      const localizedMarker = page === "settings" && locale === "ar" ? "اسم المطعم" : marker;
+      await until(() => evaluate(`document.body.textContent.includes(${JSON.stringify(localizedMarker)})`), `${locale} ${page}`);
       assert.equal(await evaluate(`getComputedStyle(document.body).fontFamily.toLowerCase().includes(${JSON.stringify(locale === "ar" ? "tajawal" : "arial")})`), true, `${locale} ${page} font`);
       assert.equal(await evaluate("document.documentElement.scrollWidth <= window.innerWidth"), true, `${locale} ${page} overflow`);
       if (page === "settings") assert.equal(await evaluate(`getComputedStyle(document.querySelector('input')).fontFamily.toLowerCase().includes(${JSON.stringify(locale === "ar" ? "tajawal" : "arial")})`), true, `${locale} settings input font`);

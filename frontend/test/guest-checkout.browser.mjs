@@ -65,7 +65,7 @@ async function navigate(url) {
   await until(() => evaluate("document.readyState === 'complete'"), "page load");
 }
 async function addProduct(locale) {
-  await navigate(`${base}/${locale}/r/savora-demo/menu/${id}`);
+  await navigate(`${base}/${locale}/savora-demo/menu/${id}`);
   assert.equal(await evaluate(`getComputedStyle(document.body).fontFamily.toLowerCase().includes(${JSON.stringify(locale === "ar" ? "tajawal" : "arial")})`), true, `${locale} product font`);
   await until(() => evaluate("[...document.querySelectorAll('button')].some((el) => el.textContent.includes('Add to cart') || el.textContent.includes('أضف'))"), "product button");
   await until(() => evaluate("[...document.querySelectorAll('button')].some((el) => Object.keys(el).some((key) => key.startsWith('__reactProps')))"), "hydration");
@@ -110,7 +110,7 @@ try {
   await send("Runtime.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send("Fetch.enable", { patterns: [{ urlPattern: "*://localhost:5000/api/public/restaurants/*/orders", requestStage: "Request" }] });
-  await navigate(`${base}/en/r/savora-demo`);
+  await navigate(`${base}/en/savora-demo`);
   assert.equal(await evaluate("getComputedStyle(document.body).fontFamily.includes('Arial')"), true, "English landing font");
   await evaluate("document.fonts.ready.then(() => true)");
   await delay(900);
@@ -159,7 +159,7 @@ try {
 
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   for (const route of ["", "/about", "/menu"]) {
-    await navigate(`${base}/ar/r/savora-demo${route}`);
+    await navigate(`${base}/ar/savora-demo${route}`);
     assert.equal(await evaluate("getComputedStyle(document.body).fontFamily.toLowerCase().includes('tajawal') && document.documentElement.dir === 'rtl'"), true, `Arabic ${route || 'landing'} font and direction`);
     await evaluate("document.fonts.ready.then(() => true)");
     await delay(900);

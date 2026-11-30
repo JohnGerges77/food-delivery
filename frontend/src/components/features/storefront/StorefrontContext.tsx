@@ -17,7 +17,7 @@ export function StorefrontProvider({ restaurant, categories, basePath, children 
   restaurant: PublicRestaurant; categories: PublicCategory[]; basePath: string;
   children: React.ReactNode;
 }) {
-  const href = (path = "/") => `${basePath}${path}`;
+  const href = (path = "/") => basePath ? `${basePath}${path === "/" ? "" : path.replace(/^\/#/, "#")}` : path;
   const orderingEnabled = restaurant.onlineOrderingEnabled !== false && restaurant.checkoutAvailability !== "menu-only";
   return <StorefrontContext.Provider value={{ restaurant, categories, basePath, href, orderingEnabled }}>{children}</StorefrontContext.Provider>;
 }

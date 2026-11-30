@@ -31,29 +31,29 @@ async function close(){ console.log('Closing Chrome fully');const exited=once(ch
 async function visit(path){console.log('Visiting '+path);await send('Page.navigate',{url:'http://localhost:3115'+path});await wait(()=>evaluate(`location.pathname===${JSON.stringify(path)} && document.readyState==='complete' && !!document.querySelector('main')`),'route '+path);await delay(600);}
 const key='savora-cart-v2:phase101-classic';
 try{
- await wait(async()=>{const r=await fetch('http://localhost:3115/en/r/phase101-classic/menu');return r.ok;},'Next');
- await browser();await visit('/en/r/phase101-classic/menu/507f1f77bcf86cd799439021');
+ await wait(async()=>{const r=await fetch('http://localhost:3115/en/phase101-classic/menu');return r.ok;},'Next');
+ await browser();await visit('/en/phase101-classic/menu/507f1f77bcf86cd799439021');
  await wait(()=>evaluate("!!document.querySelector('input[value=\"507f1f77bcf86cd799439051\"]')"),'variant');
  assert.equal(await evaluate("document.querySelector('input[value=\"507f1f77bcf86cd799439052\"]').disabled"),true);
  await evaluate("document.querySelector('input[value=\"507f1f77bcf86cd799439051\"]').click()");await delay(100);
  await evaluate("[...document.querySelectorAll('main button')].find(b=>b.textContent==='Add to cart').click()");
  await wait(()=>evaluate(`!!localStorage.getItem('${key}')`),'cart saved');
  const saved=await evaluate(`JSON.parse(localStorage.getItem('${key}')).items`);assert.equal(saved[0].variantName,'Large');
- await close();await browser();await visit('/en/r/phase101-classic/cart');
+ await close();await browser();await visit('/en/phase101-classic/cart');
  assert.match(await evaluate('document.querySelector("main").textContent'),/House beef burger/);
  assert.deepEqual(await evaluate(`JSON.parse(localStorage.getItem('${key}')).items`),saved);
- await visit('/ar/r/phase101-classic/cart');assert.match(await evaluate('document.querySelector("main").textContent'),/Large/);
- await visit('/en/r/phase102-aqua/menu/507f1f77bcf86cd799439022');await evaluate("[...document.querySelectorAll('main button')].find(b=>b.textContent==='Add to cart').click()");
+ await visit('/ar/phase101-classic/cart');assert.match(await evaluate('document.querySelector("main").textContent'),/Large/);
+ await visit('/en/phase102-aqua/menu/507f1f77bcf86cd799439022');await evaluate("[...document.querySelectorAll('main button')].find(b=>b.textContent==='Add to cart').click()");
  await wait(()=>evaluate("!!localStorage.getItem('savora-cart-v2:phase102-aqua')"),'second cart');
- await visit('/en/r/phase102-aqua/cart');assert.doesNotMatch(await evaluate('document.querySelector("main").textContent'),/House beef burger/);
- await visit('/en/r/phase101-classic/checkout');await wait(()=>evaluate("!!document.querySelector('input[name=fullName]')"),'checkout');
+ await visit('/en/phase102-aqua/cart');assert.doesNotMatch(await evaluate('document.querySelector("main").textContent'),/House beef burger/);
+ await visit('/en/phase101-classic/checkout');await wait(()=>evaluate("!!document.querySelector('input[name=fullName]')"),'checkout');
  for(const [name,value] of [['fullName','Synthetic Tester'],['phone','+201001234567'],['address','Synthetic street'],['city','Cairo']]){await evaluate(`document.querySelector('[name=${name}]').focus()`);await send('Input.insertText',{text:value});}
  for(let i=0;i<2;i++){await evaluate("document.querySelector('form button[type=submit]').click()");await delay(200);}
  await evaluate("document.querySelector('input[value=direct]').click()");await delay(100);await evaluate("document.querySelector('form button[type=submit]').click()");
  await wait(()=>evaluate("!!document.querySelector('[role=alert]')"),'failure');assert.ok(await evaluate(`localStorage.getItem('${key}')`));
  await evaluate("document.querySelector('form button[type=submit]').click()");await wait(()=>evaluate("!!document.querySelector('[data-testid=checkout-confirmation]')"),'confirmation');
  assert.equal(await evaluate(`localStorage.getItem('${key}')`),null);assert.ok(await evaluate("localStorage.getItem('savora-cart-v2:phase102-aqua')"));
- await evaluate(`localStorage.setItem('${key}','{broken')`);await visit('/en/r/phase101-classic/cart');assert.doesNotMatch(await evaluate('document.querySelector("main").textContent'),/House beef burger/);
+ await evaluate(`localStorage.setItem('${key}','{broken')`);await visit('/en/phase101-classic/cart');assert.doesNotMatch(await evaluate('document.querySelector("main").textContent'),/House beef burger/);
  console.log('PASS real Chrome full process restart with same profile; variant restoration; EN/AR; two tenant carts; intercepted failure retention and success cleanup; corruption. No order reached a database. Profile: '+profile);
  await close();
 }finally{socket?.close();chrome?.kill();app.kill();api.kill();}

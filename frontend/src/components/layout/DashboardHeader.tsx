@@ -4,6 +4,7 @@ import { Bell, LogOut, Menu, Search } from "lucide-react";
 import { useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
+import { storefrontPath } from "@/lib/storefront-url";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { useAuthStore } from "@/store/auth-store";
 
@@ -97,7 +98,7 @@ export function DashboardHeader({ onMenuClick }: { onMenuClick?: () => void }) {
 
         <Link
           className="flex size-11 items-center justify-center rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/12 text-sm font-bold text-[color:var(--primary-light)]"
-          href={routes.home}
+          href={context ? storefrontPath(context.restaurant.slug) : routes.home}
           aria-label={ar ? "عرض واجهة المطعم" : "View storefront"}
         >
           {context?.user.name.slice(0, 2).toUpperCase() ?? "SA"}

@@ -47,7 +47,7 @@ try {
     for (const [locale, width, height] of [['en', 1440, 900], ['ar', 375, 812]]) {
       await send('Emulation.setDeviceMetricsOverride', { width, height,
         deviceScaleFactor: 1, mobile: width < 600 });
-      const base = `http://127.0.0.1:3101/${locale}/r/${slug}`;
+      const base = `http://127.0.0.1:3101/${locale}/${slug}`;
       await send('Page.navigate', { url: `${base}/menu` });
       await until(`document.readyState === 'complete' && !!document.querySelector('[data-menu-card]')`);
       const state = await evaluate(`(() => ({
@@ -68,7 +68,7 @@ try {
         await evaluate(`document.querySelector('[data-menu-card] button[aria-label]').click()`);
         const afterAdd = await evaluate(`({ path: location.pathname,
           count: document.querySelector('[data-menu-card] button[aria-label] span:last-child')?.textContent })`);
-        assert.equal(afterAdd.path, `/ar/r/${slug}/menu`, `${slug} Add does not navigate`);
+        assert.equal(afterAdd.path, `/ar/${slug}/menu`, `${slug} Add does not navigate`);
         await evaluate(`document.querySelector('[data-menu-card] > a').click()`);
         await until(`location.pathname.includes('/menu/507f')`);
       }

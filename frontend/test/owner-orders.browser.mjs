@@ -104,6 +104,7 @@ try {
   await send("Fetch.enable", { patterns: [{ urlPattern: "*://localhost:5000/api/*", requestStage: "Request" }] });
   await send("Page.navigate", { url: `${base}/en/dashboard/orders` });
   await until(() => evaluate("document.querySelectorAll('[data-testid=owner-orders-list] article').length === 2"), "English orders");
+  assert.equal(await evaluate("document.querySelector('a[aria-label=\"View storefront\"]').getAttribute('href')"), "/en/savora-demo");
   assert.equal(await evaluate("document.body.textContent.includes('Aya Hassan') && document.body.textContent.includes('Samir Ali')"), true);
   assert.equal(await evaluate("document.body.textContent.includes('Maya Hassan')"), false, "no fixture customer");
   assert.equal(await evaluate("document.querySelector('[data-testid=owner-orders-list]').textContent.includes('EGP')"), true);
@@ -141,13 +142,14 @@ try {
   await send("Page.navigate", { url: `${base}/ar/dashboard/orders` });
   await until(() => evaluate("document.querySelectorAll('[data-testid=owner-orders-list] article').length === 2"), "Arabic orders");
   assert.equal(await evaluate("document.body.textContent.includes('الطلبات')"), true);
+  assert.equal(await evaluate("document.querySelector('a[aria-label=\"عرض واجهة المطعم\"]').getAttribute('href')"), "/ar/savora-demo");
   assert.equal(await evaluate("getComputedStyle(document.body).fontFamily.toLowerCase().includes('tajawal')"), true, "Arabic Tajawal loaded");
   assert.equal(await evaluate("getComputedStyle(document.querySelector('button')).fontFamily.toLowerCase().includes('tajawal')"), true, "Arabic action font");
   await click("(() => { const button = [...document.querySelectorAll('[data-testid=owner-orders-list] article button')].find((el) => el.textContent.trim() === 'عرض'); if (!button) return false; button.click(); return true; })()");
   await until(() => evaluate("Boolean(document.querySelector('[role=dialog]'))"), "Arabic order dialog");
   assert.equal(await evaluate("getComputedStyle(document.querySelector('[role=dialog]')).fontFamily.toLowerCase().includes('tajawal')"), true, "Arabic dialog font");
   await delay(900); await screenshot("savora-owner-orders-phase86-mobile-ar.png");
-  await click("(() => { const button = document.querySelector('[role=dialog] button[aria-label=\"Close modal\"]'); if (!button) return false; button.click(); return true; })()");
+  await click("(() => { const button = document.querySelector('[role=dialog] button[aria-label=\"إغلاق النافذة\"]'); if (!button) return false; button.click(); return true; })()");
   await click("(() => { const button = [...document.querySelectorAll('[data-testid=owner-orders-list] article')][1] && [...document.querySelectorAll('[data-testid=owner-orders-list] article')][1].querySelectorAll('button'); const cancel = [...(button || [])].find((el) => el.textContent.trim() === 'إلغاء الطلب'); if (!cancel) return false; cancel.click(); return true; })()");
   await until(() => evaluate("Boolean(document.querySelector('[data-testid=status-confirmation]'))"), "Arabic cancellation confirmation");
   assert.equal(requests.filter((request) => request.method === "PATCH").length, 2, "cancellation not sent before confirmation");
