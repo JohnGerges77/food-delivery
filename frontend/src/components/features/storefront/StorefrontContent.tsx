@@ -52,7 +52,7 @@ export function StorefrontContent(props: Props) {
     case "home": return <theme.Home restaurant={restaurant} initialProducts={props.initialProducts} offers={props.offers} />;
     case "menu": return <theme.Menu initialProducts={props.initialProducts} initialPagination={props.initialPagination} />;
     case "product": return <theme.Product product={props.product} />;
-    case "about": return <><theme.About />{themeId !== "savora-classic" && <AboutImage src={restaurant.aboutImageUrl} name={restaurant.name} />}</>;
+    case "about": return <><theme.About />{themeId !== "savora-classic" && themeId !== "savora-aqua" && <AboutImage src={restaurant.aboutImageUrl} name={restaurant.name} />}</>;
     case "cart":
     case "checkout": {
       const ordering = {

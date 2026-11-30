@@ -1,16 +1,20 @@
 "use client";
 import { useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import { useLocale } from "next-intl";
 import type { PublicProduct } from "@/services/public-menu";
 import { publicMoney } from "@/lib/public-menu-presentation";
 import { useCartStore } from "@/store/cart-store";
 import { useStorefront } from "./StorefrontContext";
 
-export function ProductPurchase({ product, buttonClassName }: { product: PublicProduct; buttonClassName: string }) {
+export function ProductPurchase({ product, buttonClassName, quantitySelector = false }: {
+  product: PublicProduct; buttonClassName: string; quantitySelector?: boolean;
+}) {
   const locale = useLocale(); const ar = locale === 'ar';
   const { restaurant, orderingEnabled } = useStorefront();
   const add = useCartStore((state) => state.addPublicItem);
   const [selected, setSelected] = useState('');
+  const [quantity, setQuantity] = useState(1);
   const [feedback, setFeedback] = useState<"added" | "failed" | null>(null);
   const variant = product.variants?.find((v) => v.id === selected && v.isAvailable);
   if (!orderingEnabled) {
@@ -34,8 +38,15 @@ export function ProductPurchase({ product, buttonClassName }: { product: PublicP
       </label>)}
       {variant && <p className="font-semibold">{publicMoney(variant.price, restaurant.currency, locale)}</p>}
     </fieldset>}
+    {quantitySelector && <div data-product-quantity role="group" aria-label={ar ? "الكمية" : "Quantity"}>
+      <button type="button" aria-label={ar ? "تقليل الكمية" : "Decrease quantity"} disabled={quantity === 1}
+        onClick={() => setQuantity(count => Math.max(1, count - 1))}><Minus size={16} aria-hidden="true" /></button>
+      <output aria-live="polite">{quantity}</output>
+      <button type="button" aria-label={ar ? "زيادة الكمية" : "Increase quantity"} disabled={quantity === 99}
+        onClick={() => setQuantity(count => Math.min(99, count + 1))}><Plus size={16} aria-hidden="true" /></button>
+    </div>}
     <button type="button" className={`${buttonClassName} disabled:cursor-not-allowed disabled:opacity-50`} disabled={Boolean(product.variants?.length) && !variant}
-      onClick={() => setFeedback(add(restaurant.slug, product, 1, variant?.id) ? "added" : "failed")}>{ar ? 'أضف إلى السلة' : 'Add to cart'}</button>
+      onClick={() => setFeedback(add(restaurant.slug, product, quantity, variant?.id) ? "added" : "failed")}>{ar ? 'أضف إلى السلة' : 'Add to cart'}</button>
     {feedback === "added" && <p className="mt-2 text-sm" role="status">{ar ? "تمت الإضافة إلى السلة." : "Added to cart."}</p>}
     {feedback === "failed" && <p className="mt-2 text-sm" role="alert">{ar ? "تعذرت الإضافة إلى السلة." : "Could not add this item to the cart."}</p>}
   </div>;

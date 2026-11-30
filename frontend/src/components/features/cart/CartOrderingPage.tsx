@@ -41,7 +41,7 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.72, ease: sectionEase }}
           >
-            <div className="mb-1 inline-flex items-center gap-3 rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/10 px-4 py-2 text-xs font-semibold tracking-[0.24em] text-[color:var(--primary-light)] uppercase shadow-[0_0_34px_color-mix(in_srgb,var(--sf-primary)_14%,transparent)] backdrop-blur">
+            <div data-ordering-page-label className="mb-1 inline-flex items-center gap-3 rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/10 px-4 py-2 text-xs font-semibold tracking-[0.24em] text-[color:var(--primary-light)] uppercase shadow-[0_0_34px_color-mix(in_srgb,var(--sf-primary)_14%,transparent)] backdrop-blur">
               <span className="h-px w-8 bg-gradient-to-r from-transparent to-[color:var(--primary)]/80" />
               {isArabic ? "سلتك" : "Your Cart"}
               <span className="size-1.5 rounded-full bg-[color:var(--primary-light)] shadow-[0_0_14px_color-mix(in_srgb,var(--sf-primary)_90%,transparent)]" />
@@ -56,7 +56,7 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
       <section className="px-4 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_24rem] lg:items-start">
           {items.length === 0 ? (
-            <motion.div
+            <motion.div data-ordering-panel
               className="rounded-[1.6rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.08),rgba(255,255,255,0.028)_60%,color-mix(in_srgb,var(--sf-primary)_5%,transparent))] p-8 text-center shadow-[0_34px_100px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-2xl sm:p-12 lg:col-span-2"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -98,7 +98,7 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
                 <div className="grid gap-4">
                 <AnimatePresence initial={false}>
                   {items.map((item) => (
-                    <motion.article
+                    <motion.article data-ordering-panel
                       className="group grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-[1.35rem] border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.078),rgba(255,255,255,0.028)_58%,color-mix(in_srgb,var(--sf-primary)_4%,transparent))] p-3 shadow-[0_24px_70px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.065)] backdrop-blur-xl transition-colors hover:border-[color:var(--primary)]/35 sm:grid-cols-[8rem_1fr_auto] sm:items-center sm:gap-4 sm:p-5"
                       key={cartItemKey(item)}
                       layout
@@ -164,8 +164,8 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
               </div>
 
               <aside className="lg:sticky lg:top-28">
-                <div className="relative overflow-hidden rounded-[1.6rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.035)_54%,color-mix(in_srgb,var(--sf-primary)_7%,transparent))] p-6 shadow-[0_34px_110px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl">
-                  <div className="pointer-events-none absolute -right-20 -top-20 size-52 rounded-full bg-[color:var(--primary)]/18 blur-3xl" />
+                <div data-ordering-panel className="relative overflow-hidden rounded-[1.6rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.035)_54%,color-mix(in_srgb,var(--sf-primary)_7%,transparent))] p-6 shadow-[0_34px_110px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl">
+                  <div data-ordering-panel-decoration className="pointer-events-none absolute -right-20 -top-20 size-52 rounded-full bg-[color:var(--primary)]/18 blur-3xl" />
                   <div className="relative">
                     <h2 className="text-2xl font-semibold">{isArabic ? "ملخص الطلب" : "Order Summary"}</h2>
                     <CheckoutPriceSummary currency={currency} deliveryFee={deliveryFee} locale={locale}

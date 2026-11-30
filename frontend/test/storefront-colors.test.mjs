@@ -44,9 +44,30 @@ test("custom accents use their exact fill with contrast-safe foregrounds and int
         assert.ok(ratio(style[state], style["--sf-on-primary"]) >= 4.5, `${theme} ${accent} ${state}`);
       }
       assert.equal(new Set(["--sf-primary", "--sf-primary-hover", "--sf-primary-active"].map((key) => style[key])).size, 3);
-      assert.ok(ratio(style["--sf-accent-ink"], theme === "savora-classic" ? "#49433f" : "#d7c7b6") >= 4.5);
-      assert.ok(ratio(style["--sf-photo-ink"], "#49433f") >= 4.5);
+      assert.ok(ratio(style["--sf-accent-ink"], theme === "savora-aqua" ? style["--sf-highlight"] : theme === "savora-classic" ? "#49433f" : "#d7c7b6") >= 4.5);
+      assert.ok(ratio(style["--sf-photo-ink"], theme === "savora-aqua" ? style["--sf-ocean-mid"] : "#49433f") >= 4.5);
     }
+  }
+});
+
+test("Aqua derives distinct surfaces and readable roles for owner colors and extreme inputs", () => {
+  const theme = "savora-aqua";
+  const colors = ["#00d9df", "#2768e7", "#20884d", "#c92e41", "#8149ba", "#c89a29", "#000000", "#ffffff", "#777777"];
+  for (const swatch of colors) {
+    const tokens = storefrontAccentStyle(theme, swatch);
+    for (const background of ["--sf-background", "--sf-surface-alt", "--sf-highlight"]) {
+      for (const foreground of ["--sf-text", "--sf-text-muted", "--sf-accent-ink"]) {
+        assert.ok(ratio(tokens[foreground], tokens[background]) >= 4.5, swatch + " " + foreground + " on " + background);
+      }
+    }
+    for (const background of ["--sf-ocean-deep", "--sf-ocean-dark", "--sf-ocean-mid"]) {
+      assert.ok(ratio("#ffffff", tokens[background]) >= 4.5, swatch + " hero text");
+      assert.ok(ratio(tokens["--sf-photo-ink"], tokens[background]) >= 4.5, swatch + " photo accent");
+    }
+    assert.ok(ratio(tokens["--sf-accent-ink"], "#ffffff") >= 4.5);
+  }
+  for (const role of ["--sf-ocean-deep", "--sf-ocean-dark", "--sf-ocean-mid", "--sf-background", "--sf-surface-alt", "--sf-dark-border", "--sf-glint"]) {
+    assert.equal(new Set(colors.map(color => storefrontAccentStyle(theme, color)[role])).size, colors.length, role);
   }
 });
 

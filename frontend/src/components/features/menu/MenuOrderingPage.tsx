@@ -5,13 +5,15 @@ import {
   X,
 } from "lucide-react";
 import { useLocale } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getPublicProducts, type PublicPage, type PublicProduct } from "@/services/public-menu";
 import { StorefrontProductCard } from "@/components/features/storefront/StorefrontProductCard";
 import { useStorefront } from "@/components/features/storefront/StorefrontContext";
 
-export function MenuOrderingPage({ initialProducts, initialPagination }: {
+export function MenuOrderingPage({ initialProducts, initialPagination, aqua, intro }: {
   initialProducts: PublicProduct[]; initialPagination: PublicPage | null;
+  aqua?: { category: string; query: string };
+  intro?: ReactNode;
 }) {
   const locale = useLocale();
   const isArabic = locale === "ar";
@@ -19,11 +21,12 @@ export function MenuOrderingPage({ initialProducts, initialPagination }: {
   const localizedCategories = [{ id: "all", label: isArabic ? "الكل" : "All" },
     ...categories.map((category) => ({ id: category.id, label: category.name }))];
   const categoryLabels = useMemo(() => new Map(categories.map((category) => [category.id, category.name])), [categories]);
-  const [products, setProducts] = useState(initialProducts);
-  const [pagination, setPagination] = useState(initialPagination);
-  const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("all");
-  const [loading, setLoading] = useState(false);
+  const initialCategory = aqua && categoryLabels.has(aqua.category) ? aqua.category : "all";
+  const [products, setProducts] = useState(initialCategory === "all" ? initialProducts : []);
+  const [pagination, setPagination] = useState(initialCategory === "all" ? initialPagination : null);
+  const [query, setQuery] = useState(aqua?.query ?? "");
+  const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [loading, setLoading] = useState(initialCategory !== "all");
   const [menuError, setMenuError] = useState("");
   const [retry, setRetry] = useState(0);
 
@@ -78,70 +81,76 @@ export function MenuOrderingPage({ initialProducts, initialPagination }: {
     } finally { setLoading(false); }
   }
 
+  const searchControl = (
+    <label className="relative block">
+      <span className="sr-only">{isArabic ? "ابحث في الأطباق المحمّلة" : "Search loaded dishes"}</span>
+      <Search
+        aria-hidden="true"
+        className="absolute start-4 top-1/2 -translate-y-1/2 text-[color:var(--primary-light)]"
+        size={18}
+      />
+      <input
+        className="h-13 w-full rounded-full border border-white/10 bg-white/[0.045] pl-12 pr-12 text-sm text-[color:var(--text)] outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all placeholder:text-[color:var(--text-muted)]/60 focus:border-[color:var(--primary)]/65 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sf-primary)_12%,transparent)]"
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={isArabic ? "ابحث في الأطباق المحمّلة..." : "Search loaded dishes..."}
+        type="search"
+        value={query}
+      />
+      {query ? (
+        <button
+          aria-label={isArabic ? "مسح البحث" : "Clear search"}
+          className="absolute end-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[color:var(--text-muted)] transition-colors hover:bg-white/[0.08] hover:text-[color:var(--primary-light)]"
+          onClick={() => setQuery("")}
+          type="button"
+        >
+          <X aria-hidden="true" size={15} />
+        </button>
+      ) : null}
+    </label>
+  );
+  const categoryControls = (
+    <div
+      aria-label={isArabic ? "أقسام المنيو" : "Menu categories"}
+      data-menu-chips
+      className="flex flex-wrap gap-2 lg:justify-end"
+      role="group"
+    >
+      {localizedCategories.map((category) => (
+        <button
+          className={`h-10 flex-auto rounded-full border px-3 text-xs font-semibold transition-all sm:h-11 sm:flex-none sm:px-4 sm:text-sm ${
+            activeCategory === category.id
+              ? "border-[color:var(--primary)] bg-[color:var(--primary)] text-[color:var(--sf-on-primary)] shadow-[0_14px_34px_color-mix(in_srgb,var(--sf-primary)_28%,transparent)]"
+              : "border-white/10 bg-white/[0.035] text-[color:var(--text-muted)] hover:border-[color:var(--primary)]/45 hover:text-[color:var(--primary-light)]"
+          }`}
+          key={category.id}
+          onClick={() => selectCategory(category.id)}
+          aria-pressed={activeCategory === category.id}
+          type="button"
+        >
+          <span>{category.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <main className="overflow-x-clip bg-[color:var(--background)] text-[color:var(--text)]">
+    <main data-aqua-menu={aqua ? "" : undefined} className="overflow-x-clip bg-[color:var(--background)] text-[color:var(--text)]">
+      {intro}
       <section data-menu-filters className="relative lg:sticky z-30 border-y border-white/10 bg-[color:var(--background)]/86 px-4 py-3 shadow-[0_18px_56px_rgba(0,0,0,0.32)] backdrop-blur-2xl sm:px-6 lg:top-[4.75rem] lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-3 lg:grid-cols-[minmax(15rem,0.75fr)_minmax(0,1.25fr)] lg:items-center">
-          <label className="relative block">
-            <span className="sr-only">{isArabic ? "ابحث في الأطباق المحمّلة" : "Search loaded dishes"}</span>
-            <Search
-              aria-hidden="true"
-              className="absolute start-4 top-1/2 -translate-y-1/2 text-[color:var(--primary-light)]"
-              size={18}
-            />
-            <input
-              className="h-13 w-full rounded-full border border-white/10 bg-white/[0.045] pl-12 pr-12 text-sm text-[color:var(--text)] outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all placeholder:text-[color:var(--text-muted)]/60 focus:border-[color:var(--primary)]/65 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sf-primary)_12%,transparent)]"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={isArabic ? "ابحث في الأطباق المحمّلة..." : "Search loaded dishes..."}
-              type="search"
-              value={query}
-            />
-            {query ? (
-              <button
-                aria-label={isArabic ? "مسح البحث" : "Clear search"}
-                className="absolute end-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[color:var(--text-muted)] transition-colors hover:bg-white/[0.08] hover:text-[color:var(--primary-light)]"
-                onClick={() => setQuery("")}
-                type="button"
-              >
-                <X aria-hidden="true" size={15} />
-              </button>
-            ) : null}
-          </label>
-
-          <div
-            aria-label={isArabic ? "أقسام المنيو" : "Menu categories"}
-            className="flex flex-wrap gap-2 lg:justify-end"
-            role="group"
-          >
-            {localizedCategories.map((category) => (
-              <button
-                className={`h-10 flex-auto rounded-full border px-3 text-xs font-semibold transition-all sm:h-11 sm:flex-none sm:px-4 sm:text-sm ${
-                  activeCategory === category.id
-                    ? "border-[color:var(--primary)] bg-[color:var(--primary)] text-[color:var(--sf-on-primary)] shadow-[0_14px_34px_color-mix(in_srgb,var(--sf-primary)_28%,transparent)]"
-                    : "border-white/10 bg-white/[0.035] text-[color:var(--text-muted)] hover:border-[color:var(--primary)]/45 hover:text-[color:var(--primary-light)]"
-                }`}
-                key={category.id}
-                onClick={() => selectCategory(category.id)}
-                aria-pressed={activeCategory === category.id}
-                type="button"
-              >
-                <span>{category.label}</span>
-              </button>
-            ))}
-          </div>
-
+          {aqua ? <>{categoryControls}{searchControl}</> : <>{searchControl}{categoryControls}</>}
         </div>
       </section>
 
-      <p className="mx-auto max-w-7xl px-4 pt-4 text-xs text-[color:var(--text-muted)] sm:px-6 lg:px-8">
+      <p data-menu-search-note className="mx-auto max-w-7xl px-4 pt-4 text-xs text-[color:var(--text-muted)] sm:px-6 lg:px-8">
         {isArabic ? "البحث يشمل الأطباق المحمّلة فقط؛ حمّل المزيد للبحث في الباقي." : "Search covers loaded dishes only. Load more to include the rest."}
       </p>
       <section data-menu-list className="px-4 py-8 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div data-menu-list-heading className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="text-sm font-semibold tracking-[0.22em] text-[color:var(--gold)] uppercase">
-                {isArabic ? `${visibleProducts.length} طبق` : `${visibleProducts.length} dishes`}
+                {isArabic ? `${visibleProducts.length} طبق` : `${visibleProducts.length} ${aqua && visibleProducts.length === 1 ? "dish" : "dishes"}`}
               </div>
               <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">
                 {isArabic ? "اختر طبقك المفضل القادم" : "Choose Your Next Favorite"}
@@ -178,7 +187,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination }: {
               </button>
             </div>
           ) : (
-            <div className="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div data-menu-grid className="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {visibleProducts.map((product) => <StorefrontProductCard key={product.id}
                 product={product} categoryName={categoryLabels.get(product.categoryId)} />)}
             </div>

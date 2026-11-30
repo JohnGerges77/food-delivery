@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { cartItemKey } from "@/lib/cart-identity";
 
 import { motion } from "framer-motion";
@@ -55,6 +55,8 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
   const [failure, setFailure] = useState<GuestCheckoutError | null>(null);
   const [sending, setSending] = useState(false);
   const [confirmation, setConfirmation] = useState<GuestCheckoutResult | null>(null);
+  const aquaConfirmed = restaurant.storefrontTheme === "savora-aqua" && Boolean(confirmation);
+  const ConfirmationHeading = aquaConfirmed ? "h2" : "h3";
   const handoffUrl = confirmation?.order.submissionMethod === "whatsapp" ? confirmation.whatsapp?.url : null;
   const coordinator = useRef(new GuestCheckoutCoordinator());
   const submitting = useRef(false);
@@ -127,7 +129,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[color:var(--background)] text-[color:var(--text)]">
+    <main data-aqua-confirmed={aquaConfirmed ? "" : undefined} className="min-h-screen overflow-hidden bg-[color:var(--background)] text-[color:var(--text)]">
       <section className="relative isolate overflow-hidden px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
         <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_82%_20%,color-mix(in_srgb,var(--sf-primary)_18%,transparent),transparent_32%),radial-gradient(circle_at_16%_30%,rgba(212,160,23,0.1),transparent_30%),linear-gradient(135deg,rgba(31,31,31,0.86),rgba(13,13,13,1)_54%,rgba(13,13,13,1))]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-36 bg-gradient-to-t from-[color:var(--background)] to-transparent" />
@@ -137,13 +139,13 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             transition={{ duration: 0.72, ease: sectionEase }}
           >
-            <div className="mb-6 inline-flex items-center gap-3 rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/10 px-4 py-2 text-xs font-semibold tracking-[0.24em] text-[color:var(--primary-light)] uppercase shadow-[0_0_34px_color-mix(in_srgb,var(--sf-primary)_14%,transparent)] backdrop-blur">
+            <div data-ordering-page-label className="mb-6 inline-flex items-center gap-3 rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/10 px-4 py-2 text-xs font-semibold tracking-[0.24em] text-[color:var(--primary-light)] uppercase shadow-[0_0_34px_color-mix(in_srgb,var(--sf-primary)_14%,transparent)] backdrop-blur">
               <span className="h-px w-8 bg-gradient-to-r from-transparent to-[color:var(--primary)]/80" />
               {isArabic ? "إتمام الطلب" : "Checkout"}
               <span className="size-1.5 rounded-full bg-[color:var(--primary-light)] shadow-[0_0_14px_color-mix(in_srgb,var(--sf-primary)_90%,transparent)]" />
             </div>
             <h1 className="max-w-4xl text-[clamp(3rem,7vw,5.6rem)] font-semibold leading-[0.95] text-balance">
-              {isArabic ? "أكمل" : "Complete Your"}
+              {isArabic ? "أكمل" : "Complete Your"}{" "}
               <span className="block text-[color:var(--primary-light)]">{isArabic ? "طلب الضيف" : "Guest Order"}</span>
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[color:var(--text-muted)] sm:text-lg">
@@ -159,7 +161,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
 
       <section className="px-4 pb-20 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_25rem] lg:items-start">
-          <motion.form
+          <motion.form data-ordering-panel
             className="relative overflow-hidden rounded-[1.6rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.085),rgba(255,255,255,0.028)_58%,color-mix(in_srgb,var(--sf-primary)_5%,transparent))] p-5 shadow-[0_34px_100px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.075)] backdrop-blur-2xl sm:p-8"
             initial={{ opacity: 0, x: -28, filter: "blur(8px)" }}
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
@@ -167,9 +169,9 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
             onSubmit={handleSubmit}
             noValidate
           >
-            <div className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color:var(--primary)]/16 blur-3xl" />
+            <div data-ordering-panel-decoration className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color:var(--primary)]/16 blur-3xl" />
             <div className="relative">
-              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              {!aquaConfirmed && <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                 <span className="flex size-13 items-center justify-center rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/12 text-[color:var(--primary-light)]">
                   <ClipboardList aria-hidden="true" size={22} />
@@ -187,9 +189,9 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
                 >
                   {isArabic ? "العودة إلى السلة" : "Back To Cart"}
                 </Link>
-              </div>
+              </div>}
 
-              {!beta && checkoutAvailability === "available" && <div className="mt-8 grid gap-3 rounded-[1.1rem] border border-white/10 bg-[color:var(--background)]/32 p-4 sm:grid-cols-3">
+              {!aquaConfirmed && !beta && checkoutAvailability === "available" && <div className="mt-8 grid gap-3 rounded-[1.1rem] border border-white/10 bg-[color:var(--background)]/32 p-4 sm:grid-cols-3">
                 {(isArabic ? ["التفاصيل", "المراجعة", "الإرسال"] : ["Details", "Review", "Submit"]).map((label, index) => (
                   <div className="flex items-center gap-3" key={label}>
                     <span
@@ -210,7 +212,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
 
               {confirmation ? (
                 <div className="mt-8 rounded-[1rem] border border-[color:var(--primary)]/35 bg-[color:var(--primary)]/10 p-6" role="status" data-testid="checkout-confirmation">
-                  <h3 className="text-2xl font-semibold text-[color:var(--primary-light)]">{isArabic ? "تم حفظ الطلب" : "Order saved successfully"}</h3>
+                  <ConfirmationHeading className="text-2xl font-semibold text-[color:var(--primary-light)]">{isArabic ? "تم حفظ الطلب" : "Order saved successfully"}</ConfirmationHeading>
                   <p className="mt-4 text-sm leading-7 text-[color:var(--text-muted)]">{isArabic ? "رقم الطلب" : "Order reference"}: <strong className="text-[color:var(--text)]"><bdi dir="ltr">{orderReference(confirmation.order)}</bdi></strong></p>
                   <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">{isArabic ? "رسوم التوصيل المؤكدة" : "Confirmed delivery fee"}: <strong className="text-[color:var(--text)]">{publicMoney(confirmation.order.deliveryFee, confirmation.order.currency, locale)}</strong></p>
                   <p className="mt-2 text-sm leading-7 text-[color:var(--text-muted)]">{isArabic ? "الإجمالي المؤكد" : "Confirmed total"}: <strong className="text-[color:var(--text)]">{publicMoney(confirmation.order.total, confirmation.order.currency, locale)}</strong></p>
@@ -226,6 +228,8 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
                   ) : <p className="mt-4 text-sm leading-7 text-[color:var(--text-muted)]">{beta
                     ? (isArabic ? "تم حفظ الطلب التجريبي. لن يتم تحصيل أي مبلغ أو توصيل الطلب." : "Your test order is saved. You will not be charged and nothing will be delivered.")
                     : (isArabic ? "استلم المطعم طلبك في Savora. لم يتم تأكيد الدفع." : "Your order is saved in Savora. Payment has not been confirmed.")}</p>}
+                  {aquaConfirmed && <Link className="mt-4 inline-flex min-h-11 w-fit items-center font-bold text-[color:var(--sf-accent-ink)] underline underline-offset-4"
+                    href={href("/menu")}>{isArabic ? "العودة للمنيو" : "Return to menu"}</Link>}
                 </div>
               ) : checkoutAvailability !== "available" ? (
                 <p className="storefront-warning mt-8 rounded-lg border p-4 text-sm leading-7" role="status">
@@ -324,14 +328,14 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
             </div>
           </motion.form>
 
-          <motion.aside
+          {!aquaConfirmed && <motion.aside
             className="lg:sticky lg:top-28"
             initial={{ opacity: 0, x: 28, filter: "blur(8px)" }}
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
             transition={{ delay: 0.08, duration: 0.72, ease: sectionEase }}
           >
-            <div className="relative overflow-hidden rounded-[1.6rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.035)_54%,color-mix(in_srgb,var(--sf-primary)_7%,transparent))] p-6 shadow-[0_34px_110px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl">
-              <div className="pointer-events-none absolute -right-20 -top-20 size-52 rounded-full bg-[color:var(--primary)]/18 blur-3xl" />
+            <div data-ordering-panel className="relative overflow-hidden rounded-[1.6rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.09),rgba(255,255,255,0.035)_54%,color-mix(in_srgb,var(--sf-primary)_7%,transparent))] p-6 shadow-[0_34px_110px_rgba(0,0,0,0.44),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl">
+              <div data-ordering-panel-decoration className="pointer-events-none absolute -right-20 -top-20 size-52 rounded-full bg-[color:var(--primary)]/18 blur-3xl" />
               <div className="relative">
                 <div className="flex items-center justify-between gap-4">
                   <h2 className="text-2xl font-semibold">{isArabic ? "ملخص الطلب" : "Order Summary"}</h2>
@@ -392,7 +396,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
                 )}
               </div>
             </div>
-          </motion.aside>
+          </motion.aside>}
         </div>
       </section>
     </main>

@@ -4,7 +4,7 @@ import type { StorefrontThemeId } from "./storefront-theme.ts";
 // The native color input needs a hex fallback for the CSS theme defaults.
 export const themeDefaultAccent: Record<StorefrontThemeId, string> = {
   "savora-classic": "#ff7a00",
-  "savora-aqua": "#06363a",
+  "savora-aqua": "#00d9df",
   "savora-cafe": "#5b3827",
   "savora-luxury": "#2f472d",
 };
@@ -53,6 +53,31 @@ function readableInk(color: RGB, background: RGB, toward: RGB) {
   return hex(toward);
 }
 
+function aquaAccent(color: RGB) {
+  // Anchor the strongest surfaces near neutral so even a pure RGB accent stays readable.
+  const deep = mix(color, [5, 14, 21], .88);
+  const dark = mix(color, [9, 21, 29], .81);
+  const ocean = mix(color, [12, 28, 35], .67);
+  const surface = mix(color, white, .95);
+  const raised = mix(color, white, .88);
+  const highlight = mix(color, white, .84);
+  return {
+    "--sf-ocean-deep": hex(deep),
+    "--sf-ocean-dark": hex(dark),
+    "--sf-ocean-mid": hex(ocean),
+    "--sf-background": hex(surface),
+    "--sf-surface-alt": hex(raised),
+    "--sf-highlight": hex(highlight),
+    "--sf-text": hex(mix(color, [5, 14, 21], .91)),
+    "--sf-text-muted": readableInk(mix(color, [68, 83, 91], .88), highlight, black),
+    "--sf-border": hex(mix(color, [117, 134, 144], .83)),
+    "--sf-dark-border": hex(mix(color, ocean, .75)),
+    "--sf-accent-ink": readableInk(color, highlight, black),
+    "--sf-photo-ink": readableInk(color, ocean, white),
+    "--sf-glint": hex(mix(color, white, .28)),
+  };
+}
+
 export function storefrontAccentStyle(theme: StorefrontThemeId, value: string | null | undefined): CSSProperties | undefined {
   const primary = normalizeStorefrontAccent(value);
   if (!primary) return;
@@ -73,5 +98,6 @@ export function storefrontAccentStyle(theme: StorefrontThemeId, value: string | 
     "--sf-on-primary": hex(foreground),
     "--sf-accent-ink": isDark ? darkInk : readableInk(color, rgb("#d7c7b6"), black),
     "--sf-photo-ink": darkInk,
+    ...(theme === "savora-aqua" && aquaAccent(color)),
   } as CSSProperties;
 }

@@ -95,7 +95,7 @@ async function CatalogPage({ page, restaurant, basePath, catalog }: {
 
 export async function StorefrontLoading({ compact = false }: { compact?: boolean } = {}) {
   const ar = (await getLocale()) === "ar";
-  return <div role="status" aria-busy="true" className={`px-4 py-16 text-[color:var(--sf-text-muted)] sm:px-8 ${compact ? "" : "min-h-[100svh]"}`}>
+  return <div data-storefront-loading role="status" aria-busy="true" className={`px-4 py-16 text-[color:var(--sf-text-muted)] sm:px-8 ${compact ? "" : "min-h-[100svh]"}`}>
     <div className="mx-auto max-w-7xl">
       <span className="block w-fit border-b-2 border-[color:var(--sf-primary)] pb-2 text-sm">{ar ? "جاري التحميل…" : "Loading…"}</span>
     </div>

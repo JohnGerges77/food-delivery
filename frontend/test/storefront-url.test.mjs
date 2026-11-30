@@ -35,7 +35,12 @@ test('every existing platform and legacy public first segment is reserved', () =
   const segments = readdirSync(localeRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory() && !entry.name.startsWith('(')).map((entry) => entry.name);
   for (const group of ['(public)', '(dashboard)']) {
     for (const entry of readdirSync(new URL(`${group}/`, localeRoot), { withFileTypes: true })) {
-      if (entry.isDirectory() && !entry.name.startsWith('[')) segments.push(entry.name);
+      if (entry.isDirectory() && !entry.name.startsWith("[") && !entry.name.startsWith("(")) segments.push(entry.name);
+      if (entry.isDirectory() && entry.name === "(storefront)") {
+        for (const child of readdirSync(new URL(`${group}/${entry.name}/`, localeRoot), { withFileTypes: true })) {
+          if (child.isDirectory() && !child.name.startsWith("[")) segments.push(child.name);
+        }
+      }
     }
   }
   for (const segment of [...segments, 'login', 'register', 'pricing', 'features', 'contact', 'api', 'auth', 'settings', 'account', 'r', 'en', 'ar']) {

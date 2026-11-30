@@ -35,14 +35,14 @@ export function StorefrontProductCard({ product, categoryName }: {
         sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 96px"
         src={product.imageUrl || product.images[0]} variant="small" />
       <div data-menu-overlay className="absolute inset-0 hidden bg-gradient-to-t from-[color:var(--background)] via-transparent to-black/10 sm:block" />
-      {categoryName && <span className="absolute start-4 top-4 hidden max-w-[calc(100%-2rem)] truncate rounded-full border border-[color:var(--sf-border)] bg-[color:var(--sf-surface)] px-3 py-1 text-xs font-semibold text-[color:var(--sf-text)] sm:block">{categoryName}</span>}
+      {categoryName && <span data-menu-category className="absolute start-4 top-4 hidden max-w-[calc(100%-2rem)] truncate rounded-full border border-[color:var(--sf-border)] bg-[color:var(--sf-surface)] px-3 py-1 text-xs font-semibold text-[color:var(--sf-text)] sm:block">{categoryName}</span>}
       {product.isFeatured && <span data-menu-featured className="absolute bottom-4 end-4 hidden rounded-full bg-[color:var(--sf-surface)] px-3 py-1 text-xs font-semibold text-[color:var(--sf-text)] sm:block">{ar ? "مميز" : "Featured"}</span>}
     </div>
-    <div className="min-w-0 flex-1 py-3 ps-1 pe-2 sm:p-4">
+    <div data-menu-card-body className="min-w-0 flex-1 py-3 ps-1 pe-2 sm:p-4">
       <h3 className="break-words text-sm font-semibold leading-tight sm:text-lg">{product.name}</h3>
       {product.description && <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[color:var(--sf-text-muted)] sm:text-sm">{product.description}</p>}
       <ProductMetadata product={product} locale={locale} compact />
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:mt-4 sm:items-center">
+      <div data-menu-card-actions className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:mt-4 sm:items-center">
         <div className="min-w-0 break-words text-sm font-semibold text-[color:var(--sf-accent-ink)] sm:text-lg">
           {productDisplayPrice(product, restaurant.currency, locale)}
           {!hasVariants && product.oldPrice !== null && product.oldPrice > product.price &&
