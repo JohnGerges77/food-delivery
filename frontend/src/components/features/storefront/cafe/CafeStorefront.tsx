@@ -29,7 +29,7 @@ export function CafeNavbar() {
   const tenantSlug = useCartStore((state) => state.tenantSlug);
   const count = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
   const links = [{ path: "/menu", label: t("menu") }, { path: "/about", label: t("about") }, { path: "/#contact", label: t("contact") }];
-  return <header className={styles.nav}>
+  return <header data-storefront-header className={styles.nav}>
     <div className={styles.navInner}>
       <Link href={href("/")} className={styles.brand} aria-label={restaurant.name}>{restaurant.logoUrl && <span className="relative me-2 inline-block size-8 align-middle"><PublicProductImage src={restaurant.logoUrl} alt={restaurant.name} className="object-contain" sizes="32px" /></span>}{restaurant.name}</Link>
       <nav aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"} className={styles.navLinks}>

@@ -44,7 +44,7 @@ function AquaNavbar() {
     ["/", t("home")], ["/menu", t("menu")], ["/about", t("about")],
   ];
 
-  return <header className={styles.header}>
+  return <header data-storefront-header className={styles.header}>
     <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
       <Link href={href()} className={styles.wordmark}><Brand restaurant={restaurant} /></Link>
       <div className={styles.navLinks}>

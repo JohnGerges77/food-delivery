@@ -10,6 +10,7 @@ import { resolveStorefrontTheme } from "@/lib/storefront-theme";
 import { storefrontAccentStyle } from "@/lib/storefront-accent";
 import type { PublicCategory, PublicRestaurant } from "@/services/public-menu";
 import { StorefrontProvider } from "./StorefrontContext";
+import { CartFeedback } from "./CartFeedback";
 
 const AquaFrame = dynamic(() => import("./aqua/AquaStorefront").then((m) => m.AquaFrame));
 const CafeFrame = dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeFrame));
@@ -59,6 +60,7 @@ export function StorefrontFrame({ initialRestaurant, basePath, children }: {
         data-custom-accent={accent ? "" : undefined} style={accent}
         className="min-h-screen bg-[color:var(--sf-background)] text-[color:var(--sf-text)]">
         {children}
+        <CartFeedback key={`${restaurant.slug}:${pathname}`} page={page} />
       </Frame>
     </StorefrontProvider>
   </UpdateRestaurant.Provider>;

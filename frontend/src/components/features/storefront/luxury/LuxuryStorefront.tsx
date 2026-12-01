@@ -36,7 +36,7 @@ export function LuxuryNavbar() {
     { path: "/", label: t("home") }, { path: "/menu", label: t("menu") },
     { path: "/about", label: t("about") }, { path: "/#contact", label: t("contact") },
   ];
-  return <header className={styles.header}>
+  return <header data-storefront-header className={styles.header}>
     {(restaurant.address || restaurant.openingHours || restaurant.phone) && <div className={styles.infoBar}>
       <div>{restaurant.address && <span>{restaurant.address}</span>}{restaurant.openingHours && <span>{restaurant.openingHours}</span>}{restaurant.phone && <a href={`tel:${restaurant.phone.replace(/[^+\d]/g, "")}`}>{restaurant.phone}</a>}</div>
     </div>}

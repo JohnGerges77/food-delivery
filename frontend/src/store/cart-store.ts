@@ -6,10 +6,19 @@ import { cartItemKey } from "../lib/cart-identity.ts";
 import type { CartItem, Product } from "@/types";
 import type { PublicProduct } from "@/services/public-menu";
 
+export type CartAddition = {
+  slug: string;
+  name: string;
+  variantName?: string;
+  image: string | null;
+  quantity: number;
+};
+
 type CartState = {
   tenantSlug: string | null;
   items: CartItem[];
   addRevision: number;
+  lastAddition: CartAddition | null;
   setTenant: (slug: string) => void;
   addPublicItem: (slug: string, product: PublicProduct, quantity?: number, variantId?: string) => boolean;
   addItem: (product: Product, quantity?: number) => void;
@@ -30,6 +39,7 @@ export const useCartStore = create<CartState>()((set, get) => ({
   tenantSlug: null,
   items: [],
   addRevision: 0,
+  lastAddition: null,
   setTenant: (slug) => {
     if (typeof window !== "undefined" && !listening) {
       listening = true;
@@ -52,7 +62,7 @@ export const useCartStore = create<CartState>()((set, get) => ({
     if (get().tenantSlug === slug) return;
     const items = memory.get(slug) ?? loadCart(slug);
     memory.set(slug, items);
-    set({ tenantSlug: slug, items });
+    set({ tenantSlug: slug, items, lastAddition: null });
   },
   addPublicItem: (slug, product, quantity = 1, variantId) => {
     const variant = product.variants?.find((v) => v.id === variantId && v.isAvailable);
@@ -65,7 +75,10 @@ export const useCartStore = create<CartState>()((set, get) => ({
       const safeQuantity = quantity;
       const key = cartItemKey({ productId: product.id, variantId });
       const existing = items.find((item) => cartItemKey(item) === key);
-      return { tenantSlug: slug, addRevision: state.addRevision + 1, items: existing
+      return { tenantSlug: slug, addRevision: state.addRevision + 1,
+        lastAddition: { slug, name: product.name, variantName: variant?.name,
+          image: product.imageUrl || product.images?.[0] || null, quantity },
+        items: existing
         ? items.map((item) => cartItemKey(item) === key ? { ...item, quantity: item.quantity + safeQuantity } : item)
         : [...items, { productId: product.id, name: product.name, price: variant?.price ?? product.price,
           ...(variant ? { variantId: variant.id, variantName: variant.name } : {}),

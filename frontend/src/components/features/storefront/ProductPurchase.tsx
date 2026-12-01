@@ -15,7 +15,7 @@ export function ProductPurchase({ product, buttonClassName, quantitySelector = f
   const add = useCartStore((state) => state.addPublicItem);
   const [selected, setSelected] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [feedback, setFeedback] = useState<"added" | "failed" | null>(null);
+  const [failed, setFailed] = useState(false);
   const variant = product.variants?.find((v) => v.id === selected && v.isAvailable);
   if (!orderingEnabled) {
     if (!product.variants?.length) return null;
@@ -33,7 +33,7 @@ export function ProductPurchase({ product, buttonClassName, quantitySelector = f
     {Boolean(product.variants?.length) && <fieldset className="grid gap-2"><legend className="mb-2 font-semibold">{ar ? 'اختر الحجم أو النوع' : 'Choose a size or variant'}</legend>
       {product.variants!.map((v) => <label key={v.id} className="storefront-variant flex min-h-11 flex-wrap items-center gap-3 rounded-lg border border-[color:var(--sf-border)] p-3 text-sm">
         <input type="radio" name={`variant-${product.id}`} value={v.id} checked={selected === v.id} disabled={!v.isAvailable}
-          onChange={() => { setSelected(v.id); setFeedback(null); }} />
+          onChange={() => { setSelected(v.id); setFailed(false); }} />
         <span>{v.name}{!v.isAvailable ? (ar ? ' — غير متاح' : ' — Unavailable') : ''}</span><span className="ms-auto">{publicMoney(v.price, restaurant.currency, locale)}</span>
       </label>)}
       {variant && <p className="font-semibold">{publicMoney(variant.price, restaurant.currency, locale)}</p>}
@@ -46,8 +46,7 @@ export function ProductPurchase({ product, buttonClassName, quantitySelector = f
         onClick={() => setQuantity(count => Math.min(99, count + 1))}><Plus size={16} aria-hidden="true" /></button>
     </div>}
     <button type="button" className={`${buttonClassName} disabled:cursor-not-allowed disabled:opacity-50`} disabled={Boolean(product.variants?.length) && !variant}
-      onClick={() => setFeedback(add(restaurant.slug, product, quantity, variant?.id) ? "added" : "failed")}>{ar ? 'أضف إلى السلة' : 'Add to cart'}</button>
-    {feedback === "added" && <p className="mt-2 text-sm" role="status">{ar ? "تمت الإضافة إلى السلة." : "Added to cart."}</p>}
-    {feedback === "failed" && <p className="mt-2 text-sm" role="alert">{ar ? "تعذرت الإضافة إلى السلة." : "Could not add this item to the cart."}</p>}
+      onClick={() => setFailed(!add(restaurant.slug, product, quantity, variant?.id))}>{ar ? 'أضف إلى السلة' : 'Add to cart'}</button>
+    {failed && <p className="mt-2 text-sm" role="alert">{ar ? "تعذرت الإضافة إلى السلة." : "Could not add this item to the cart."}</p>}
   </div>;
 }

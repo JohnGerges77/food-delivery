@@ -37,7 +37,7 @@ export function PublicNavbar() {
   const cartIsActive = pathname === href(routes.cart) || pathname === href(routes.checkout);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-3 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6">
+    <nav data-storefront-header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-3 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6">
       <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
         <Link
           className="group inline-flex w-fit items-center"
