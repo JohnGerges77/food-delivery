@@ -21,6 +21,10 @@ test('online entitlement, deployment gate, delivery and Beta target are independ
     socialLinks: { whatsapp: 'https://wa.me/12025550100' } };
   assert.equal(effectiveOrdering(enabled).availability, 'available');
   assert.equal(effectiveOrdering(enabled).whatsappTarget, 'https://wa.me/12025550100');
+  const normalized = { ...enabled, socialLinks: { whatsapp: '+12025550100' } };
+  const allowed = new Map([['a', 'https://wa.me/12025550100']]);
+  assert.equal(effectiveOrdering(normalized, { betaWhatsAppTargets: allowed }).whatsappTarget, 'https://wa.me/12025550100');
+  assert.equal(effectiveOrdering(normalized, { betaWhatsAppTargets: new Map() }).whatsappTarget, null);
   assert.equal(effectiveOrdering({ ...enabled, onlineOrderingEnabled: false }, { checkoutEnabled: false }).availability, 'menu-only');
   assert.equal(effectiveOrdering(enabled, { checkoutEnabled: false }).whatsappTarget, null);
   assert.equal(effectiveOrdering({ ...enabled, deliverySettings: { deliveryAvailable: false } }).availability, 'delivery-unavailable');

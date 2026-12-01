@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { isReservedRestaurantSlug } from '../../../shared/restaurant-slugs.mjs';
+import { normalizeRestaurantPhone } from '../services/whatsappOrdering.js';
 
 const deliverySettingsSchema = new mongoose.Schema(
   {
@@ -12,13 +13,14 @@ const deliverySettingsSchema = new mongoose.Schema(
   { _id: false },
 );
 
-function optionalWebUrl() {
+function optionalWebUrl({ phone = false } = {}) {
   return {
     type: String,
     trim: true,
     validate: {
       validator(value) {
         if (!value) return true;
+        if (phone && value.startsWith('+')) return normalizeRestaurantPhone(value) === value;
 
         try {
           const url = new URL(value);
@@ -36,7 +38,7 @@ const socialLinksSchema = new mongoose.Schema(
   {
     facebook: optionalWebUrl(),
     instagram: optionalWebUrl(),
-    whatsapp: optionalWebUrl(),
+    whatsapp: optionalWebUrl({ phone: true }),
   },
   { _id: false },
 );

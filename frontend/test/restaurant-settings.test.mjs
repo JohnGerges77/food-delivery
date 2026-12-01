@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { ApiError, clearCsrfToken } from "../src/services/api-client.ts";
 import { getOwnerRestaurant, patchOwnerRestaurant, restaurantToForm, settingsPatch,
-  validateSettingsForm, normalizeWhatsAppSetting } from "../src/services/owner-restaurant-service.ts";
+  validateSettingsForm } from "../src/services/owner-restaurant-service.ts";
+import { internationalPhoneParts, normalizeRestaurantPhone, phoneCountries } from "../src/lib/restaurant-phone.ts";
 import { useAuthStore } from "../src/store/auth-store.ts";
 
 const originalFetch = globalThis.fetch;
@@ -57,11 +58,7 @@ test("Hero patch is isolated from branding and international WhatsApp phone norm
   const initial = dto();
   const form = { ...restaurantToForm(initial), heroProductId: selected, whatsapp: "+٢٠ ١٢٧٨٥٢٨٦٥٦" };
   assert.deepEqual(settingsPatch(form, initial), { heroProductId: selected,
-    socialLinks: { whatsapp: "https://wa.me/201278528656" } });
-  assert.equal(normalizeWhatsAppSetting("+201278528656"), "https://wa.me/201278528656");
-  assert.equal(normalizeWhatsAppSetting("https://wa.me/201278528656"), "https://wa.me/201278528656");
-  assert.equal(normalizeWhatsAppSetting("0123"), null);
-  assert.equal(normalizeWhatsAppSetting("01278528656"), null);
+    socialLinks: { whatsapp: "+201278528656" } });
   assert.deepEqual(settingsPatch({ ...form, heroProductId: "", whatsapp: "" },
     { ...initial, heroProductId: selected }), { heroProductId: null });
 });
@@ -72,10 +69,31 @@ test("WhatsApp opt-in patches the number and toggle independently from delivery 
   assert.equal(form.whatsappOrderingEnabled, false);
   assert.ok(validateSettingsForm({ ...form, whatsappOrderingEnabled: true }, initial).whatsapp);
   assert.deepEqual(settingsPatch({ ...form, whatsappOrderingEnabled: true, whatsapp: "+1 (202) 555-0100" }, initial), {
-    deliverySettings: { whatsappOrderingEnabled: true }, socialLinks: { whatsapp: "https://wa.me/12025550100" },
+    deliverySettings: { whatsappOrderingEnabled: true }, socialLinks: { whatsapp: "+12025550100" },
   });
   const legacy = dto({ socialLinks: { ...initial.socialLinks, whatsapp: "https://example.test/legacy" } });
   assert.deepEqual(settingsPatch({ ...restaurantToForm(legacy), name: "Updated" }, legacy), { name: "Updated" });
+});
+
+test("phone input normalizes Egyptian formats and uses the selected country's numbering rules", () => {
+  for (const value of ["01012345678", "1012345678", "+201012345678", "00201012345678", "201012345678", "٠١٠ ١٢٣٤-٥٦٧٨", "۰۱۰۱۲۳۴۵۶۷۸", "https://wa.me/201012345678?text=Hello"]) {
+    assert.equal(normalizeRestaurantPhone(value), "+201012345678", value);
+  }
+  assert.equal(normalizeRestaurantPhone("011 44 7400 123456", "US"), "+447400123456");
+  assert.equal(normalizeRestaurantPhone("07400-123456", "GB"), "+447400123456");
+  assert.equal(normalizeRestaurantPhone("07400-123456", "EG"), null);
+  for (const value of ["0123", "+201612345678", "---", "https://wa.me.example.test/201012345678", "+20201012345678"]) {
+    assert.equal(normalizeRestaurantPhone(value), null, value);
+  }
+  assert.equal(phoneCountries("ar").find(item => item.country === "EG").name, "مصر");
+  assert.deepEqual(internationalPhoneParts("https://wa.me/447400123456"), { country: "GB", national: "07400 123456" });
+  assert.deepEqual(internationalPhoneParts("011 44 7400 123456", "US"), { country: "GB", national: "07400 123456" });
+  const saved = dto({ phone: "Local extension 123", socialLinks: { whatsapp: "https://wa.me/447400123456" } });
+  const form = restaurantToForm(saved);
+  assert.equal(form.whatsappCountry, "GB");
+  assert.equal(form.phoneCountry, "EG");
+  assert.deepEqual(settingsPatch(form, saved), {});
+  assert.deepEqual(settingsPatch({ ...form, phone: "02 2345 6789", whatsapp: "" }, saved), { phone: "+20223456789", socialLinks: { whatsapp: "" } });
 });
 
 afterEach(() => {

@@ -3,6 +3,7 @@ import RestaurantSchema from '../models/Restaurant.js';
 import CategorySchema from '../models/Category.js';
 import ProductSchema from '../models/Product.js';
 import { effectiveOrdering } from './restaurantOrdering.js';
+import { normalizeWhatsAppNumber } from './whatsappOrdering.js';
 import { timeMongoRead, timePublicDto, timePublicOperation } from '../observability/publicTiming.js';
 
 export class InvalidPublicRequest extends Error {
@@ -61,6 +62,7 @@ export function parsePublicProductsQuery(query) {
 
 export function serializePublicRestaurant(restaurant, { checkoutEnabled = true, betaWhatsAppTargets } = {}) {
   const ordering = effectiveOrdering(restaurant, { checkoutEnabled, betaWhatsAppTargets });
+  const whatsapp = restaurant.socialLinks?.whatsapp;
   return {
     name: restaurant.name, slug: restaurant.slug,
     storefrontTheme: restaurant.storefrontTheme ?? 'savora-classic',
@@ -85,7 +87,7 @@ export function serializePublicRestaurant(restaurant, { checkoutEnabled = true, 
     socialLinks: {
       facebook: restaurant.socialLinks?.facebook ?? null,
       instagram: restaurant.socialLinks?.instagram ?? null,
-      whatsapp: betaWhatsAppTargets ? null : restaurant.socialLinks?.whatsapp ?? null,
+      whatsapp: betaWhatsAppTargets ? null : whatsapp?.startsWith('+') ? normalizeWhatsAppNumber(whatsapp) : whatsapp ?? null,
     },
     branding: {
       brandName: restaurant.branding?.brandName ?? null,

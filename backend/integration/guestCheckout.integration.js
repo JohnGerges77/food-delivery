@@ -399,7 +399,7 @@ test('secure guest checkout on savora_test', async (t) => {
         { deliverySettings: { whatsappOrderingEnabled: true } })).status, 400);
       assert.equal((await settings(base, secondToken, optIn)).status, 200);
       const savedSettings = (await (await settings(base, secondToken)).json()).restaurant;
-      assert.equal(savedSettings.socialLinks.whatsapp, 'https://wa.me/12025550101');
+      assert.equal(savedSettings.socialLinks.whatsapp, '+12025550101');
       assert.equal(savedSettings.deliverySettings.whatsappOrderingEnabled, true);
       assert.equal(savedSettings.deliverySettings.deliveryAvailable, true);
       assert.equal((await (await settings(base, raw)).json()).restaurant.socialLinks.whatsapp, 'https://wa.me/12025550100');

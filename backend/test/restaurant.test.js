@@ -105,7 +105,7 @@ test('delivery fee and minimum order cannot be negative', async () => {
 test('nested fields validate their defined formats', async () => {
   const restaurant = new Restaurant({
     ...validRestaurant(),
-    socialLinks: { facebook: 'ftp://example.com', whatsapp: '+201007778899' },
+    socialLinks: { facebook: 'ftp://example.com', whatsapp: '+201612345678' },
     branding: { primaryColor: 'orange' },
     contactEmail: 'invalid-email',
   });

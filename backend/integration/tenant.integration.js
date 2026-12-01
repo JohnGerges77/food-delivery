@@ -193,7 +193,7 @@ test('owner tenant isolation on savora_test', async (t) => {
         name: 'Updated A', contactEmail: 'OWNER@EXAMPLE.TEST',
         logoUrl: 'https://example.test/logo.png',
         deliverySettings: { deliveryFee: 7, deliveryAvailable: false },
-        socialLinks: { whatsapp: 'https://wa.me/201000000000' },
+        phone: '02 2345 6789', socialLinks: { whatsapp: '٠١٠ ١٢٣٤-٥٦٧٨' },
         branding: { primaryColor: '#123456' },
       }, { query: `?restaurantId=${ownerB.restaurant._id}&userId=${ownerB.user._id}&role=owner`,
         headers: { restaurantId: String(ownerB.restaurant._id),
@@ -214,6 +214,10 @@ test('owner tenant isolation on savora_test', async (t) => {
       const persistedA = await Restaurant.findById(ownerA.restaurant._id);
       const persistedB = await Restaurant.findById(ownerB.restaurant._id);
       assert.equal(persistedA.name, 'Updated A');
+      assert.equal(persistedA.phone, '+20223456789');
+      assert.equal(persistedA.socialLinks.whatsapp, '+201012345678');
+      const publicA = await fetch(`http://127.0.0.1:${server.address().port}/api/public/restaurants/${ownerA.restaurant.slug}`);
+      assert.equal((await publicA.json()).restaurant.socialLinks.whatsapp, 'https://wa.me/201012345678');
       assert.equal(persistedA.deliverySettings.minimumOrder, 12);
       assert.equal(persistedB.name, 'Tenant b');
       assert.equal(persistedB.deliverySettings.deliveryFee, 3);

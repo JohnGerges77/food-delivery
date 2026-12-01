@@ -1,5 +1,6 @@
 import { ApiError, apiRequest } from "./api-client.ts";
-import { westernDigits } from "../lib/western-digits.ts";
+import type { CountryCode } from "libphonenumber-js/max";
+import { defaultPhoneCountry, internationalPhoneParts, normalizeRestaurantPhone } from "../lib/restaurant-phone.ts";
 import { normalizeStorefrontAccent } from "../lib/storefront-accent.ts";
 
 export interface OwnerRestaurant {
@@ -40,6 +41,7 @@ export interface RestaurantSettingsForm {
   heroImageUrl: string;
   menuHeroImageUrl: string;
   phone: string;
+  phoneCountry: CountryCode;
   contactEmail: string;
   address: string;
   openingHours: string;
@@ -51,6 +53,7 @@ export interface RestaurantSettingsForm {
   facebook: string;
   instagram: string;
   whatsapp: string;
+  whatsappCountry: CountryCode;
   brandName: string;
   primaryColor: string;
 }
@@ -74,14 +77,8 @@ function nullableAmount(value: unknown): value is number | null {
   return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
 }
 
-export function normalizeWhatsAppSetting(value: string): string | null {
-  const trimmed = westernDigits(value.trim());
-  if (!trimmed) return "";
-  if (trimmed.length > 80) return null;
-  const link = /^https:\/\/wa\.me\/([0-9]+)\/?$/i.exec(trimmed);
-  const phone = /^\+[1-9][0-9 ()-]+$/.test(trimmed) ? trimmed.replace(/[+ ()-]/g, "") : null;
-  const digits = link?.[1] ?? phone;
-  return digits && /^[1-9][0-9]{6,14}$/.test(digits) ? "https://wa.me/" + digits : null;
+function savedPhoneCountry(value: string | null) {
+  return internationalPhoneParts(value ?? "")?.country ?? defaultPhoneCountry;
 }
 
 export function parseOwnerRestaurant(value: unknown): OwnerRestaurant {
@@ -132,6 +129,7 @@ export function restaurantToForm(restaurant: OwnerRestaurant): RestaurantSetting
     heroImageUrl: restaurant.heroImageUrl ?? "",
     menuHeroImageUrl: restaurant.menuHeroImageUrl ?? "",
     phone: restaurant.phone ?? "",
+    phoneCountry: savedPhoneCountry(restaurant.phone),
     contactEmail: restaurant.contactEmail ?? "",
     address: restaurant.address ?? "",
     openingHours: restaurant.openingHours ?? "",
@@ -143,6 +141,7 @@ export function restaurantToForm(restaurant: OwnerRestaurant): RestaurantSetting
     facebook: restaurant.socialLinks.facebook ?? "",
     instagram: restaurant.socialLinks.instagram ?? "",
     whatsapp: restaurant.socialLinks.whatsapp ?? "",
+    whatsappCountry: savedPhoneCountry(restaurant.socialLinks.whatsapp),
     brandName: restaurant.branding.brandName ?? "",
     primaryColor: restaurant.branding.primaryColor ?? "",
   };
@@ -159,12 +158,14 @@ export function validateSettingsForm(form: RestaurantSettingsForm, original: Own
   if (form.contactEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.contactEmail.trim())) {
     errors.contactEmail = "Enter a valid email address.";
   }
-  const whatsappNumberChanged = form.whatsapp !== (original.socialLinks.whatsapp ?? "");
+  if (phoneChanged(form.phone, form.phoneCountry, original.phone) && normalizeRestaurantPhone(form.phone, form.phoneCountry) === null) {
+    errors.phone = "Enter a valid phone number for the selected country.";
+  }
+  const whatsappNumberChanged = phoneChanged(form.whatsapp, form.whatsappCountry, original.socialLinks.whatsapp);
   if (whatsappNumberChanged || (form.whatsappOrderingEnabled && !original.deliverySettings.whatsappOrderingEnabled)) {
-    const whatsapp = normalizeWhatsAppSetting(form.whatsapp);
-    if (whatsapp === null || (form.whatsappOrderingEnabled && !whatsapp)) {
-      errors.whatsapp = "Enter a WhatsApp number with its country code.";
-    }
+    const whatsapp = normalizeRestaurantPhone(form.whatsapp, form.whatsappCountry);
+    if (whatsapp === null) errors.whatsapp = "Enter a valid WhatsApp number for the selected country.";
+    else if (form.whatsappOrderingEnabled && !whatsapp) errors.whatsapp = "Enter a WhatsApp number to enable WhatsApp ordering.";
   }
   for (const key of ["logoUrl", "aboutImageUrl", "heroImageUrl", "menuHeroImageUrl", "facebook", "instagram"] as const) {
     const value = form[key].trim();
@@ -194,14 +195,22 @@ export function validateSettingsForm(form: RestaurantSettingsForm, original: Own
   return errors;
 }
 
+function phoneChanged(value: string, country: CountryCode, previous: string | null) {
+  return value !== (previous ?? "") || (Boolean(value.trim()) && country !== savedPhoneCountry(previous));
+}
+
 export function settingsPatch(form: RestaurantSettingsForm, original: OwnerRestaurant): RestaurantSettingsPatch {
   const errors = validateSettingsForm(form, original);
   if (Object.keys(errors).length) throw new Error("Invalid settings form");
   const patch: RestaurantSettingsPatch = {};
   if (form.heroProductId !== (original.heroProductId ?? "")) patch.heroProductId = form.heroProductId || null;
-  for (const key of ["name", "description", "logoUrl", "aboutImageUrl", "heroImageUrl", "menuHeroImageUrl", "phone", "contactEmail", "address", "openingHours"] as const) {
+  for (const key of ["name", "description", "logoUrl", "aboutImageUrl", "heroImageUrl", "menuHeroImageUrl", "contactEmail", "address", "openingHours"] as const) {
     const value = form[key].trim();
     if (value !== (original[key] ?? "")) patch[key] = value;
+  }
+  if (phoneChanged(form.phone, form.phoneCountry, original.phone)) {
+    const phone = normalizeRestaurantPhone(form.phone, form.phoneCountry) ?? "";
+    if (phone !== (original.phone ?? "")) patch.phone = phone;
   }
   const delivery: NonNullable<RestaurantSettingsPatch["deliverySettings"]> = {};
   for (const key of ["deliveryFee", "minimumOrder"] as const) {
@@ -221,9 +230,9 @@ export function settingsPatch(form: RestaurantSettingsForm, original: OwnerResta
     const value = form[key].trim();
     if (value !== (original.socialLinks[key] ?? "")) social[key] = value;
   }
-  if (form.whatsapp !== (original.socialLinks.whatsapp ?? "")) {
-    const whatsapp = normalizeWhatsAppSetting(form.whatsapp);
-    if (whatsapp !== original.socialLinks.whatsapp) social.whatsapp = whatsapp ?? "";
+  if (phoneChanged(form.whatsapp, form.whatsappCountry, original.socialLinks.whatsapp)) {
+    const whatsapp = normalizeRestaurantPhone(form.whatsapp, form.whatsappCountry) ?? "";
+    if (whatsapp !== (original.socialLinks.whatsapp ?? "")) social.whatsapp = whatsapp;
   }
   if (Object.keys(social).length) patch.socialLinks = social;
   const branding: NonNullable<RestaurantSettingsPatch["branding"]> = {};

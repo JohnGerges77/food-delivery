@@ -42,16 +42,15 @@ function AquaNavbar() {
     ? state.items.reduce((sum, item) => sum + item.quantity, 0) : 0);
   const links = [
     ["/", t("home")], ["/menu", t("menu")], ["/about", t("about")],
-    ["/about#contact", t("contact")],
   ];
 
   return <header className={styles.header}>
     <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
       <Link href={href()} className={styles.wordmark}><Brand restaurant={restaurant} /></Link>
       <div className={styles.navLinks}>
-        {links.filter(([path]) => path !== "/about#contact" || contactAvailable(restaurant)).map(([path, label]) => {
+        {links.map(([path, label]) => {
           const target = href(path);
-          const active = !path.includes("#") && (pathname === target || (path === "/menu" && pathname.startsWith(target + "/")));
+          const active = pathname === target || (path === "/menu" && pathname.startsWith(target + "/"));
           return <Link key={path} href={target} aria-current={active ? "page" : undefined}>{label}</Link>;
         })}
       </div>

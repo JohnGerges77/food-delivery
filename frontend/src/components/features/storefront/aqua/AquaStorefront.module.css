@@ -37,6 +37,7 @@
 .brandMark { color: var(--sf-photo-ink); flex: none; width: clamp(25px, 3vw, 37px); height: auto; }
 .brandImage { position: relative; display: block; flex: none; width: 42px; aspect-ratio: 1; }
 .navLinks, .navActions { display: flex; gap: 6px; align-items: center; }
+.navLinks { gap: clamp(8px, 1.5vw, 22px); }
 .navActions { justify-self: end; gap: 10px; }
 .navLinks a, .navActions > a {
   display: inline-flex;
@@ -388,7 +389,7 @@
 }
 @media (max-width: 850px) {
   .nav { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; padding-block: 7px 3px; }
-  .navLinks { grid-row: 2; grid-column: 1 / -1; justify-content: center; gap: 3px; }
+  .navLinks { grid-row: 2; grid-column: 1 / -1; justify-content: center; gap: 8px; }
   .navActions { grid-column: 2; grid-row: 1; }
   .featuredGrid, .menu :global([data-menu-grid]), .homeContact .contactFacts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .categoryGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

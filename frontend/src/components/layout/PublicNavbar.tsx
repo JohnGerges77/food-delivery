@@ -4,7 +4,6 @@ import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { Languages, ShoppingCart } from "lucide-react";
 import { CartAttention } from "@/components/features/storefront/CartAttention";
-import { useEffect, useState } from "react";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { usePathname } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
@@ -13,14 +12,9 @@ import { PublicProductImage } from "@/components/features/storefront/PublicProdu
 import { useCartStore } from "@/store/cart-store";
 import { cn } from "@/lib/utils";
 
-function isActivePath(pathname: string, href: string, hash: string, homeHref: string) {
-  if (href.includes("#")) {
-    const [path, targetHash] = href.split("#");
-    return pathname === path && hash === `#${targetHash}`;
-  }
-
+function isActivePath(pathname: string, href: string, homeHref: string) {
   if (href === homeHref) {
-    return (pathname === homeHref || pathname === homeHref.replace(/\/$/, "")) && hash !== "#contact";
+    return pathname === homeHref || pathname === homeHref.replace(/\/$/, "");
   }
 
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -31,7 +25,6 @@ export function PublicNavbar() {
   const t = useTranslations("navigation");
   const locale = useLocale();
   const pathname = usePathname();
-  const [hash, setHash] = useState("");
   const nextLocale = locale === "ar" ? "en" : "ar";
   const tenantSlug = useCartStore((state) => state.tenantSlug);
   const cartCount = useCartStore((state) => state.items.reduce((total, item) => total + item.quantity, 0));
@@ -40,20 +33,8 @@ export function PublicNavbar() {
     { href: homeHref, label: t("home") },
     { href: href(routes.menu), label: t("menu") },
     { href: href(routes.about), label: t("about") },
-    { href: href(`${routes.home}#contact`), label: t("contact") },
   ];
   const cartIsActive = pathname === href(routes.cart) || pathname === href(routes.checkout);
-
-  useEffect(() => {
-    function syncHash() {
-      setHash(window.location.hash);
-    }
-
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-
-    return () => window.removeEventListener("hashchange", syncHash);
-  }, [pathname]);
 
   return (
     <nav className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-3 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6">
@@ -77,9 +58,9 @@ export function PublicNavbar() {
           <span className="sr-only">{restaurant.name}</span>
         </Link>
 
-        <div className="order-3 col-span-2 flex items-center justify-center gap-1 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] p-1 text-sm text-[color:var(--text-muted)] lg:order-none lg:col-span-1">
+        <div className="order-3 col-span-2 flex items-center justify-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] p-1 text-sm text-[color:var(--text-muted)] sm:gap-3 lg:order-none lg:col-span-1">
           {links.map((link) => {
-            const isActive = isActivePath(pathname, link.href, hash, homeHref);
+            const isActive = isActivePath(pathname, link.href, homeHref);
 
             return (
               <Link

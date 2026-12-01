@@ -3,7 +3,7 @@ import ProductSchema from '../models/Product.js';
 import CategorySchema from '../models/Category.js';
 import { isVerifiedOwnerContext } from './ownerAuth.js';
 import { OwnerResourceNotFound } from './ownerTenant.js';
-import { allowedWhatsAppTarget, normalizeWhatsAppNumber } from './whatsappOrdering.js';
+import { allowedWhatsAppTarget, normalizeRestaurantPhone } from './whatsappOrdering.js';
 import { OnlineOrderingDisabled, onlineOrderingEnabled } from './restaurantOrdering.js';
 
 export class InvalidRestaurantSettings extends Error {
@@ -15,7 +15,7 @@ export class InvalidRestaurantSettings extends Error {
 const fields = Object.freeze({
   name: 'requiredText', description: 'text', logoUrl: 'webUrl', aboutImageUrl: 'externalUrl',
   heroProductId: 'heroProduct', heroImageUrl: 'externalUrl', menuHeroImageUrl: 'externalUrl',
-  phone: 'text', contactEmail: 'text', address: 'text', openingHours: 'text',
+  phone: 'phone', contactEmail: 'text', address: 'text', openingHours: 'text',
   deliverySettings: Object.freeze({
     deliveryFee: 'amount', minimumOrder: 'amount',
     estimatedDeliveryTime: 'text', deliveryAvailable: 'boolean', whatsappOrderingEnabled: 'boolean',
@@ -54,7 +54,7 @@ function validValue(value, kind) {
   if (typeof value !== 'string' || value.length > 2048) return false;
   if (kind === 'requiredText' && !value.trim()) return false;
   if (kind === 'hexColor') return !value.trim() || /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value.trim());
-  if (kind === 'whatsapp') return !value.trim() || normalizeWhatsAppNumber(value) !== null;
+  if (kind === 'whatsapp' || kind === 'phone') return normalizeRestaurantPhone(value) !== null;
   if (kind === 'webUrl' && !validWebUrl(value.trim())) return false;
   if (kind === 'externalUrl' && value.trim() &&
       (!validWebUrl(value.trim()) || value.trim().startsWith('/'))) return false;
@@ -69,7 +69,7 @@ export function parseRestaurantSettingsPatch(body) {
     const rule = fields[key];
     if (typeof rule === 'string') {
       if (!validValue(value, rule)) throw new InvalidRestaurantSettings();
-      updates[key] = value;
+      updates[key] = rule === 'phone' ? normalizeRestaurantPhone(value) : value;
       continue;
     }
     if (!plainObject(value) || Object.keys(value).length === 0) {
@@ -80,7 +80,7 @@ export function parseRestaurantSettingsPatch(body) {
         throw new InvalidRestaurantSettings();
       }
       updates[`${key}.${nestedKey}`] = rule[nestedKey] === 'whatsapp'
-        ? normalizeWhatsAppNumber(nestedValue) ?? '' : nestedValue;
+        ? normalizeRestaurantPhone(nestedValue) : nestedValue;
     }
   }
   return updates;

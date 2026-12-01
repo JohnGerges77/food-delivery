@@ -102,7 +102,7 @@ test('restaurant settings patch accepts only supported scalar and nested fields'
   assert.deepEqual({ ...parsed }, {
     name: 'New name', logoUrl: 'https://example.test/logo.png',
     'deliverySettings.deliveryFee': 4, 'deliverySettings.deliveryAvailable': false,
-    'socialLinks.whatsapp': 'https://wa.me/201000000000',
+    'socialLinks.whatsapp': '+201000000000',
     'branding.primaryColor': '#abc',
   });
 });
@@ -138,6 +138,16 @@ test('restaurant settings patch rejects malformed values before Mongoose casting
     { logoUrl: '/images/logo.png' }, { branding: [] },
   ]) {
     assert.throws(() => parseRestaurantSettingsPatch(body), InvalidRestaurantSettings);
+  }
+});
+
+test('owner settings normalize local and pasted numbers and reject invalid country-specific numbers', () => {
+  for (const whatsapp of ['01012345678', '1012345678', '+201012345678', '00201012345678', '٠١٠ ١٢٣٤-٥٦٧٨', 'https://wa.me/201012345678']) {
+    assert.equal(parseRestaurantSettingsPatch({ socialLinks: { whatsapp } })['socialLinks.whatsapp'], '+201012345678');
+  }
+  assert.equal(parseRestaurantSettingsPatch({ phone: '02 2345 6789' }).phone, '+20223456789');
+  for (const whatsapp of ['+201612345678', '+20201012345678', '0123', '---', 'https://wa.me.example.test/201012345678']) {
+    assert.throws(() => parseRestaurantSettingsPatch({ socialLinks: { whatsapp } }), InvalidRestaurantSettings);
   }
 });
 

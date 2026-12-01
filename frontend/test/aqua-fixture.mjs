@@ -44,7 +44,8 @@ createServer(async (req, res) => {
     onlineOrderingEnabled: slug !== "aqua-digital", checkoutAvailability: slug === "aqua-digital" ? "menu-only" : "available",
     whatsappOrderingAvailable: true, phone: "+201001234567", contactEmail: "hello@example.test", address: ar ? "القاهرة، مصر" : "Cairo, Egypt",
     openingHours: "12:00–22:00", deliverySettings: { deliveryFee: 15, minimumOrder: 0, deliveryAvailable: true, estimatedDeliveryTime: "25–45 min" },
-    socialLinks: { facebook: null, instagram: null, whatsapp: "https://wa.me/201001234567" },
+    socialLinks: { facebook: null, instagram: null, whatsapp: "https://wa.me/201001234567",
+      ...(slug === "aqua-market" ? settings.socialLinks : {}) },
     branding: slug === "aqua-market" ? settings.branding ?? { brandName: null, primaryColor: null } : { brandName: null, primaryColor: slug === "aqua-colored" ? "#2768e7" : null },
   };
   if (url.pathname === "/api/auth/me") return send({ user: { id: ownerId, name: "Fixture Owner", email: "owner@example.test" }, restaurant });
@@ -55,7 +56,8 @@ createServer(async (req, res) => {
       let body = "";
       for await (const chunk of req) body += chunk;
       const patch = JSON.parse(body);
-      settings = { ...settings, ...patch, branding: { ...restaurant.branding, ...patch.branding } };
+      settings = { ...settings, ...patch, branding: { ...restaurant.branding, ...patch.branding },
+        socialLinks: { ...restaurant.socialLinks, ...patch.socialLinks } };
       return send({ restaurant: { ...restaurant, ...settings } });
     }
     return send({ restaurant });
