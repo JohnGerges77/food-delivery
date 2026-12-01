@@ -81,7 +81,7 @@ async function CatalogPage({ page, restaurant, basePath, catalog }: {
 }) {
   const { categories, listing, featured, heroProduct } = await catalog.catch(unavailable);
   if (page === "menu") return <CompletedPage restaurant={restaurant} basePath={basePath} categories={categories}>
-    <StorefrontContent page="menu" initialProducts={listing.products} initialPagination={listing.pagination} />
+    <StorefrontContent page="menu" initialProducts={listing.products} initialPagination={listing.pagination} featuredProducts={featured} />
   </CompletedPage>;
 
   const home = { ...restaurant, heroProduct: restaurant.heroProductSelected ? heroProduct : null };

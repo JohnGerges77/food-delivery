@@ -75,6 +75,7 @@ const restaurantSchema = new mongoose.Schema(
     logoUrl: { type: String, trim: true },
     aboutImageUrl: optionalWebUrl(),
     heroImageUrl: optionalWebUrl(),
+    menuHeroImageUrl: optionalWebUrl(),
     phone: { type: String, trim: true },
     contactEmail: {
       type: String,

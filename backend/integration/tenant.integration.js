@@ -113,6 +113,24 @@ test('owner tenant isolation on savora_test', async (t) => {
       body: typeof body === 'string' ? body : JSON.stringify(body),
     });
 
+    await t.test('Menu hero saves, updates, clears and remains tenant-scoped in owner and public reads', async () => {
+      const [a, b] = tenants;
+      const publicUrl = `http://127.0.0.1:${server.address().port}/api/public/restaurants/${a.restaurant.slug}`;
+      for (const image of ['https://example.test/menu-one.webp', 'https://example.test/menu-two.webp']) {
+        assert.equal((await patchRestaurant(a.session, { menuHeroImageUrl: image })).status, 200);
+        assert.equal((await (await getRestaurant(a.session.cookie)).json()).restaurant.menuHeroImageUrl, image);
+        assert.equal((await (await fetch(publicUrl)).json()).restaurant.menuHeroImageUrl, image);
+      }
+      assert.equal((await patchRestaurant(b.session, { menuHeroImageUrl: 'https://example.test/b.webp' }, { query: `?restaurantId=${a.restaurant._id}` })).status, 200);
+      assert.equal((await (await getRestaurant(a.session.cookie)).json()).restaurant.menuHeroImageUrl, 'https://example.test/menu-two.webp');
+      assert.equal((await (await getRestaurant(b.session.cookie)).json()).restaurant.menuHeroImageUrl, 'https://example.test/b.webp');
+      assert.equal((await patchRestaurant(a.session, { menuHeroImageUrl: 'javascript:alert(1)' })).status, 400);
+      assert.equal((await patchRestaurant(a.session, { menuHeroImageUrl: '' })).status, 200);
+      assert.equal((await (await getRestaurant(a.session.cookie)).json()).restaurant.menuHeroImageUrl, null);
+      assert.equal((await (await fetch(publicUrl)).json()).restaurant.menuHeroImageUrl, null);
+      assert.equal((await (await getRestaurant(b.session.cookie)).json()).restaurant.menuHeroImageUrl, 'https://example.test/b.webp');
+    });
+
     await t.test('About image persists, stays tenant-scoped, rejects unsafe URLs and clears', async () => {
       const [a, b] = tenants;
       for (const image of ['https://example.test/first.jpg', 'https://example.test/second.jpg']) {

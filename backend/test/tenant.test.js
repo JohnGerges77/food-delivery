@@ -27,7 +27,7 @@ test('owner restaurant serializer uses an explicit safe field list', () => {
   };
   const result = serializeOwnerRestaurant(restaurant);
   assert.deepEqual(Object.keys(result), [
-    'id', 'name', 'slug', 'currency', 'status', 'storefrontTheme', 'onlineOrderingEnabled', 'heroProductId', 'description', 'logoUrl', 'aboutImageUrl', 'heroImageUrl',
+    'id', 'name', 'slug', 'currency', 'status', 'storefrontTheme', 'onlineOrderingEnabled', 'heroProductId', 'description', 'logoUrl', 'aboutImageUrl', 'heroImageUrl', 'menuHeroImageUrl',
     'phone', 'contactEmail', 'address', 'openingHours', 'deliverySettings',
     'socialLinks', 'branding',
   ]);
@@ -37,6 +37,9 @@ test('owner restaurant serializer uses an explicit safe field list', () => {
 });
 
 test('hero image and accent are independent, clearable settings with validated inputs', () => {
+  assert.equal(parseRestaurantSettingsPatch({ menuHeroImageUrl: 'https://example.test/menu.webp' }).menuHeroImageUrl, 'https://example.test/menu.webp');
+  assert.equal(parseRestaurantSettingsPatch({ menuHeroImageUrl: '' }).menuHeroImageUrl, '');
+  assert.throws(() => parseRestaurantSettingsPatch({ menuHeroImageUrl: 'javascript:alert(1)' }), InvalidRestaurantSettings);
   assert.equal(parseRestaurantSettingsPatch({ heroImageUrl: 'https://example.test/hero.webp' }).heroImageUrl,
     'https://example.test/hero.webp');
   const reset = parseRestaurantSettingsPatch({ heroImageUrl: '', branding: { primaryColor: '' } });

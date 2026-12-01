@@ -15,6 +15,7 @@ export interface OwnerRestaurant {
   logoUrl: string | null;
   aboutImageUrl?: string | null;
   heroImageUrl?: string | null;
+  menuHeroImageUrl?: string | null;
   phone: string | null;
   contactEmail: string | null;
   address: string | null;
@@ -37,6 +38,7 @@ export interface RestaurantSettingsForm {
   logoUrl: string;
   aboutImageUrl: string;
   heroImageUrl: string;
+  menuHeroImageUrl: string;
   phone: string;
   contactEmail: string;
   address: string;
@@ -54,7 +56,7 @@ export interface RestaurantSettingsForm {
 }
 
 export type RestaurantSettingsPatch = Partial<Pick<OwnerRestaurant,
-  "name" | "heroProductId" | "description" | "logoUrl" | "aboutImageUrl" | "heroImageUrl" | "phone" | "contactEmail" | "address" | "openingHours">> & {
+  "name" | "heroProductId" | "description" | "logoUrl" | "aboutImageUrl" | "heroImageUrl" | "menuHeroImageUrl" | "phone" | "contactEmail" | "address" | "openingHours">> & {
   deliverySettings?: Partial<OwnerRestaurant["deliverySettings"]>;
   socialLinks?: Partial<OwnerRestaurant["socialLinks"]>;
   branding?: Partial<OwnerRestaurant["branding"]>;
@@ -88,6 +90,7 @@ export function parseOwnerRestaurant(value: unknown): OwnerRestaurant {
       !(value.heroProductId === undefined || value.heroProductId === null ||
         (typeof value.heroProductId === "string" && /^[0-9a-fA-F]{24}$/.test(value.heroProductId))) ||
       !(value.heroImageUrl === undefined || nullableString(value.heroImageUrl)) ||
+      !(value.menuHeroImageUrl === undefined || nullableString(value.menuHeroImageUrl)) ||
       !(value.storefrontTheme === undefined || typeof value.storefrontTheme === "string") ||
       !(value.onlineOrderingEnabled === undefined || typeof value.onlineOrderingEnabled === "boolean") ||
       ![value.description, value.logoUrl, value.phone, value.contactEmail, value.address, value.openingHours,
@@ -127,6 +130,7 @@ export function restaurantToForm(restaurant: OwnerRestaurant): RestaurantSetting
     logoUrl: restaurant.logoUrl ?? "",
     aboutImageUrl: restaurant.aboutImageUrl ?? "",
     heroImageUrl: restaurant.heroImageUrl ?? "",
+    menuHeroImageUrl: restaurant.menuHeroImageUrl ?? "",
     phone: restaurant.phone ?? "",
     contactEmail: restaurant.contactEmail ?? "",
     address: restaurant.address ?? "",
@@ -162,7 +166,7 @@ export function validateSettingsForm(form: RestaurantSettingsForm, original: Own
       errors.whatsapp = "Enter a WhatsApp number with its country code.";
     }
   }
-  for (const key of ["logoUrl", "aboutImageUrl", "heroImageUrl", "facebook", "instagram"] as const) {
+  for (const key of ["logoUrl", "aboutImageUrl", "heroImageUrl", "menuHeroImageUrl", "facebook", "instagram"] as const) {
     const value = form[key].trim();
     const previous = key === "facebook" || key === "instagram" ? original.socialLinks[key] : original[key];
     if (!value || value === (previous ?? "")) continue;
@@ -195,7 +199,7 @@ export function settingsPatch(form: RestaurantSettingsForm, original: OwnerResta
   if (Object.keys(errors).length) throw new Error("Invalid settings form");
   const patch: RestaurantSettingsPatch = {};
   if (form.heroProductId !== (original.heroProductId ?? "")) patch.heroProductId = form.heroProductId || null;
-  for (const key of ["name", "description", "logoUrl", "aboutImageUrl", "heroImageUrl", "phone", "contactEmail", "address", "openingHours"] as const) {
+  for (const key of ["name", "description", "logoUrl", "aboutImageUrl", "heroImageUrl", "menuHeroImageUrl", "phone", "contactEmail", "address", "openingHours"] as const) {
     const value = form[key].trim();
     if (value !== (original[key] ?? "")) patch[key] = value;
   }

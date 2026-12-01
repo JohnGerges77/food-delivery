@@ -6,6 +6,7 @@ export type PublicRestaurant = {
   name: string; slug: string; description: string | null; logoUrl: string | null; aboutImageUrl?: string | null;
   storefrontTheme?: string;
   heroImageUrl?: string | null;
+  menuHeroImageUrl?: string | null;
   onlineOrderingEnabled?: boolean;
   checkoutAvailability?: CheckoutAvailability;
   heroProduct?: PublicProduct | null;

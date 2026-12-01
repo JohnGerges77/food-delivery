@@ -28,6 +28,7 @@ export function serializeOwnerRestaurant(restaurant) {
     logoUrl: restaurant.logoUrl ?? null,
     aboutImageUrl: restaurant.aboutImageUrl ?? null,
     heroImageUrl: restaurant.heroImageUrl || null,
+    menuHeroImageUrl: restaurant.menuHeroImageUrl || null,
     phone: restaurant.phone ?? null,
     contactEmail: restaurant.contactEmail ?? null,
     address: restaurant.address ?? null,

@@ -27,7 +27,7 @@ createServer(async (req, res) => {
   if (url.pathname === "/__counts") return send(requestLog);
   if (url.pathname === "/__settings") return send(settings);
   const [, slug = "aqua-market", suffix = "", resourceId] = url.pathname.match(/^\/api\/public\/restaurants\/([a-z-]+)(?:\/([^/]+))?(?:\/([^/]+))?$/) ?? [];
-  if (!presets[slug] && !["aqua-digital", "aqua-no-photo", "classic", "cafe", "luxury"].includes(slug)) return send({}, 404);
+  if (!presets[slug] && !["aqua-digital", "aqua-no-photo", "aqua-menu", "aqua-home", "aqua-featured", "aqua-broken", "aqua-colored", "classic", "cafe", "luxury"].includes(slug)) return send({}, 404);
   const fixture = presets[slug] || fallback;
   const categories = fixture.kinds.map((name, i) => ({ id: id(i + 1), name: name[idx], slug: "category-" + i,
     description: null, imageUrl: slug === "aqua-harbor" ? ["/whyChooseUs.webp", images[3], null, images[2]][i] : slug === "aqua-no-photo" ? null : images[i], sortOrder: i }));
@@ -38,13 +38,14 @@ createServer(async (req, res) => {
   const restaurant = {
     id: ownerId, name: fixture.names[idx], slug, status: "active", storefrontTheme: "savora-" + (["classic", "cafe", "luxury"].includes(slug) ? slug : "aqua"),
     description: ar ? "أطباق تُحضّر حسب الطلب في مطبخنا بمدينة القاهرة." : "Dishes cooked to order in our Cairo kitchen.",
-    currency: "EGP", heroImageUrl: slug === "aqua-no-photo" ? null : slug === "aqua-market" ? settings.heroImageUrl ?? "/savora-hero-wide.webp" : fixture.hero,
+    currency: "EGP", menuHeroImageUrl: slug === "aqua-menu" ? "/best3.webp" : slug === "aqua-broken" ? "/missing-menu-image.webp" : slug === "aqua-market" ? settings.menuHeroImageUrl ?? null : null,
+    heroImageUrl: ["aqua-no-photo", "aqua-featured"].includes(slug) ? null : slug === "aqua-market" ? settings.heroImageUrl ?? "/savora-hero-wide.webp" : fixture.hero,
     logoUrl: slug === "aqua-market" ? settings.logoUrl ?? null : null, aboutImageUrl: slug === "aqua-market" ? settings.aboutImageUrl ?? "/best4.webp" : "/best2.webp",
     onlineOrderingEnabled: slug !== "aqua-digital", checkoutAvailability: slug === "aqua-digital" ? "menu-only" : "available",
     whatsappOrderingAvailable: true, phone: "+201001234567", contactEmail: "hello@example.test", address: ar ? "القاهرة، مصر" : "Cairo, Egypt",
     openingHours: "12:00–22:00", deliverySettings: { deliveryFee: 15, minimumOrder: 0, deliveryAvailable: true, estimatedDeliveryTime: "25–45 min" },
     socialLinks: { facebook: null, instagram: null, whatsapp: "https://wa.me/201001234567" },
-    branding: slug === "aqua-market" ? settings.branding ?? { brandName: null, primaryColor: null } : { brandName: null, primaryColor: null },
+    branding: slug === "aqua-market" ? settings.branding ?? { brandName: null, primaryColor: null } : { brandName: null, primaryColor: slug === "aqua-colored" ? "#2768e7" : null },
   };
   if (url.pathname === "/api/auth/me") return send({ user: { id: ownerId, name: "Fixture Owner", email: "owner@example.test" }, restaurant });
   if (url.pathname === "/api/auth/csrf") return send({ csrfToken: "a".repeat(64) });

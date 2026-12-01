@@ -103,10 +103,8 @@ function CafeInfo({ restaurant }: { restaurant: PublicRestaurant }) {
   </dl></section>;
 }
 
-export function CafeMenu({ initialProducts, initialPagination }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null }) {
-  const ar = useLocale() === "ar";
-  const { restaurant } = useStorefront();
-  return <div className={styles.menu}><div className={styles.menuIntro}><h1>{ar ? "المنيو" : "The menu"}</h1><p>{restaurant.description || (ar ? "اختر ما يعجبك من المنيو." : "Choose from the menu.")}</p></div><MenuOrderingPage initialProducts={initialProducts} initialPagination={initialPagination} /></div>;
+export function CafeMenu({ initialProducts, initialPagination, intro }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null; intro?: React.ReactNode }) {
+  return <div className={styles.menu}><MenuOrderingPage initialProducts={initialProducts} initialPagination={initialPagination} intro={intro} /></div>;
 }
 
 export function CafeProduct({ product }: { product: PublicProduct }) {

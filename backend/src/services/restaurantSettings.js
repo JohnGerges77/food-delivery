@@ -14,7 +14,7 @@ export class InvalidRestaurantSettings extends Error {
 
 const fields = Object.freeze({
   name: 'requiredText', description: 'text', logoUrl: 'webUrl', aboutImageUrl: 'externalUrl',
-  heroProductId: 'heroProduct', heroImageUrl: 'externalUrl',
+  heroProductId: 'heroProduct', heroImageUrl: 'externalUrl', menuHeroImageUrl: 'externalUrl',
   phone: 'text', contactEmail: 'text', address: 'text', openingHours: 'text',
   deliverySettings: Object.freeze({
     deliveryFee: 'amount', minimumOrder: 'amount',

@@ -188,6 +188,13 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
             <PublicProductImage src={form.heroImageUrl.trim()} alt={ar ? "معاينة صورة الواجهة" : "Hero image preview"} className="object-cover" sizes="448px" />
           </div>}
         </DashboardCard>
+        <DashboardCard className="p-5 sm:p-6">
+          <h3 className="text-2xl font-semibold">{ar ? "صورة واجهة المنيو" : "Menu hero image"}</h3>
+          <p className="mt-2 text-sm text-[color:var(--text-muted)]">{ar ? "رابط عام لصورة أفقية. عند تركه فارغًا تُستخدم صورة واجهة المطعم أو صورة منتج مميز." : "Use a public URL for a wide photo. When empty, the home hero or a featured product image is used."}</p>
+          <div className="mt-5">{field("menuHeroImageUrl", ar ? "رابط الصورة" : "Image URL", "url")}</div>
+          {safePublicImage(form.menuHeroImageUrl) && <div className="relative mt-4 aspect-video max-w-md overflow-hidden rounded-xl"><PublicProductImage src={form.menuHeroImageUrl.trim()} alt={ar ? "معاينة صورة المنيو" : "Menu hero image preview"} className="object-cover" sizes="448px" /></div>}
+          {form.menuHeroImageUrl && <button type="button" className="mt-3 min-h-11 text-sm underline" onClick={() => change("menuHeroImageUrl", "")}>{ar ? "إزالة الصورة" : "Remove image"}</button>}
+        </DashboardCard>
         <DashboardCard className="p-5 sm:p-6"><h3 className="text-2xl font-semibold">{ownerText((ar ? "ar" : "en"), "Hero Product")}</h3><p className="mt-2 text-sm text-[color:var(--text-muted)]">{ar ? "اختر منتجًا متاحًا لتمييزه. تُستخدم صورته في الواجهة حسب القالب وإعدادات الصورة." : "Choose an available product to feature. Its photo is used according to the theme and hero image setting."}</p>
           <label htmlFor="settings-hero-product" className="mt-5 block text-sm font-semibold">{ownerText((ar ? "ar" : "en"), "Featured Hero product")}</label>
           <select id="settings-hero-product" className={`${inputClass} mt-2`} value={form.heroProductId} disabled={saving} onChange={(event) => change("heroProductId", event.target.value)}>

@@ -84,6 +84,7 @@
 }
 .homeBanner { min-height: clamp(455px, 36vw, 630px); }
 .interiorBanner { min-height: clamp(275px, 23vw, 375px); }
+.interiorBanner.compactFallback { min-height: clamp(255px, 20vw, 300px); }
 .bannerMedia, .bannerShade { position: absolute; inset: 0; z-index: -1; }
 .bannerMedia { inset-inline-start: 30%; }
 .bannerMedia img { object-position: 55% 64%; }

@@ -69,6 +69,7 @@ export function serializePublicRestaurant(restaurant, { checkoutEnabled = true, 
     description: restaurant.description ?? null, logoUrl: restaurant.logoUrl ?? null,
     aboutImageUrl: restaurant.aboutImageUrl ?? null,
     heroImageUrl: restaurant.heroImageUrl || null,
+    menuHeroImageUrl: restaurant.menuHeroImageUrl || null,
     currency: restaurant.currency, phone: restaurant.phone ?? null,
     contactEmail: restaurant.contactEmail ?? null, address: restaurant.address ?? null,
     openingHours: restaurant.openingHours ?? null,
@@ -130,7 +131,7 @@ export async function resolvePublicRestaurant(connection, slug, { includeHero = 
   const { Restaurant } = modelsFor(connection);
   const restaurant = await timePublicOperation('restaurant', () => timeMongoRead(() =>
     Restaurant.findOne({ slug: normalized, status: { $ne: 'suspended' } })
-    .select('_id name slug status onlineOrderingEnabled storefrontTheme heroProductId heroImageUrl description logoUrl aboutImageUrl currency phone contactEmail address openingHours deliverySettings socialLinks branding')
+    .select('_id name slug status onlineOrderingEnabled storefrontTheme heroProductId heroImageUrl menuHeroImageUrl description logoUrl aboutImageUrl currency phone contactEmail address openingHours deliverySettings socialLinks branding')
     .lean()));
   if (!restaurant) throw new PublicRestaurantNotFound();
   const hero = includeHero && await publicHeroProduct(connection, restaurant);

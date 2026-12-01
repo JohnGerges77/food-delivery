@@ -97,10 +97,8 @@ function LuxuryContact({ restaurant }: { restaurant: PublicRestaurant }) {
   return <section className={styles.contact} id="contact"><div><h2>{orderingEnabled ? (ar ? "جاهز تختار طلبك؟" : "Make it yours") : (ar ? "عن المطعم" : "Restaurant information")}</h2><p>{restaurant.description || (ar ? "تصفح المنيو واختر ما يناسبك." : "Browse the menu and choose what suits you.")}</p><Link className={styles.mainAction} href={href("/menu")}>{ar ? "تصفح المنيو" : "Browse the menu"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><dl>{restaurant.openingHours && <div><dt>{ar ? "ساعات العمل" : "Opening hours"}</dt><dd>{restaurant.openingHours}</dd></div>}{restaurant.address && <div><dt>{ar ? "العنوان" : "Address"}</dt><dd>{restaurant.address}</dd></div>}{restaurant.phone && <div><dt>{ar ? "الهاتف" : "Phone"}</dt><dd><a href={`tel:${restaurant.phone.replace(/[^+\d]/g, "")}`}>{restaurant.phone}</a></dd></div>}{restaurant.contactEmail && <div><dt>{ar ? "البريد الإلكتروني" : "Email"}</dt><dd><a href={`mailto:${restaurant.contactEmail}`}>{restaurant.contactEmail}</a></dd></div>}</dl></section>;
 }
 
-export function LuxuryMenu({ initialProducts, initialPagination }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null }) {
-  const ar = useLocale() === "ar";
-  const { restaurant } = useStorefront();
-  return <div className={styles.menu}><header className={styles.pageIntro}><span>{restaurant.name}</span><h1>{ar ? "المنيو" : "The menu"}</h1><p>{restaurant.description || (ar ? "اختر ما يعجبك من المنيو." : "Choose from the menu.")}</p></header><MenuOrderingPage initialProducts={initialProducts} initialPagination={initialPagination} /></div>;
+export function LuxuryMenu({ initialProducts, initialPagination, intro }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null; intro?: React.ReactNode }) {
+  return <div className={styles.menu}><MenuOrderingPage initialProducts={initialProducts} initialPagination={initialPagination} intro={intro} /></div>;
 }
 
 export function LuxuryProduct({ product }: { product: PublicProduct }) {

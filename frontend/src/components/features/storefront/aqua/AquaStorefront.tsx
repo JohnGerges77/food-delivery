@@ -3,10 +3,11 @@
 import { ArrowRight, Clock3, Languages, Mail, MapPin, Phone, Search, ShoppingBag, Utensils, Waves } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { MenuOrderingPage } from "@/components/features/menu/MenuOrderingPage";
 import { productDisplayPrice, publicMoney, safePublicImage } from "@/lib/public-menu-presentation";
+import { menuHeroSources } from "@/lib/menu-hero";
 import type { PublicPage, PublicProduct, PublicRestaurant } from "@/services/public-menu";
 import { useCartStore } from "@/store/cart-store";
 import { AboutImage } from "../AboutImage";
@@ -85,12 +86,12 @@ function heroSource(restaurant: PublicRestaurant, products: PublicProduct[] = []
   return safePublicImage(restaurant.heroImageUrl) || safePublicImage(product?.imageUrl || product?.images[0]);
 }
 
-function Banner({ kind, title, description, src, children }: {
-  kind: "home" | "interior"; title: string; description?: string | null; src: string | null; children?: ReactNode;
+function Banner({ kind, title, description, src, children, onImageError, compactFallback = false }: {
+  kind: "home" | "interior"; title: string; description?: string | null; src: string | null; children?: ReactNode; onImageError?: () => void; compactFallback?: boolean;
 }) {
-  return <header className={`${styles.banner} ${kind === "home" ? styles.homeBanner : styles.interiorBanner}`}>
+  return <header className={`${styles.banner} ${kind === "home" ? styles.homeBanner : styles.interiorBanner} ${compactFallback ? styles.compactFallback : ""}`}>
     <div className={styles.bannerMedia} aria-hidden="true">{src &&
-      <PublicProductImage src={src} alt="" sizes="(min-width: 768px) 68vw, 100vw" className="object-cover" priority />}</div>
+      <PublicProductImage src={src} alt="" sizes="(min-width: 768px) 68vw, 100vw" className="object-cover" priority onError={onImageError} />}</div>
     <div className={styles.bannerShade} />
     <div className={styles.bannerInner}>
       <h1>{title}</h1>
@@ -199,15 +200,18 @@ export function AquaHome({ restaurant, initialProducts, offers }: {
   </main>;
 }
 
-export function AquaMenu({ initialProducts, initialPagination }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null }) {
+export function AquaMenu({ initialProducts, initialPagination, featuredProducts = [] }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null; featuredProducts?: PublicProduct[] }) {
   const ar = useLocale() === "ar";
   const { restaurant } = useStorefront();
   const search = useSearchParams();
   const category = search.get("category") ?? "all";
   const query = (search.get("q") ?? "").slice(0, 160);
+  const sources = menuHeroSources(restaurant, featuredProducts);
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  const src = sources.find(source => !failedSources.includes(source)) ?? null;
   return <div className={styles.menu}>
     <MenuOrderingPage key={JSON.stringify([category, query])} aqua={{ category, query }}
-      intro={<Banner kind="interior" title={ar ? "المنيو" : "Our menu"} description={restaurant.description} src={heroSource(restaurant, initialProducts)} />}
+      intro={<Banner kind="interior" title={ar ? "المنيو" : "Our menu"} description={restaurant.description} src={src} compactFallback onImageError={() => { if (src) setFailedSources(failed => [...failed, src]); }} />}
       initialProducts={initialProducts} initialPagination={initialPagination} />
   </div>;
 }

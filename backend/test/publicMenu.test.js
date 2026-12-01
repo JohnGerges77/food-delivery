@@ -40,6 +40,8 @@ test('public serializers preserve prices and expose explicit safe fields', () =>
   assert.equal(restaurant.currency, 'EGP');
   assert.equal(restaurant.storefrontTheme, 'savora-classic');
   assert.equal(restaurant.heroProduct, null);
+  assert.equal(restaurant.menuHeroImageUrl, null);
+  assert.equal(serializePublicRestaurant({ name: 'Cafe', slug: 'cafe', menuHeroImageUrl: 'https://example.test/menu.webp' }).menuHeroImageUrl, 'https://example.test/menu.webp');
   assert.equal(restaurant.heroProductSelected, false);
   assert.equal(restaurant.contactEmail, 'hello@example.test');
   assert.equal(category.id, 'category-id');

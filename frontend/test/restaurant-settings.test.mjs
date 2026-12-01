@@ -42,6 +42,16 @@ test("hero image and primary color can be saved and reset independently", () => 
   assert.ok(invalid.primaryColor && invalid.heroImageUrl);
 });
 
+test("menu hero is optional for legacy restaurants and can be changed or removed", () => {
+  const legacy = dto();
+  const form = restaurantToForm(legacy);
+  assert.equal(form.menuHeroImageUrl, "");
+  assert.deepEqual(settingsPatch({ ...form, menuHeroImageUrl: "https://example.test/menu.webp" }, legacy), { menuHeroImageUrl: "https://example.test/menu.webp" });
+  const existing = dto({ menuHeroImageUrl: "https://example.test/menu.webp" });
+  assert.deepEqual(settingsPatch({ ...restaurantToForm(existing), menuHeroImageUrl: "" }, existing), { menuHeroImageUrl: "" });
+  assert.ok(validateSettingsForm({ ...form, menuHeroImageUrl: "javascript:alert(1)" }, legacy).menuHeroImageUrl);
+});
+
 test("Hero patch is isolated from branding and international WhatsApp phone normalizes per restaurant", () => {
   const selected = "507f1f77bcf86cd799439012";
   const initial = dto();
