@@ -1,129 +1,301 @@
 "use client";
-import { ProductPurchase } from "../ProductPurchase";
-import { useCartStore } from "@/store/cart-store";
 
-
-import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Clock3, Mail, MapPin, MessageCircle, Phone, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
-import { usePathname } from "@/i18n/navigation";
+import { useSearchParams } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
 import { MenuOrderingPage } from "@/components/features/menu/MenuOrderingPage";
+import { usePathname, useRouter } from "@/i18n/navigation";
+import { menuHeroSources, restaurantImageSources } from "@/lib/menu-hero";
 import { productDisplayPrice, publicMoney, safePublicImage } from "@/lib/public-menu-presentation";
-import { CartAttention } from "../CartAttention";
 import type { PublicPage, PublicProduct, PublicRestaurant } from "@/services/public-menu";
-import { PublicProductImage } from "../PublicProductImage";
+import { useCartStore } from "@/store/cart-store";
+import { CartAttention } from "../CartAttention";
 import { ProductImageGallery } from "../ProductImageGallery";
-import { ProductMetadata } from "../ProductMetadata";
+import { ProductPurchase } from "../ProductPurchase";
+import { PublicProductImage } from "../PublicProductImage";
 import { useStorefront } from "../StorefrontContext";
+import type { ThemeFrameProps } from "../StorefrontFrame";
+import { StorefrontLink as Link } from "../StorefrontLink";
 import styles from "./CafeStorefront.module.css";
 
-function ProductPhoto({ product, sizes }: { product: PublicProduct; sizes: string }) {
-  return <PublicProductImage src={product.imageUrl || product.images[0]} alt={product.name} sizes={sizes} className={styles.photo} />;
+function Arrow() {
+  return <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" className={styles.arrow} />;
 }
 
-export function CafeNavbar() {
+function Brand({ restaurant, href }: { restaurant: PublicRestaurant; href: string }) {
+  const [src] = restaurantImageSources(restaurant.slug, [restaurant.logoUrl]);
+  const [failed, setFailed] = useState<string | null>(null);
+  return <Link href={href} className={styles.brand}>
+    {src && src !== failed && <span className={styles.logo} aria-hidden="true">
+      <PublicProductImage src={src} alt="" sizes="48px" variant="small" className={styles.logoImage}
+        onError={() => setFailed(src)} />
+    </span>}
+    <bdi>{restaurant.branding.brandName?.trim() || restaurant.name}</bdi>
+  </Link>;
+}
+
+function CafeNavbar() {
   const locale = useLocale();
+  const ar = locale === "ar";
   const t = useTranslations("navigation");
   const pathname = usePathname();
   const { restaurant, href, orderingEnabled } = useStorefront();
-  const tenantSlug = useCartStore((state) => state.tenantSlug);
-  const count = useCartStore((state) => state.items.reduce((sum, item) => sum + item.quantity, 0));
-  const links = [{ path: "/menu", label: t("menu") }, { path: "/about", label: t("about") }, { path: "/#contact", label: t("contact") }];
+  const count = useCartStore((state) => state.tenantSlug === restaurant.slug
+    ? state.items.reduce((sum, item) => sum + item.quantity, 0) : 0);
+  const links = [{ path: "/", label: t("home") }, { path: "/menu", label: t("menu") }, { path: "/about", label: t("about") }];
+
   return <header data-storefront-header className={styles.nav}>
     <div className={styles.navInner}>
-      <Link href={href("/")} className={styles.brand} aria-label={restaurant.name}>{restaurant.logoUrl && <span className="relative me-2 inline-block size-8 align-middle"><PublicProductImage src={restaurant.logoUrl} alt={restaurant.name} className="object-contain" sizes="32px" /></span>}{restaurant.name}</Link>
-      <nav aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"} className={styles.navLinks}>
-        {links.map(({ path, label }) => <Link href={href(path)} key={path} aria-current={path.includes("#") ? undefined : pathname === href(path) || pathname.startsWith(`${href(path)}/`) ? "page" : undefined}>{label}</Link>)}
+      <Brand restaurant={restaurant} href={href("/")} />
+      <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} className={styles.navLinks}>
+        {links.map(({ path, label }) => {
+          const target = href(path);
+          const active = pathname === target || (path === "/menu" && pathname.startsWith(target + "/"));
+          return <Link key={path} href={target} aria-current={active ? "page" : undefined}>{label}</Link>;
+        })}
       </nav>
       <div className={styles.navActions}>
-        <Link className={styles.locale} href={pathname} locale={locale === "ar" ? "en" : "ar"} aria-label={t("switchLanguage", { language: t(`languages.${locale === "ar" ? "en" : "ar"}`) })}>{locale === "ar" ? "EN" : "عربي"}</Link>
-        {orderingEnabled && <Link className={styles.cart} href={href("/cart")} aria-label={`${t("viewCart")}: ${tenantSlug === restaurant.slug ? count : 0}`} aria-current={pathname === href("/cart") || pathname === href("/checkout") ? "page" : undefined}><span>{locale === "ar" ? "السلة" : "Cart"}</span><CartAttention><strong>{tenantSlug === restaurant.slug ? count : 0}</strong></CartAttention></Link>}
+        <Link className={styles.locale} href={pathname} locale={ar ? "en" : "ar"}
+          aria-label={t("switchLanguage", { language: t(ar ? "languages.en" : "languages.ar") })}>
+          {ar ? "EN" : "عربي"}
+        </Link>
+        {orderingEnabled && <Link className={styles.cart} href={href("/cart")}
+          aria-label={t("viewCart") + ": " + count}
+          aria-current={pathname === href("/cart") || pathname === href("/checkout") ? "page" : undefined}>
+          <ShoppingBag size={18} aria-hidden="true" />
+          <span className={styles.cartLabel}>{t("cart")}</span>
+          <CartAttention><bdi className={styles.cartCount}>{count}</bdi></CartAttention>
+        </Link>}
       </div>
     </div>
   </header>;
 }
 
-export function CafeHome({ restaurant, initialProducts, offers }: { restaurant: PublicRestaurant; initialProducts: PublicProduct[]; offers: PublicProduct[] }) {
-  const locale = useLocale();
-  const ar = locale === "ar";
-  const reduced = useReducedMotion();
-  const { categories, href } = useStorefront();
-  const ordered = [...initialProducts.filter((product) => product.isFeatured), ...initialProducts.filter((product) => !product.isFeatured)];
-  const heroProduct = restaurant.heroProductSelected ? restaurant.heroProduct ?? undefined : ordered[0];
-  const tenantHeroImage = safePublicImage(restaurant.heroImageUrl);
-  const heroImage = heroProduct && safePublicImage(heroProduct.imageUrl || heroProduct.images[0]);
-  const menuPreview = offers.filter((product) => product.isFeatured).slice(0, 5);
-  const heroCategory = categories.find((category) => category.id === heroProduct?.categoryId);
-  return <main className={styles.home}>
-    <div className={styles.stage}>
-      <section className={styles.hero}>
-        <motion.div className={styles.heroCopy} initial={reduced ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }}>
-        <h1>{restaurant.name}</h1>
-        <p>{restaurant.description || (ar ? "تصفّح المنيو واختر ما يناسبك." : "Explore the menu and find something to enjoy.")}</p>
-        <Link href={href("/menu")} className={styles.action}>{ar ? "تصفح المنيو" : "Browse menu"}<span aria-hidden="true">↗</span></Link>
-        </motion.div>
-      </section>
-      <div className={styles.stageVisual}>
-        <div className={styles.menuSheet}>
-          <div className={styles.sheetTop}><span>{restaurant.name}</span><span>{ar ? "المنيو" : "Menu"}</span></div>
-          {tenantHeroImage && <div className={`${styles.sheetPhoto} ${styles.tenantHero}`} data-tenant-hero>
-            <PublicProductImage src={tenantHeroImage} alt={restaurant.name} className={styles.photo} sizes="(min-width: 900px) 38vw, 85vw" />
-          </div>}
-          {heroProduct ? <Link href={href(`/menu/${heroProduct.id}`)} className={styles.sheetFeature}>
-            {!tenantHeroImage && heroImage && <div className={styles.sheetPhoto}><ProductPhoto product={heroProduct} sizes="(min-width: 900px) 38vw, 85vw" /></div>}
-            <div className={styles.sheetDetails}>{heroCategory && <span>{heroCategory.name}</span>}<strong>{heroProduct.name}</strong>{heroProduct.description && <p>{heroProduct.description}</p>}<b>{productDisplayPrice(heroProduct, restaurant.currency, locale)}</b></div>
-          </Link> : <div className={styles.sheetEmpty}>{ar ? "اكتشف المنيو" : "Explore the menu"}</div>}
-          <Link href={href("/menu")} className={styles.sheetBottom}>{ar ? "المنيو كاملة" : "View the full menu"}<span aria-hidden="true">↗</span></Link>
-        </div>
-      </div>
-      <div className={styles.stageContent}>
-        {categories.length > 0 && <section className={styles.categories}><div className={styles.sectionHeading}><h2>{ar ? "أقسام المنيو" : "Explore the menu"}</h2><Link href={href("/menu")}>{ar ? "المنيو كاملة" : "Full menu"}</Link></div><div className={styles.categoryList}>{categories.map((category) => <Link href={href("/menu")} key={category.id}>{category.name}<span aria-hidden="true">↗</span></Link>)}</div></section>}
-        {menuPreview.length > 0 && <section className={styles.menuPreview}><div className={styles.sectionHeading}><h2>{ar ? "العروض" : "Offers"}</h2><Link href={href("/menu")}>{ar ? "تصفح كل المنتجات" : "Browse all products"}</Link></div>
-          <div className={styles.previewList}>{menuPreview.map((product) => <article className={`${styles.previewItem} relative`} key={product.id}>
-            <Link href={href(`/menu/${product.id}`)} className="absolute inset-0 z-10" aria-label={ar ? `تفاصيل ${product.name}` : `Details for ${product.name}`} />
-            {safePublicImage(product.imageUrl || product.images[0]) && <div className={styles.previewPhoto}><ProductPhoto product={product} sizes="(min-width: 900px) 8vw, 22vw" /></div>}
-            <div className={styles.previewText}><h3>{product.name}</h3><p>{categories.find((category) => category.id === product.categoryId)?.name}</p>{product.description && <p>{product.description}</p>}</div><strong>{productDisplayPrice(product, restaurant.currency, locale)}</strong>
-          </article>)}</div>
-        </section>}
+function BrowseMenu({ href }: { href: string }) {
+  const ar = useLocale() === "ar";
+  return <Link href={href} className={styles.action}>{ar ? "تصفح المنيو" : "Browse menu"}<Arrow /></Link>;
+}
+
+function CafeHero({ page, title, description, sources, children }: {
+  page: "home" | "menu" | "about";
+  title: string;
+  description?: string | null;
+  sources: string[];
+  children?: ReactNode;
+}) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = sources.find((source) => !failed.includes(source));
+  return <header className={styles.hero} data-cafe-hero={page} data-has-photo={Boolean(src)}>
+    {src && <div className={styles.heroMedia} aria-hidden="true">
+      <PublicProductImage key={src} src={src} alt="" priority className={styles.heroPhoto}
+        sizes="(min-width: 768px) 57vw, 100vw" onError={() => setFailed((images) => [...images, src])} />
+    </div>}
+    <div className={styles.heroInner}>
+      <div className={styles.heroCopy}>
+        <h1><bdi>{title}</bdi></h1>
+        {description?.trim() && <p><bdi>{description}</bdi></p>}
+        {children}
       </div>
     </div>
-    <CafeInfo restaurant={restaurant} />
+  </header>;
+}
+
+function FeaturedProducts({ products }: { products: PublicProduct[] }) {
+  const locale = useLocale();
+  const ar = locale === "ar";
+  const { restaurant, href } = useStorefront();
+  if (!products.length) return null;
+
+  return <section className={styles.featured} aria-labelledby="cafe-featured">
+    <div className={styles.sectionHeading}>
+      <h2 id="cafe-featured">{ar ? "من أطباقنا المميزة" : "Featured from the menu"}</h2>
+      <Link href={href("/menu")} className={styles.textLink}>{ar ? "المنيو كاملة" : "Full menu"}<Arrow /></Link>
+    </div>
+    <ul className={styles.featuredGrid}>
+      {products.map((product) => <li key={product.id}>
+        <Link className={styles.featuredLink} href={href("/menu/" + product.id)}>
+          <span className={styles.featuredPhoto} aria-hidden="true">
+            <PublicProductImage src={product.imageUrl || product.images[0]} alt="" variant="small"
+              sizes="(min-width: 768px) 18vw, 42vw" className={styles.photo} />
+          </span>
+          <span className={styles.featuredName}><bdi>{product.name}</bdi></span>
+          <span className={styles.featuredPrice}><bdi>{productDisplayPrice(product, restaurant.currency, locale)}</bdi></span>
+        </Link>
+      </li>)}
+    </ul>
+  </section>;
+}
+
+export function CafeHome({ restaurant, offers }: { restaurant: PublicRestaurant; offers: PublicProduct[] }) {
+  const ar = useLocale() === "ar";
+  const { categories, href } = useStorefront();
+  const featured = offers.filter((product) => product.isFeatured).slice(0, 3);
+  // Reuse the tenant-media guard and keep an explicitly selected hero product as a fallback.
+  const selected = restaurant.heroProduct;
+  const sources = restaurantImageSources(restaurant.slug,
+    [restaurant.heroImageUrl, selected?.imageUrl, ...(selected?.images ?? [])]);
+
+  return <main>
+    <div className={styles.homeStage}>
+      <CafeHero page="home" title={restaurant.name} description={restaurant.description} sources={sources}>
+        <BrowseMenu href={href("/menu")} />
+      </CafeHero>
+      <FeaturedProducts products={featured} />
+    </div>
+    {categories.length > 0 && <section className={styles.categories} aria-labelledby="cafe-categories">
+      <div className={styles.sectionHeading}>
+        <h2 id="cafe-categories">{ar ? "أقسام المنيو" : "Explore the menu"}</h2>
+      </div>
+      <ul className={styles.categoryList}>
+        {categories.map((category) => <li key={category.id}>
+          <Link href={href("/menu?category=" + encodeURIComponent(category.id))}>
+            <bdi>{category.name}</bdi><Arrow />
+          </Link>
+        </li>)}
+      </ul>
+    </section>}
+    <CafeContact restaurant={restaurant} home />
   </main>;
 }
 
-function CafeInfo({ restaurant }: { restaurant: PublicRestaurant }) {
+function CafeContact({ restaurant, home = false }: { restaurant: PublicRestaurant; home?: boolean }) {
   const ar = useLocale() === "ar";
   const { href } = useStorefront();
-  return <section className={styles.info} id="contact"><div><h2>{ar ? "زورنا أو تواصل معنا" : "Visit or get in touch"}</h2><p>{restaurant.description || (ar ? "تعرّف على معلومات المطعم." : "Find the restaurant details here.")}</p><Link href={href("/about")}>{ar ? "عن المطعم" : "About the restaurant"}</Link></div><dl>
-    {restaurant.openingHours && <div><dt>{ar ? "ساعات العمل" : "Opening hours"}</dt><dd>{restaurant.openingHours}</dd></div>}
-    {restaurant.address && <div><dt>{ar ? "العنوان" : "Address"}</dt><dd>{restaurant.address}</dd></div>}
-    {restaurant.phone && <div><dt>{ar ? "الهاتف" : "Phone"}</dt><dd><a href={`tel:${restaurant.phone.replace(/[^+\d]/g, "")}`}>{restaurant.phone}</a></dd></div>}
-    {restaurant.contactEmail && <div><dt>{ar ? "البريد الإلكتروني" : "Email"}</dt><dd><a href={`mailto:${restaurant.contactEmail}`}>{restaurant.contactEmail}</a></dd></div>}
-    {!restaurant.openingHours && !restaurant.address && !restaurant.phone && !restaurant.contactEmail && <div><dt>{ar ? "التفاصيل" : "Details"}</dt><dd>{ar ? "تفاصيل التواصل غير متاحة حاليًا." : "Contact details are not available yet."}</dd></div>}
-  </dl></section>;
+  const phone = restaurant.phone?.replace(/[^+\d]/g, "");
+  const facts = [
+    { label: ar ? "ساعات العمل" : "Opening hours", value: restaurant.openingHours, icon: Clock3 },
+    { label: ar ? "العنوان" : "Address", value: restaurant.address, icon: MapPin },
+    { label: ar ? "الهاتف" : "Phone", value: phone ? restaurant.phone : null, url: "tel:" + phone, icon: Phone },
+    { label: ar ? "البريد الإلكتروني" : "Email", value: restaurant.contactEmail, url: "mailto:" + restaurant.contactEmail, icon: Mail },
+  ].filter(({ value }) => value?.trim());
+  const socials = [
+    { label: "WhatsApp", url: restaurant.socialLinks.whatsapp },
+    { label: "Instagram", url: restaurant.socialLinks.instagram },
+    { label: "Facebook", url: restaurant.socialLinks.facebook },
+  ].filter((link): link is { label: string; url: string } => Boolean(link.url && /^https?:\/\//i.test(link.url)));
+  const hasContact = facts.length > 0 || socials.length > 0;
+  const hasStory = !home && Boolean(restaurant.description?.trim());
+  if (!hasContact && !hasStory) return <span id="contact" />;
+
+  return <section className={styles.contact} id="contact" data-home-contact={home} data-has-story={hasStory} data-has-contact={hasContact}>
+    {hasStory && <div className={styles.story}>
+      <h2>{ar ? "عن المطعم" : "The restaurant"}</h2>
+      <p>{restaurant.description}</p>
+    </div>}
+    {hasContact && <div className={styles.contactCard}>
+      <div className={styles.sectionHeading}>
+        <h2>{ar ? "تواصل معنا" : "Get in touch"}</h2>
+        {home && <Link href={href("/about")} className={styles.textLink}>{ar ? "عن المطعم" : "About"}<Arrow /></Link>}
+      </div>
+      {facts.length > 0 && <dl className={styles.facts}>
+        {facts.map(({ label, value, url, icon: Icon }) => <div key={label}>
+          <dt><Icon size={18} aria-hidden="true" />{label}</dt>
+          <dd>{url ? <a href={url}><bdi>{value}</bdi></a> : <bdi>{value}</bdi>}</dd>
+        </div>)}
+      </dl>}
+      {socials.length > 0 && <div className={styles.socials}>
+        {socials.map(({ label, url }) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">
+          {label === "WhatsApp" && <MessageCircle size={17} aria-hidden="true" />}{label}
+        </a>)}
+      </div>}
+    </div>}
+  </section>;
 }
 
-export function CafeMenu({ initialProducts, initialPagination, intro }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null; intro?: React.ReactNode }) {
-  return <div className={styles.menu}><MenuOrderingPage initialProducts={initialProducts} initialPagination={initialPagination} intro={intro} /></div>;
+export function CafeMenu({ initialProducts, initialPagination, featuredProducts }: {
+  initialProducts: PublicProduct[]; initialPagination: PublicPage; featuredProducts: PublicProduct[];
+}) {
+  const ar = useLocale() === "ar";
+  const { restaurant } = useStorefront();
+  const params = useSearchParams();
+  const category = params.get("category") ?? "all";
+  return <div className={styles.menu}>
+    <MenuOrderingPage key={category} initialProducts={initialProducts} initialPagination={initialPagination}
+      cafe={{ category }}
+      intro={<CafeHero key={restaurant.slug} page="menu" title={ar ? "المنيو" : "The menu"}
+        description={restaurant.name} sources={menuHeroSources(restaurant, featuredProducts)} />} />
+  </div>;
 }
 
 export function CafeProduct({ product }: { product: PublicProduct }) {
-  const locale = useLocale(); const ar = locale === "ar";
+  const locale = useLocale();
+  const ar = locale === "ar";
   const { restaurant, categories, href } = useStorefront();
-  const category = categories.find((entry) => entry.id === product.categoryId);
-  return <main className={styles.product}><Link href={href("/menu")} className={styles.back}>{ar ? "العودة للمنيو" : "Back to menu"}</Link><article className={styles.productLayout}><div className={styles.productPhoto}>{safePublicImage(product.imageUrl || product.images[0]) ? <ProductImageGallery product={product} sizes="(min-width: 800px) 50vw, 100vw" className={styles.photo} /> : <div className={styles.productWithoutPhoto}><span>{category?.name || (ar ? "المنيو" : "Menu")}</span><strong>{product.name}</strong><span>{restaurant.name}</span></div>}</div><div className={styles.productCopy}>{category && <p className={styles.categoryName}>{category.name}</p>}<h1>{product.name}</h1>{product.description && <p className="whitespace-pre-line">{product.description}</p>}<strong>{productDisplayPrice(product, restaurant.currency, locale)}</strong>{!product.variants?.length && product.oldPrice != null && product.oldPrice > product.price && <del>{publicMoney(product.oldPrice, restaurant.currency, locale)}</del>}<ProductMetadata product={product} locale={locale} /><ProductPurchase product={product} buttonClassName={styles.action} /></div></article></main>;
+  const category = categories.find(({ id }) => id === product.categoryId);
+  const hasImage = [product.imageUrl, ...product.images].some(safePublicImage);
+
+  return <main className={styles.product}>
+    <Link href={href("/menu")} className={styles.back}><Arrow />{ar ? "العودة للمنيو" : "Back to menu"}</Link>
+    <article className={styles.productLayout} data-has-photo={hasImage}>
+      {hasImage && <div className={styles.productPhoto}>
+        <ProductImageGallery product={product} sizes="(min-width: 768px) 51vw, 100vw" className={styles.photo} />
+      </div>}
+      <div className={styles.productCopy}>
+        {category && <Link href={href("/menu?category=" + encodeURIComponent(category.id))} className={styles.textLink}>{category.name}</Link>}
+        <h1><bdi>{product.name}</bdi></h1>
+        {product.description && <p>{product.description}</p>}
+        <div className={styles.productPrice}>
+          <strong><bdi>{productDisplayPrice(product, restaurant.currency, locale)}</bdi></strong>
+          {!product.variants?.length && product.oldPrice != null && product.oldPrice > product.price &&
+            <del><bdi>{publicMoney(product.oldPrice, restaurant.currency, locale)}</bdi></del>}
+        </div>
+        <ProductPurchase key={product.id} product={product} buttonClassName={styles.action} />
+      </div>
+    </article>
+  </main>;
 }
 
 export function CafeAbout() {
-  const { restaurant } = useStorefront();
-  return <main className={styles.about}><CafeInfo restaurant={restaurant} /></main>;
+  const ar = useLocale() === "ar";
+  const { restaurant, href } = useStorefront();
+  const sources = restaurantImageSources(restaurant.slug, [restaurant.aboutImageUrl]);
+  return <main>
+    <CafeHero page="about" title={ar ? "من نحن" : "About us"} description={restaurant.name} sources={sources}>
+      <BrowseMenu href={href("/menu")} />
+    </CafeHero>
+    <CafeContact restaurant={restaurant} />
+  </main>;
+}
+
+export function CafeUnavailable() {
+  const ar = useLocale() === "ar";
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  return <main data-storefront-error className={styles.error}>
+    <div role="alert">
+      <h1>{ar ? "المنيو غير متاحة الآن" : "The menu is unavailable right now"}</h1>
+      <p>{ar ? "تعذّر تحميل القائمة. حاول مرة أخرى." : "We could not load the menu. Please try again."}</p>
+    </div>
+    <button className={styles.action} disabled={pending} type="button" onClick={() => startTransition(() => router.refresh())}>
+      {pending ? (ar ? "جاري التحميل…" : "Loading…") : (ar ? "إعادة المحاولة" : "Retry")}
+    </button>
+  </main>;
 }
 
 export function CafeFooter() {
-  const { restaurant, href } = useStorefront();
   const ar = useLocale() === "ar";
-  return <footer className={styles.footer}><div className={styles.footerTop}><strong>{restaurant.name}</strong><nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}><Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link><Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link><Link href={href("/#contact")}>{ar ? "تواصل معنا" : "Contact"}</Link></nav></div><div className={styles.footerBottom}><span>© {new Date().getFullYear()} {restaurant.name}</span>{restaurant.address && <span>{restaurant.address}</span>}</div></footer>;
+  const { restaurant, href } = useStorefront();
+  return <footer className={styles.footer}>
+    <div className={styles.footerInner}>
+      <div className={styles.footerTop}>
+        <Brand restaurant={restaurant} href={href("/")} />
+        <nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}>
+          <Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link>
+          <Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link>
+          <Link href={href("/#contact")}>{ar ? "تواصل معنا" : "Contact"}</Link>
+        </nav>
+      </div>
+      <div className={styles.footerBottom}>
+        <span>© {new Date().getFullYear()} <bdi>{restaurant.name}</bdi></span>
+        {restaurant.address && <bdi>{restaurant.address}</bdi>}
+      </div>
+    </div>
+  </footer>;
 }
-export function CafeFrame({ children, className, ...scope }: import("../StorefrontFrame").ThemeFrameProps) {
-  return <div {...scope} className={`${className ?? ""} ${styles.root}`}><CafeNavbar />{children}</div>;
+
+export function CafeFrame({ children, className, ...scope }: ThemeFrameProps) {
+  return <div {...scope} className={(className ?? "") + " " + styles.root}>
+    <CafeNavbar />{children}
+  </div>;
 }

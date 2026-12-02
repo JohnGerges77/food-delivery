@@ -139,51 +139,28 @@
 
 [data-storefront-theme="savora-cafe"] {
   --sf-background: #f7f0e6;
-  --sf-surface: #fffdf9;
-  --sf-surface-alt: #eee0ce;
-  --sf-text: #2d211b;
-  --sf-text-muted: #715c50;
-  --sf-primary: #5b3827;
-  --sf-primary-hover: #8b5c3c;
-  --sf-on-primary: #fffdf9;
-  --sf-accent: #b98858;
-  --sf-accent-ink: #5b3827;
-  --sf-photo-ink: #f4d5b5;
-  --sf-on-primary-accent: #f4d5b5;
-  --sf-on-primary-muted: #ebd0b4;
-  --sf-secondary-fill: var(--sf-accent);
-  --sf-secondary-hover: var(--sf-tone-d5aa7c);
-  --sf-on-secondary: var(--sf-text);
-  --sf-border: #dacbb9;
-  --sf-highlight: #e9daca;
-  --sf-focus: #9c6739;
-  --sf-line: #d8c0a8;
-  --sf-footer: #2d211b;
-  --sf-tone-2d211b55: #2d211b55;
-  --sf-tone-594438: #594438;
-  --sf-tone-5b382712: #5b382712;
-  --sf-tone-5b38271a: #5b38271a;
-  --sf-tone-795037: #795037;
-  --sf-tone-a16a3f: #a16a3f;
-  --sf-tone-d5aa7c: #d5aa7c;
-  --sf-tone-ddc8b4: #ddc8b4;
-  --sf-tone-dfcfbc: #dfcfbc;
-  --sf-tone-e1d2c0: #e1d2c0;
-  --sf-tone-e3d4c2: #e3d4c2;
-  --sf-tone-e3d5c4: #e3d5c4;
-  --sf-tone-e5c7a7: #e5c7a7;
-  --sf-tone-ebd0b4: #ebd0b4;
-  --sf-tone-f0e4d4: #f0e4d4;
-  --sf-tone-f4d5b5: #f4d5b5;
-  --sf-tone-ffffff33: #ffffff33;
-  --sf-tone-ffffff55: #ffffff55;
+  --sf-surface: #fffaf4;
+  --sf-surface-alt: #f2e6d7;
+  --sf-text: #302017;
+  --sf-text-muted: #705b4e;
+  --sf-primary: #c58b53;
+  --sf-primary-hover: #d9ad7c;
+  --sf-on-primary: #2b170f;
+  --sf-accent: #c58b53;
+  --sf-accent-ink: #68452f;
+  --sf-photo-ink: #f2dbc2;
+  --sf-border: #e4d4c2;
+  --sf-highlight: #ecd6bb;
+  --sf-cafe-deep: #2b170f;
+  --sf-cafe-deep-hover: #513322;
+  --sf-cafe-on-dark: #fff5e9;
+  --sf-error-ink: #962738;
   --background: var(--sf-background);
   --foreground: var(--sf-text);
   --card: var(--sf-surface);
   --card-muted: var(--sf-surface-alt);
   --primary: var(--sf-primary);
-  --primary-light: var(--sf-primary-hover);
-  --gold: var(--sf-accent);
+  --gold: var(--sf-accent-ink);
   --text: var(--sf-text);
   --text-muted: var(--sf-text-muted);
   --border: var(--sf-border);
@@ -191,8 +168,8 @@
   --glass-strong: var(--sf-surface);
   --page-gradient: var(--sf-background);
   --panel-gradient: var(--sf-surface);
-  --hero-background: var(--sf-background);
-  --footer-background: var(--sf-primary);
+  --hero-background: var(--sf-cafe-deep);
+  --footer-background: var(--sf-cafe-deep);
   color-scheme: light;
 }
 
@@ -258,11 +235,6 @@
   --sf-cta-hover: var(--sf-primary-hover);
   --sf-cta-ink: var(--sf-accent-ink);
   --sf-control-outline: color-mix(in srgb, var(--sf-on-primary) 62%, var(--sf-primary));
-}
-
-[data-storefront-theme="savora-cafe"][data-custom-accent] {
-  --sf-tone-a16a3f: var(--sf-accent-ink);
-  --sf-tone-795037: var(--sf-primary-hover);
 }
 
 [data-storefront-theme] :is(a, button, input, select, textarea):focus-visible {

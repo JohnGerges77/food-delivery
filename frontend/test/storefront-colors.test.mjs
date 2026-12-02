@@ -44,8 +44,8 @@ test("custom accents use their exact fill with contrast-safe foregrounds and int
         assert.ok(ratio(style[state], style["--sf-on-primary"]) >= 4.5, `${theme} ${accent} ${state}`);
       }
       assert.equal(new Set(["--sf-primary", "--sf-primary-hover", "--sf-primary-active"].map((key) => style[key])).size, 3);
-      assert.ok(ratio(style["--sf-accent-ink"], theme === "savora-aqua" ? style["--sf-highlight"] : theme === "savora-classic" ? "#49433f" : "#d7c7b6") >= 4.5);
-      assert.ok(ratio(style["--sf-photo-ink"], theme === "savora-aqua" ? style["--sf-ocean-mid"] : "#49433f") >= 4.5);
+      assert.ok(ratio(style["--sf-accent-ink"], (theme === "savora-aqua" || theme === "savora-cafe") ? style["--sf-highlight"] : theme === "savora-classic" ? "#49433f" : "#d7c7b6") >= 4.5);
+      assert.ok(ratio(style["--sf-photo-ink"], theme === "savora-aqua" ? style["--sf-ocean-mid"] : theme === "savora-cafe" ? style["--sf-cafe-deep-hover"] : "#49433f") >= 4.5);
     }
   }
 });
@@ -71,6 +71,31 @@ test("Aqua derives distinct surfaces and readable roles for owner colors and ext
   }
 });
 
+
+test("Café keeps both light and espresso surfaces readable with owner colors", () => {
+  const theme = "savora-cafe";
+  const colors = ["#754327", "#2768e7", "#20884d", "#c92e41", "#8149ba", "#c89a29", "#000000", "#ffffff", "#777777"];
+  const tokensByColor = colors.map((color) => storefrontAccentStyle(theme, color));
+  const defaults = css.match(/\[data-storefront-theme="savora-cafe"\] \{([^}]+)\}/)[1];
+  const defaultTokens = Object.fromEntries([...defaults.matchAll(/(--sf-[\w-]+): (#[\da-f]+);/g)].map((match) => match.slice(1)));
+  for (const tokens of [defaultTokens, ...tokensByColor]) {
+    for (const surface of ["--sf-background", "--sf-surface", "--sf-surface-alt", "--sf-highlight"]) {
+      for (const ink of ["--sf-text", "--sf-text-muted", "--sf-accent-ink"]) {
+        assert.ok(ratio(tokens[ink], tokens[surface]) >= 4.5, tokens["--sf-primary"] + " " + ink + " on " + surface);
+      }
+    }
+    for (const surface of ["--sf-cafe-deep", "--sf-cafe-deep-hover"]) {
+      for (const ink of [defaultTokens["--sf-cafe-on-dark"], tokens["--sf-photo-ink"]]) {
+        assert.ok(ratio(ink, tokens[surface]) >= 4.5, tokens["--sf-primary"] + " dark surface contrast");
+      }
+    }
+    assert.ok(ratio(tokens["--sf-on-primary"], tokens["--sf-primary"]) >= 4.5);
+    assert.ok(ratio(tokens["--sf-on-primary"], tokens["--sf-primary-hover"]) >= 4.5);
+  }
+  for (const surface of ["--sf-background", "--sf-surface-alt", "--sf-cafe-deep", "--sf-border"]) {
+    assert.equal(new Set(tokensByColor.map((tokens) => tokens[surface])).size, colors.length, surface);
+  }
+});
 test("theme modules consume only tokens defined in the central palette", async () => {
   const definitions = new Set([...css.matchAll(/(--sf-[\w-]+):/g)].map((match) => match[1]));
   for (const theme of ["aqua", "cafe", "luxury"]) {

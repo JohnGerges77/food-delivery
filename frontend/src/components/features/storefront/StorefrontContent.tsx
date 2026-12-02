@@ -9,6 +9,7 @@ import { MenuHero } from "./MenuHero";
 
 const Cart = dynamic(() => import("../cart/CartOrderingPage").then((m) => m.CartOrderingPage));
 const Checkout = dynamic(() => import("../checkout/CheckoutOrderingPage").then((m) => m.CheckoutOrderingPage));
+const CafeUnavailable = dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeUnavailable));
 const AboutImage = dynamic(() => import("./AboutImage").then((m) => m.AboutImage));
 
 const themes = {
@@ -42,7 +43,7 @@ type Props =
   | { page: "home"; initialProducts: PublicProduct[]; offers: PublicProduct[] }
   | { page: "menu"; initialProducts: PublicProduct[]; initialPagination: PublicPage; featuredProducts: PublicProduct[] }
   | { page: "product"; product: PublicProduct }
-  | { page: "about" }
+  | { page: "about" | "cafe-unavailable" }
   | { page: "cart" | "checkout"; checkoutAvailability: CheckoutAvailability; beta: boolean };
 
 export function StorefrontContent(props: Props) {
@@ -50,17 +51,22 @@ export function StorefrontContent(props: Props) {
   const themeId = resolveStorefrontTheme(restaurant);
   const theme = themes[themeId];
   switch (props.page) {
+    case "cafe-unavailable": return <CafeUnavailable />;
     case "home": return <theme.Home restaurant={restaurant} initialProducts={props.initialProducts} offers={props.offers} />;
     case "menu": {
       if (themeId === "savora-aqua") {
         const AquaMenu = themes["savora-aqua"].Menu;
         return <AquaMenu key={restaurant.slug} initialProducts={props.initialProducts} initialPagination={props.initialPagination} featuredProducts={props.featuredProducts} />;
       }
+      if (themeId === "savora-cafe") {
+        const CafeMenu = themes["savora-cafe"].Menu;
+        return <CafeMenu key={restaurant.slug} initialProducts={props.initialProducts} initialPagination={props.initialPagination} featuredProducts={props.featuredProducts} />;
+      }
       const Menu = themes[themeId].Menu;
       return <Menu initialProducts={props.initialProducts} initialPagination={props.initialPagination} intro={<MenuHero key={restaurant.slug} featuredProducts={props.featuredProducts} />} />;
     }
     case "product": return <theme.Product product={props.product} />;
-    case "about": return <><theme.About />{themeId !== "savora-classic" && themeId !== "savora-aqua" && <AboutImage src={restaurant.aboutImageUrl} name={restaurant.name} />}</>;
+    case "about": return <><theme.About />{themeId === "savora-luxury" && <AboutImage src={restaurant.aboutImageUrl} name={restaurant.name} />}</>;
     case "cart":
     case "checkout": {
       const ordering = {

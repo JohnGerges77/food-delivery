@@ -13,9 +13,10 @@ import { useStorefront } from "./StorefrontContext";
 
 const actionClass = "relative z-20 inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[color:var(--sf-primary)] text-sm font-bold text-[color:var(--sf-on-primary)] transition-colors hover:bg-[color:var(--sf-primary-hover)] active:bg-[color:var(--sf-primary-active)] sm:min-h-12 sm:w-auto sm:px-4";
 
-export function StorefrontProductCard({ product, categoryName }: {
+export function StorefrontProductCard({ product, categoryName, showMetadata = true }: {
   product: PublicProduct;
   categoryName?: string;
+  showMetadata?: boolean;
 }) {
   const locale = useLocale();
   const ar = locale === "ar";
@@ -41,7 +42,7 @@ export function StorefrontProductCard({ product, categoryName }: {
     <div data-menu-card-body className="min-w-0 flex-1 py-3 ps-1 pe-2 sm:p-4">
       <h3 className="break-words text-sm font-semibold leading-tight sm:text-lg">{product.name}</h3>
       {product.description && <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-[color:var(--sf-text-muted)] sm:text-sm">{product.description}</p>}
-      <ProductMetadata product={product} locale={locale} compact />
+      {showMetadata && <ProductMetadata product={product} locale={locale} compact />}
       <div data-menu-card-actions className="mt-2 flex flex-wrap items-end justify-between gap-x-2 gap-y-1 sm:mt-4 sm:items-center">
         <div className="min-w-0 break-words text-sm font-semibold text-[color:var(--sf-accent-ink)] sm:text-lg">
           {productDisplayPrice(product, restaurant.currency, locale)}

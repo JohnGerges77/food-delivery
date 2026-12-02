@@ -10,9 +10,10 @@ import { getPublicProducts, type PublicPage, type PublicProduct } from "@/servic
 import { StorefrontProductCard } from "@/components/features/storefront/StorefrontProductCard";
 import { useStorefront } from "@/components/features/storefront/StorefrontContext";
 
-export function MenuOrderingPage({ initialProducts, initialPagination, aqua, intro }: {
+export function MenuOrderingPage({ initialProducts, initialPagination, aqua, cafe, intro }: {
   initialProducts: PublicProduct[]; initialPagination: PublicPage | null;
   aqua?: { category: string; query: string };
+  cafe?: { category: string };
   intro?: ReactNode;
 }) {
   const locale = useLocale();
@@ -21,7 +22,8 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, int
   const localizedCategories = [{ id: "all", label: isArabic ? "الكل" : "All" },
     ...categories.map((category) => ({ id: category.id, label: category.name }))];
   const categoryLabels = useMemo(() => new Map(categories.map((category) => [category.id, category.name])), [categories]);
-  const initialCategory = aqua && categoryLabels.has(aqua.category) ? aqua.category : "all";
+  const requestedCategory = (aqua ?? cafe)?.category;
+  const initialCategory = requestedCategory && categoryLabels.has(requestedCategory) ? requestedCategory : "all";
   const [products, setProducts] = useState(initialCategory === "all" ? initialProducts : []);
   const [pagination, setPagination] = useState(initialCategory === "all" ? initialPagination : null);
   const [query, setQuery] = useState(aqua?.query ?? "");
@@ -138,7 +140,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, int
       {intro}
       <section data-menu-filters className="relative lg:sticky z-30 border-y border-white/10 bg-[color:var(--background)]/86 px-4 py-3 shadow-[0_18px_56px_rgba(0,0,0,0.32)] backdrop-blur-2xl sm:px-6 lg:top-[4.75rem] lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-3 lg:grid-cols-[minmax(15rem,0.75fr)_minmax(0,1.25fr)] lg:items-center">
-          {aqua ? <>{categoryControls}{searchControl}</> : <>{searchControl}{categoryControls}</>}
+          {aqua || cafe ? <>{categoryControls}{searchControl}</> : <>{searchControl}{categoryControls}</>}
         </div>
       </section>
 
@@ -189,7 +191,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, int
           ) : (
             <div data-menu-grid className="grid gap-3 sm:gap-4 sm:grid-cols-2 xl:grid-cols-4">
               {visibleProducts.map((product) => <StorefrontProductCard key={product.id}
-                product={product} categoryName={categoryLabels.get(product.categoryId)} />)}
+                product={product} categoryName={categoryLabels.get(product.categoryId)} showMetadata={!cafe} />)}
             </div>
           )}
           {pagination?.hasNext && <div className="mt-10 flex justify-center"><button className="min-h-12 rounded-full border border-[color:var(--primary)]/45 bg-white/[0.04] px-8 text-sm font-bold text-[color:var(--primary-light)] transition-all hover:bg-[color:var(--primary)]/12 disabled:opacity-50" disabled={loading} onClick={loadMore} type="button">{loading ? (isArabic ? "جار التحميل…" : "Loading…") : (isArabic ? "تحميل المزيد" : "Load More")}</button></div>}

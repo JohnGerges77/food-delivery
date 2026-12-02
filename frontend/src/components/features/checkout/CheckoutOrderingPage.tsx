@@ -56,7 +56,9 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
   const [sending, setSending] = useState(false);
   const [confirmation, setConfirmation] = useState<GuestCheckoutResult | null>(null);
   const aquaConfirmed = restaurant.storefrontTheme === "savora-aqua" && Boolean(confirmation);
-  const ConfirmationHeading = aquaConfirmed ? "h2" : "h3";
+  const cafeConfirmed = restaurant.storefrontTheme === "savora-cafe" && Boolean(confirmation);
+  const compactConfirmation = aquaConfirmed || cafeConfirmed;
+  const ConfirmationHeading = compactConfirmation ? "h2" : "h3";
   const handoffUrl = confirmation?.order.submissionMethod === "whatsapp" ? confirmation.whatsapp?.url : null;
   const coordinator = useRef(new GuestCheckoutCoordinator());
   const submitting = useRef(false);
@@ -129,7 +131,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
   }
 
   return (
-    <main data-aqua-confirmed={aquaConfirmed ? "" : undefined} className="min-h-screen overflow-hidden bg-[color:var(--background)] text-[color:var(--text)]">
+    <main data-aqua-confirmed={aquaConfirmed ? "" : undefined} data-cafe-confirmed={cafeConfirmed ? "" : undefined} className="min-h-screen overflow-hidden bg-[color:var(--background)] text-[color:var(--text)]">
       <section className="relative isolate overflow-hidden px-4 py-20 sm:px-6 sm:py-24 lg:px-8">
         <div className="absolute inset-0 -z-20 bg-[radial-gradient(circle_at_82%_20%,color-mix(in_srgb,var(--sf-primary)_18%,transparent),transparent_32%),radial-gradient(circle_at_16%_30%,rgba(212,160,23,0.1),transparent_30%),linear-gradient(135deg,rgba(31,31,31,0.86),rgba(13,13,13,1)_54%,rgba(13,13,13,1))]" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-36 bg-gradient-to-t from-[color:var(--background)] to-transparent" />
@@ -171,7 +173,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
           >
             <div data-ordering-panel-decoration className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-[color:var(--primary)]/16 blur-3xl" />
             <div className="relative">
-              {!aquaConfirmed && <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              {!compactConfirmation && <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
                 <span className="flex size-13 items-center justify-center rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/12 text-[color:var(--primary-light)]">
                   <ClipboardList aria-hidden="true" size={22} />
@@ -191,7 +193,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
                 </Link>
               </div>}
 
-              {!aquaConfirmed && !beta && checkoutAvailability === "available" && <div className="mt-8 grid gap-3 rounded-[1.1rem] border border-white/10 bg-[color:var(--background)]/32 p-4 sm:grid-cols-3">
+              {!compactConfirmation && !beta && checkoutAvailability === "available" && <div className="mt-8 grid gap-3 rounded-[1.1rem] border border-white/10 bg-[color:var(--background)]/32 p-4 sm:grid-cols-3">
                 {(isArabic ? ["التفاصيل", "المراجعة", "الإرسال"] : ["Details", "Review", "Submit"]).map((label, index) => (
                   <div className="flex items-center gap-3" key={label}>
                     <span
@@ -228,7 +230,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
                   ) : <p className="mt-4 text-sm leading-7 text-[color:var(--text-muted)]">{beta
                     ? (isArabic ? "تم حفظ الطلب التجريبي. لن يتم تحصيل أي مبلغ أو توصيل الطلب." : "Your test order is saved. You will not be charged and nothing will be delivered.")
                     : (isArabic ? "استلم المطعم طلبك في Savora. لم يتم تأكيد الدفع." : "Your order is saved in Savora. Payment has not been confirmed.")}</p>}
-                  {aquaConfirmed && <Link className="mt-4 inline-flex min-h-11 w-fit items-center font-bold text-[color:var(--sf-accent-ink)] underline underline-offset-4"
+                  {compactConfirmation && <Link className="mt-4 inline-flex min-h-11 w-fit items-center font-bold text-[color:var(--sf-accent-ink)] underline underline-offset-4"
                     href={href("/menu")}>{isArabic ? "العودة للمنيو" : "Return to menu"}</Link>}
                 </div>
               ) : checkoutAvailability !== "available" ? (
@@ -328,7 +330,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
             </div>
           </motion.form>
 
-          {!aquaConfirmed && <motion.aside
+          {!compactConfirmation && <motion.aside
             className="lg:sticky lg:top-28"
             initial={{ opacity: 0, x: 28, filter: "blur(8px)" }}
             animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}

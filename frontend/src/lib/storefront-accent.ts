@@ -5,7 +5,7 @@ import type { StorefrontThemeId } from "./storefront-theme.ts";
 export const themeDefaultAccent: Record<StorefrontThemeId, string> = {
   "savora-classic": "#ff7a00",
   "savora-aqua": "#00d9df",
-  "savora-cafe": "#5b3827",
+  "savora-cafe": "#c58b53",
   "savora-luxury": "#2f472d",
 };
 
@@ -78,6 +78,25 @@ function aquaAccent(color: RGB) {
   };
 }
 
+function cafeAccent(color: RGB) {
+  const highlight = mix(color, [247, 240, 230], .80);
+  const deep = mix(color, [35, 20, 15], .80);
+  const deepHover = mix(color, [63, 42, 32], .75);
+  return {
+    "--sf-cafe-deep": hex(deep),
+    "--sf-cafe-deep-hover": hex(deepHover),
+    "--sf-background": hex(mix(color, [251, 247, 240], .94)),
+    "--sf-surface": hex(mix(color, [255, 252, 248], .975)),
+    "--sf-surface-alt": hex(mix(color, [249, 241, 230], .90)),
+    "--sf-highlight": hex(highlight),
+    "--sf-border": hex(mix(color, [231, 222, 210], .79)),
+    "--sf-text": hex(mix(color, [42, 30, 25], .94)),
+    "--sf-text-muted": readableInk(mix(color, [110, 89, 76], .90), highlight, black),
+    "--sf-accent-ink": readableInk(color, highlight, black),
+    "--sf-photo-ink": readableInk(mix(color, white, .72), deep, white),
+  };
+}
+
 export function storefrontAccentStyle(theme: StorefrontThemeId, value: string | null | undefined): CSSProperties | undefined {
   const primary = normalizeStorefrontAccent(value);
   if (!primary) return;
@@ -99,5 +118,6 @@ export function storefrontAccentStyle(theme: StorefrontThemeId, value: string | 
     "--sf-accent-ink": isDark ? darkInk : readableInk(color, rgb("#d7c7b6"), black),
     "--sf-photo-ink": darkInk,
     ...(theme === "savora-aqua" && aquaAccent(color)),
+    ...(theme === "savora-cafe" && cafeAccent(color)),
   } as CSSProperties;
 }

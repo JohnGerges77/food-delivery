@@ -73,13 +73,27 @@ function CompletedPage({ restaurant, basePath, categories, children }: {
   </StorefrontPageScope>;
 }
 
+function recoverCafePage(error: unknown, restaurant: PublicRestaurant) {
+  if (resolveStorefrontTheme(restaurant) === "savora-cafe" &&
+      error instanceof PublicMenuError && error.status !== 404) return null;
+  return unavailable(error);
+}
+
+function CafeUnavailablePage({ restaurant, basePath }: { restaurant: PublicRestaurant; basePath: string }) {
+  return <CompletedPage restaurant={restaurant} basePath={basePath}>
+    <StorefrontContent page="cafe-unavailable" />
+  </CompletedPage>;
+}
+
 async function CatalogPage({ page, restaurant, basePath, catalog }: {
   page: "home" | "menu";
   restaurant: PublicRestaurant;
   basePath: string;
   catalog: ReturnType<typeof getPublicCatalog>;
 }) {
-  const { categories, listing, featured, heroProduct } = await catalog.catch(unavailable);
+  const result = await catalog.catch((error) => recoverCafePage(error, restaurant));
+  if (!result) return <CafeUnavailablePage restaurant={restaurant} basePath={basePath} />;
+  const { categories, listing, featured, heroProduct } = result;
   if (page === "menu") return <CompletedPage restaurant={restaurant} basePath={basePath} categories={categories}>
     <StorefrontContent page="menu" initialProducts={listing.products} initialPagination={listing.pagination} featuredProducts={featured} />
   </CompletedPage>;
@@ -134,7 +148,9 @@ export async function StorefrontView({ slug, page, productId }: {
   }
   if (page === "product") {
     if (!detail) notFound();
-    const { product, category } = await detail.catch(unavailable);
+    const result = await detail.catch((error) => recoverCafePage(error, restaurant));
+    if (!result) return <CafeUnavailablePage restaurant={restaurant} basePath={basePath} />;
+    const { product, category } = result;
     return <CompletedPage restaurant={restaurant} basePath={basePath} categories={[category]}><StorefrontContent page={page} product={product} /></CompletedPage>;
   }
 
