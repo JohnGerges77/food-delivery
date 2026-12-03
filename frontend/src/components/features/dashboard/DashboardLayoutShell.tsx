@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
 import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 import { dashboardAccess, useAuthStore } from "@/store/auth-store";
+import "./owner-dashboard.css";
 
 export function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const ar = useLocale() === "ar";
   const pathname = usePathname();
   const router = useRouter();
@@ -54,12 +56,10 @@ export function DashboardLayoutShell({ children }: { children: React.ReactNode }
   }
 
   return (
-    <div className="min-h-screen bg-[color:var(--background)] text-[color:var(--text)]">
-      <div className="fixed inset-0 -z-20 bg-[radial-gradient(circle_at_82%_8%,rgba(255,122,0,0.14),transparent_30%),radial-gradient(circle_at_15%_92%,rgba(212,160,23,0.1),transparent_34%),var(--page-gradient)]" />
-      <DashboardSidebar />
-      {menuOpen ? <DashboardSidebar isOpen={menuOpen} onClose={() => setMenuOpen(false)} /> : null}
-      <DashboardHeader onMenuClick={() => setMenuOpen(true)} />
-      <main className="px-4 py-6 sm:px-6 lg:ms-72 lg:px-8 lg:py-8">{children}</main>
+    <div className="owner-dashboard">
+      <DashboardSidebar open={menuOpen} onClose={closeMenu} />
+      <DashboardHeader menuOpen={menuOpen} onMenuClick={() => setMenuOpen(true)} />
+      <main className="owner-main min-w-0 px-3 py-3 sm:px-5 sm:py-5 lg:px-6">{children}</main>
     </div>
   );
 }

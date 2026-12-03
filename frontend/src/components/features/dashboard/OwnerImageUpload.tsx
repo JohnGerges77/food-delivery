@@ -2,7 +2,7 @@
 
 import { ownerText } from "./owner-copy";
 
-import Image from "next/image";
+import { OwnerImagePreview } from "./OwnerImagePreview";
 import { useEffect, useRef, useState } from "react";
 import { useLocale } from "next-intl";
 import { deleteOwnerImage, isManagedImage, uploadOwnerImage,
@@ -49,26 +49,24 @@ export function OwnerImageUpload({ target, currentUrl, onChanged }: {
     finally { if (mountedRef.current) setBusy(false); }
   }
 
-  return <div className="rounded-xl border border-white/10 p-4">
+  return <div className="min-w-0 rounded-xl border border-[color:var(--border)] p-3">
     {!available && <p role="status" className="text-sm text-[color:var(--text-muted)]">{loading ? (ar ? "جارٍ التحقق من رفع الصور…" : "Checking image uploads…") : (ar ? "رفع الصور غير متاح حاليًا. تظل روابط الصور الحالية متاحة." : "Image uploads are currently unavailable. Existing image URLs remain available.")}</p>}
     {available && <>
     <label className="block text-sm font-semibold" htmlFor={`media-${target.kind === "logo" ? "logo" : `${target.id}-${target.kind}`}`}>{target.kind === "logo" ? ownerText((ar ? "ar" : "en"), "Restaurant logo") : target.kind === "gallery" ? ownerText((ar ? "ar" : "en"), "Additional product image") : ownerText((ar ? "ar" : "en"), "Product image")}</label>
     <input id={`media-${target.kind === "logo" ? "logo" : `${target.id}-${target.kind}`}`} type="file"
-      accept="image/jpeg,image/png,image/webp" disabled={busy} className="mt-3 block w-full text-sm"
+      accept="image/jpeg,image/png,image/webp" disabled={busy} className="owner-image-file mt-2 block w-full min-w-0 text-sm"
       onChange={(event) => { const selected = event.target.files?.[0] ?? null;
         setFile(selected); setPreview(selected ? URL.createObjectURL(selected) : null);
         setError(""); event.currentTarget.value = ""; }} />
     <p className="mt-2 text-xs text-[color:var(--text-muted)]">{ownerText((ar ? "ar" : "en"), "JPEG, PNG, or WebP · up to 4 MB. A clear image at least 16 × 16 pixels.")}</p>
-    {(preview || currentUrl) && <div className="relative mt-3 size-28 overflow-hidden rounded-lg border border-white/10">
-      <Image src={preview || currentUrl!} alt={preview ? ownerText((ar ? "ar" : "en"), "Selected image preview") : ownerText((ar ? "ar" : "en"), "Current image")} fill
-        sizes="112px" unoptimized className="object-cover" />
-    </div>}
+    {preview || currentUrl ? <div className="mt-2"><OwnerImagePreview src={preview || currentUrl!}
+      label={preview ? ownerText(ar ? "ar" : "en", "Selected image preview") : ownerText(ar ? "ar" : "en", "Current image")} /></div> : null}
     {progress !== null && <div className="mt-3" role="status" aria-live="polite">
       <span className="text-sm">{ownerText((ar ? "ar" : "en"), "Uploading")}{" "}{progress}%</span>
       <progress className="mt-1 block w-full" value={progress} max={100} />
     </div>}
     {error && <p role="alert" className="mt-2 text-sm text-red-300">{error}</p>}
-    <div className="mt-3 flex flex-wrap gap-3">
+    <div className="mt-2 flex flex-wrap gap-2">
       <button type="button" onClick={() => void upload()} disabled={!file || busy}
         className="min-h-11 rounded-lg bg-[color:var(--primary)] px-4 font-semibold text-[color:var(--background)] disabled:opacity-50">{currentUrl ? ownerText((ar ? "ar" : "en"), "Replace image") : ownerText((ar ? "ar" : "en"), "Upload image")}</button>
       {target.kind !== "gallery" && isManagedImage(currentUrl) && <button type="button" onClick={() => void remove()} disabled={busy}

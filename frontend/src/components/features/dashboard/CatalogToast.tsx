@@ -15,7 +15,11 @@ export function CatalogToast({ message, error = false, onClose }: { message: str
   }, [message, error, onClose]);
   if (!message) return null;
   const Icon = error ? CircleAlert : CheckCircle2;
-  return <div role={error ? "alert" : "status"} className={`fixed bottom-5 right-5 z-40 flex max-w-sm items-start gap-3 rounded-2xl border p-4 text-sm shadow-[0_24px_70px_rgba(0,0,0,0.5)] backdrop-blur-xl ${error ? "border-red-400/30 bg-[#301b1b] text-red-100" : "border-emerald-400/30 bg-[#173026] text-emerald-100"}`}>
-    <Icon aria-hidden="true" className="shrink-0" size={19} /><span>{message}</span><button type="button" aria-label={ownerText((ar ? "ar" : "en"), "Dismiss notification")} className="ml-2 shrink-0" onClick={onClose}><X aria-hidden="true" size={16} /></button>
+  return <div role={error ? "alert" : "status"} className="owner-card fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-40 ms-auto flex max-w-sm items-center gap-2 p-2 ps-3 text-sm shadow-lg">
+    <Icon aria-hidden="true" className={error ? "shrink-0 text-[color:var(--owner-negative)]" : "shrink-0 text-[color:var(--owner-positive)]"} size={19} />
+    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{message}</span>
+    <button type="button" aria-label={ownerText(ar ? "ar" : "en", "Dismiss notification")} className="owner-icon-action size-11 shrink-0" onClick={onClose}>
+      <X aria-hidden="true" size={16} />
+    </button>
   </div>;
 }

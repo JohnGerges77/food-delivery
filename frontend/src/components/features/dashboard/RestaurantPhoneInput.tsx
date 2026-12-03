@@ -16,7 +16,7 @@ export function RestaurantPhoneInput({ id, label, value, country, locale, disabl
   const option = countries.find(item => item.country === selected);
 
   return <div className="min-w-0">
-    <label htmlFor={id} className="mb-2 block text-xs font-semibold uppercase tracking-[0.18em] text-[color:var(--gold)]">{label}</label>
+    <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
     <div dir="ltr" className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2">
       <div className="relative rounded-xl focus-within:ring-2 focus-within:ring-[color:var(--primary)]">
         <span aria-hidden="true" className={`${inputClass} flex h-full items-center justify-center gap-1 px-1 text-xs`}>

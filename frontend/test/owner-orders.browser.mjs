@@ -101,10 +101,14 @@ async function screenshot(name) {
 try {
   await send("Page.enable"); await send("Runtime.enable");
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  await send("Fetch.enable", { patterns: [{ urlPattern: "*://localhost:5000/api/*", requestStage: "Request" }] });
+  await send("Fetch.enable", { patterns: [new URL(base).origin + "/api/*", "*://localhost:5000/api/*"].map((urlPattern) => ({ urlPattern, requestStage: "Request" })) });
   await send("Page.navigate", { url: `${base}/en/dashboard/orders` });
   await until(() => evaluate("document.querySelectorAll('[data-testid=owner-orders-list] article').length === 2"), "English orders");
-  assert.equal(await evaluate("document.querySelector('a[aria-label=\"View storefront\"]').getAttribute('href')"), "/en/savora-demo");
+  await evaluate("document.querySelector(\"[aria-label=\\\"Owner account\\\"]\").click()");
+  await until(() => evaluate("Boolean(document.querySelector(\"dialog[open] a[aria-label=\\\"View storefront\\\"]\"))"), "account links");
+  assert.equal(await evaluate("document.querySelector(\"dialog[open] a[aria-label=\\\"View storefront\\\"]\").getAttribute(\"href\")"), "/en/savora-demo");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await until(() => evaluate("!document.querySelector('dialog[open]')"), "account closed");
   assert.equal(await evaluate("document.body.textContent.includes('Aya Hassan') && document.body.textContent.includes('Samir Ali')"), true);
   assert.equal(await evaluate("document.body.textContent.includes('Maya Hassan')"), false, "no fixture customer");
   assert.equal(await evaluate("document.querySelector('[data-testid=owner-orders-list]').textContent.includes('EGP')"), true);
@@ -136,13 +140,18 @@ try {
   await click("(() => { const button = [...document.querySelectorAll('form button')].find((el) => el.textContent.trim() === 'Find'); if (!button) return false; button.click(); return true; })()");
   await until(() => evaluate("document.querySelectorAll('[data-testid=owner-orders-list] article').length === 1"), "exact order lookup");
   assert.ok(requests.some((request) => request.query.includes(`orderNumber=${direct.orderNumber}`)), "server received exact reference");
+  await evaluate("document.querySelector('.owner-filter-trigger').click()");
   await click("(() => { const button = [...document.querySelectorAll('button')].find((el) => el.textContent.trim() === 'Reset'); if (!button) return false; button.click(); return true; })()");
   await until(() => evaluate("document.querySelectorAll('[data-testid=owner-orders-list] article').length === 2"), "reset filters");
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await send("Page.navigate", { url: `${base}/ar/dashboard/orders` });
   await until(() => evaluate("document.querySelectorAll('[data-testid=owner-orders-list] article').length === 2"), "Arabic orders");
   assert.equal(await evaluate("document.body.textContent.includes('الطلبات')"), true);
-  assert.equal(await evaluate("document.querySelector('a[aria-label=\"عرض واجهة المطعم\"]').getAttribute('href')"), "/ar/savora-demo");
+  await evaluate("document.querySelector(\"[aria-label=\\\"حساب المالك\\\"]\").click()");
+  await until(() => evaluate("Boolean(document.querySelector(\"dialog[open] a[aria-label=\\\"عرض واجهة المطعم\\\"]\"))"), "account links");
+  assert.equal(await evaluate("document.querySelector(\"dialog[open] a[aria-label=\\\"عرض واجهة المطعم\\\"]\").getAttribute(\"href\")"), "/ar/savora-demo");
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+  await until(() => evaluate("!document.querySelector('dialog[open]')"), "account closed");
   assert.equal(await evaluate("getComputedStyle(document.body).fontFamily.toLowerCase().includes('tajawal')"), true, "Arabic Tajawal loaded");
   assert.equal(await evaluate("getComputedStyle(document.querySelector('button')).fontFamily.toLowerCase().includes('tajawal')"), true, "Arabic action font");
   await click("(() => { const button = [...document.querySelectorAll('[data-testid=owner-orders-list] article button')].find((el) => el.textContent.trim() === 'عرض'); if (!button) return false; button.click(); return true; })()");

@@ -1,0 +1,3144 @@
+{
+  "measurements": [
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 390,
+      "mode": "dark",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4163,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 320,
+      "mode": "dark",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4351,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 360,
+      "mode": "dark",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4255,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 375,
+      "mode": "dark",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4215,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 412,
+      "mode": "dark",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4147,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 768,
+      "mode": "dark",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3263,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 1024,
+      "mode": "dark",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 2967,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "en",
+      "width": 1440,
+      "mode": "dark",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 2264,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Overview",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 390,
+      "mode": "dark",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1847,
+      "header": 97,
+      "firstRow": 580,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 320,
+      "mode": "dark",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 2147,
+      "header": 97,
+      "firstRow": 776,
+      "rows": [
+        484,
+        484,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "Orders",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 360,
+      "mode": "dark",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 2039,
+      "header": 97,
+      "firstRow": 668,
+      "rows": [
+        484,
+        484,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 375,
+      "mode": "dark",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1847,
+      "header": 97,
+      "firstRow": 580,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 412,
+      "mode": "dark",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1847,
+      "header": 97,
+      "firstRow": 580,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 768,
+      "mode": "dark",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1691,
+      "header": 97,
+      "firstRow": 500,
+      "rows": [
+        394,
+        394,
+        376
+      ],
+      "wholeRows": 1,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 1024,
+      "mode": "dark",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1707,
+      "header": 97,
+      "firstRow": 508,
+      "rows": [
+        394,
+        394,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "en",
+      "width": 1440,
+      "mode": "dark",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 893,
+      "header": 81,
+      "firstRow": 376,
+      "rows": [
+        168,
+        168,
+        130
+      ],
+      "wholeRows": 3,
+      "title": "Orders",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 390,
+      "mode": "dark",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 7470,
+      "header": 97,
+      "firstRow": 723,
+      "rows": [
+        680,
+        648,
+        648,
+        648,
+        672,
+        756
+      ],
+      "wholeRows": 0,
+      "title": "Products",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 320,
+      "mode": "dark",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 7098,
+      "header": 97,
+      "firstRow": 723,
+      "rows": [
+        630,
+        598,
+        630,
+        630,
+        622,
+        706
+      ],
+      "wholeRows": 0,
+      "title": "Products",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 360,
+      "mode": "dark",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 7234,
+      "header": 97,
+      "firstRow": 723,
+      "rows": [
+        650,
+        618,
+        618,
+        650,
+        642,
+        726
+      ],
+      "wholeRows": 0,
+      "title": "Products",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 375,
+      "mode": "dark",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 7384,
+      "header": 97,
+      "firstRow": 723,
+      "rows": [
+        665,
+        633,
+        633,
+        665,
+        657,
+        741
+      ],
+      "wholeRows": 0,
+      "title": "Products",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 412,
+      "mode": "dark",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 7658,
+      "header": 97,
+      "firstRow": 723,
+      "rows": [
+        702,
+        670,
+        670,
+        670,
+        694,
+        778
+      ],
+      "wholeRows": 0,
+      "title": "Products",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 768,
+      "mode": "dark",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3113,
+      "header": 97,
+      "firstRow": 598,
+      "rows": [
+        236,
+        236,
+        236,
+        236,
+        260,
+        296
+      ],
+      "wholeRows": 1,
+      "title": "Products",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 1024,
+      "mode": "dark",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3269,
+      "header": 97,
+      "firstRow": 546,
+      "rows": [
+        256,
+        256,
+        256,
+        256,
+        280,
+        316
+      ],
+      "wholeRows": 1,
+      "title": "Products",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "en",
+      "width": 1440,
+      "mode": "dark",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 2429,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Products",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 390,
+      "mode": "dark",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3434,
+      "header": 97,
+      "firstRow": 543,
+      "rows": [
+        473,
+        473,
+        473,
+        473,
+        421,
+        569
+      ],
+      "wholeRows": 0,
+      "title": "Categories",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 320,
+      "mode": "dark",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3329,
+      "header": 97,
+      "firstRow": 543,
+      "rows": [
+        437,
+        437,
+        437,
+        437,
+        437,
+        597
+      ],
+      "wholeRows": 0,
+      "title": "Categories",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 360,
+      "mode": "dark",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3391,
+      "header": 97,
+      "firstRow": 543,
+      "rows": [
+        458,
+        458,
+        458,
+        458,
+        458,
+        554
+      ],
+      "wholeRows": 0,
+      "title": "Categories",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 375,
+      "mode": "dark",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3438,
+      "header": 97,
+      "firstRow": 543,
+      "rows": [
+        465,
+        465,
+        465,
+        465,
+        465,
+        561
+      ],
+      "wholeRows": 0,
+      "title": "Categories",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 412,
+      "mode": "dark",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3183,
+      "header": 97,
+      "firstRow": 515,
+      "rows": [
+        433,
+        433,
+        433,
+        433,
+        433,
+        497
+      ],
+      "wholeRows": 0,
+      "title": "Categories",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 768,
+      "mode": "dark",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1936,
+      "header": 97,
+      "firstRow": 478,
+      "rows": [
+        468,
+        468,
+        468,
+        468,
+        564,
+        564
+      ],
+      "wholeRows": 0,
+      "title": "Categories",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 1024,
+      "mode": "dark",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1854,
+      "header": 97,
+      "firstRow": 426,
+      "rows": [
+        455,
+        455,
+        455,
+        455,
+        551,
+        551
+      ],
+      "wholeRows": 2,
+      "title": "Categories",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "en",
+      "width": 1440,
+      "mode": "dark",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1410,
+      "header": 81,
+      "firstRow": 410,
+      "rows": [
+        468,
+        468,
+        468,
+        564,
+        564,
+        564
+      ],
+      "wholeRows": 3,
+      "title": "Categories",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 390,
+      "mode": "dark",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4544,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 320,
+      "mode": "dark",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4641,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 360,
+      "mode": "dark",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4510,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 375,
+      "mode": "dark",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4527,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 412,
+      "mode": "dark",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4505,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 768,
+      "mode": "dark",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4244,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 1024,
+      "mode": "dark",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 4300,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "en",
+      "width": 1440,
+      "mode": "dark",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 3280,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "Settings",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 390,
+      "mode": "light",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4167,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 320,
+      "mode": "light",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4207,
+      "header": 113,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 360,
+      "mode": "light",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4187,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 375,
+      "mode": "light",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4167,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 412,
+      "mode": "light",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4103,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": true,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 768,
+      "mode": "light",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3251,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 1024,
+      "mode": "light",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 2915,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "overview",
+      "locale": "ar",
+      "width": 1440,
+      "mode": "light",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 2232,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "نظرة عامة",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 390,
+      "mode": "light",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1847,
+      "header": 97,
+      "firstRow": 580,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "الطلبات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 320,
+      "mode": "light",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 2043,
+      "header": 113,
+      "firstRow": 792,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "الطلبات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 360,
+      "mode": "light",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1935,
+      "header": 97,
+      "firstRow": 668,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "الطلبات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 375,
+      "mode": "light",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1847,
+      "header": 97,
+      "firstRow": 580,
+      "rows": [
+        432,
+        432,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "الطلبات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 412,
+      "mode": "light",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1771,
+      "header": 97,
+      "firstRow": 580,
+      "rows": [
+        394,
+        394,
+        376
+      ],
+      "wholeRows": 0,
+      "title": "الطلبات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 768,
+      "mode": "light",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1691,
+      "header": 81,
+      "firstRow": 484,
+      "rows": [
+        394,
+        394,
+        376
+      ],
+      "wholeRows": 1,
+      "title": "الطلبات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 1024,
+      "mode": "light",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1707,
+      "header": 81,
+      "firstRow": 492,
+      "rows": [
+        394,
+        394,
+        376
+      ],
+      "wholeRows": 1,
+      "title": "الطلبات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "orders",
+      "locale": "ar",
+      "width": 1440,
+      "mode": "light",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 893,
+      "header": 81,
+      "firstRow": 376,
+      "rows": [
+        168,
+        168,
+        130
+      ],
+      "wholeRows": 3,
+      "title": "الطلبات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": []
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 390,
+      "mode": "light",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 7350,
+      "header": 97,
+      "firstRow": 695,
+      "rows": [
+        648,
+        648,
+        648,
+        648,
+        672,
+        728
+      ],
+      "wholeRows": 0,
+      "title": "المنتجات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 320,
+      "mode": "light",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 6942,
+      "header": 113,
+      "firstRow": 711,
+      "rows": [
+        630,
+        598,
+        598,
+        598,
+        622,
+        706
+      ],
+      "wholeRows": 0,
+      "title": "المنتجات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 360,
+      "mode": "light",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 7082,
+      "header": 97,
+      "firstRow": 695,
+      "rows": [
+        650,
+        618,
+        618,
+        618,
+        642,
+        698
+      ],
+      "wholeRows": 0,
+      "title": "المنتجات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 375,
+      "mode": "light",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 7232,
+      "header": 97,
+      "firstRow": 695,
+      "rows": [
+        665,
+        633,
+        633,
+        633,
+        657,
+        713
+      ],
+      "wholeRows": 0,
+      "title": "المنتجات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 412,
+      "mode": "light",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 7050,
+      "header": 97,
+      "firstRow": 695,
+      "rows": [
+        618,
+        618,
+        618,
+        618,
+        642,
+        698
+      ],
+      "wholeRows": 0,
+      "title": "المنتجات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 768,
+      "mode": "light",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3053,
+      "header": 81,
+      "firstRow": 582,
+      "rows": [
+        236,
+        236,
+        236,
+        236,
+        260,
+        236
+      ],
+      "wholeRows": 1,
+      "title": "المنتجات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 1024,
+      "mode": "light",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3009,
+      "header": 81,
+      "firstRow": 530,
+      "rows": [
+        236,
+        236,
+        236,
+        236,
+        260,
+        236
+      ],
+      "wholeRows": 1,
+      "title": "المنتجات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "products",
+      "locale": "ar",
+      "width": 1440,
+      "mode": "light",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 2221,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "المنتجات",
+      "titleClips": false,
+      "desktopTable": true,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 390,
+      "mode": "light",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3114,
+      "header": 97,
+      "firstRow": 515,
+      "rows": [
+        421,
+        421,
+        421,
+        421,
+        421,
+        485
+      ],
+      "wholeRows": 0,
+      "title": "الأقسام",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 320,
+      "mode": "light",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3237,
+      "header": 113,
+      "firstRow": 531,
+      "rows": [
+        437,
+        437,
+        437,
+        437,
+        437,
+        533
+      ],
+      "wholeRows": 0,
+      "title": "الأقسام",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 360,
+      "mode": "light",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3363,
+      "header": 97,
+      "firstRow": 515,
+      "rows": [
+        458,
+        458,
+        458,
+        458,
+        458,
+        554
+      ],
+      "wholeRows": 0,
+      "title": "الأقسام",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 375,
+      "mode": "light",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3066,
+      "header": 97,
+      "firstRow": 515,
+      "rows": [
+        413,
+        413,
+        413,
+        413,
+        413,
+        477
+      ],
+      "wholeRows": 0,
+      "title": "الأقسام",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 412,
+      "mode": "light",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3015,
+      "header": 97,
+      "firstRow": 515,
+      "rows": [
+        405,
+        405,
+        405,
+        405,
+        405,
+        469
+      ],
+      "wholeRows": 0,
+      "title": "الأقسام",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 768,
+      "mode": "light",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1748,
+      "header": 81,
+      "firstRow": 462,
+      "rows": [
+        416,
+        416,
+        416,
+        416,
+        480,
+        480
+      ],
+      "wholeRows": 2,
+      "title": "الأقسام",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 1024,
+      "mode": "light",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1854,
+      "header": 81,
+      "firstRow": 410,
+      "rows": [
+        455,
+        455,
+        455,
+        455,
+        551,
+        551
+      ],
+      "wholeRows": 2,
+      "title": "الأقسام",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "categories",
+      "locale": "ar",
+      "width": 1440,
+      "mode": "light",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1274,
+      "header": 81,
+      "firstRow": 410,
+      "rows": [
+        416,
+        416,
+        416,
+        480,
+        480,
+        480
+      ],
+      "wholeRows": 3,
+      "title": "الأقسام",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 390,
+      "mode": "light",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4456,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 320,
+      "mode": "light",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4445,
+      "header": 113,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 360,
+      "mode": "light",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4446,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 375,
+      "mode": "light",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4463,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 412,
+      "mode": "light",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4481,
+      "header": 97,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": true,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 768,
+      "mode": "light",
+      "viewport": 768,
+      "client": 758,
+      "doc": 758,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4244,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 1024,
+      "mode": "light",
+      "viewport": 1024,
+      "client": 1014,
+      "doc": 1014,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 4260,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "settings",
+      "locale": "ar",
+      "width": 1440,
+      "mode": "light",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 3216,
+      "header": 81,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "title": "الإعدادات",
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ],
+        [
+          "http://127.0.0.1:45170/api/public/restaurants/savora-demo/media/00000000000000000000005a/large",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 390,
+      "mode": "dark",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 320,
+      "mode": "dark",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 360,
+      "mode": "dark",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 375,
+      "mode": "dark",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 412,
+      "mode": "dark",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 768,
+      "mode": "dark",
+      "viewport": 768,
+      "client": 768,
+      "doc": 768,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1156,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 1024,
+      "mode": "dark",
+      "viewport": 1024,
+      "client": 1024,
+      "doc": 1024,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1156,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "en",
+      "width": 1440,
+      "mode": "dark",
+      "viewport": 1440,
+      "client": 1430,
+      "doc": 1430,
+      "theme": "dark",
+      "dir": "ltr",
+      "height": 1221,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 390,
+      "mode": "light",
+      "viewport": 390,
+      "client": 390,
+      "doc": 390,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 320,
+      "mode": "light",
+      "viewport": 320,
+      "client": 320,
+      "doc": 320,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 360,
+      "mode": "light",
+      "viewport": 360,
+      "client": 360,
+      "doc": 360,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 375,
+      "mode": "light",
+      "viewport": 375,
+      "client": 375,
+      "doc": 375,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 412,
+      "mode": "light",
+      "viewport": 412,
+      "client": 412,
+      "doc": 412,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1100,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 768,
+      "mode": "light",
+      "viewport": 768,
+      "client": 768,
+      "doc": 768,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1156,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 1024,
+      "mode": "light",
+      "viewport": 1024,
+      "client": 1024,
+      "doc": 1024,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1156,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    },
+    {
+      "route": "login",
+      "locale": "ar",
+      "width": 1440,
+      "mode": "light",
+      "viewport": 1440,
+      "client": 1440,
+      "doc": 1440,
+      "theme": "light",
+      "dir": "rtl",
+      "height": 1156,
+      "header": null,
+      "firstRow": null,
+      "rows": [],
+      "wholeRows": 0,
+      "titleClips": false,
+      "desktopTable": false,
+      "documentImages": [
+        [
+          "/_next/image?url=%2Flogo.webp&w=3840&q=75",
+          "lazy"
+        ]
+      ]
+    }
+  ],
+  "interactions": [],
+  "unexpected": []
+}

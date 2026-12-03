@@ -2,7 +2,7 @@
 
 import { ownerText } from "./owner-copy";
 
-import { CheckCircle2, ImageIcon, LoaderCircle, Save } from "lucide-react";
+import { CheckCircle2, LoaderCircle, Save } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { ApiError } from "@/services/api-client";
@@ -11,11 +11,11 @@ import { allOwnerCategories } from "@/services/owner-categories-service";
 import { safePublicImage } from "@/lib/public-menu-presentation";
 import { normalizeStorefrontAccent, storefrontAccentStyle, themeDefaultAccent } from "@/lib/storefront-accent";
 import { resolveStorefrontTheme } from "@/lib/storefront-theme";
-import { PublicProductImage } from "@/components/features/storefront/PublicProductImage";
+import { OwnerImagePreview } from "./OwnerImagePreview";
 import { getOwnerRestaurant, patchOwnerRestaurant, restaurantToForm, settingsPatch, validateSettingsForm,
   type OwnerRestaurant, type RestaurantSettingsForm } from "@/services/owner-restaurant-service";
 import { useAuthStore } from "@/store/auth-store";
-import { ActionButton, DashboardCard, DashboardPageHeader, inputClass, textareaClass } from "./DashboardUI";
+import { ActionButton, DashboardCard, SettingsSection, inputClass, textareaClass } from "./DashboardUI";
 import { OwnerImageUpload } from "./OwnerImageUpload";
 import { RestaurantPhoneInput } from "./RestaurantPhoneInput";
 
@@ -23,7 +23,7 @@ type Key = Exclude<keyof RestaurantSettingsForm, "deliveryAvailable" | "whatsapp
 type Errors = Partial<Record<keyof RestaurantSettingsForm, string>>;
 const profile: [Key, string, string?][] = [
   ["name", "Restaurant Name"], ["phone", "Phone", "tel"], ["contactEmail", "Email", "email"],
-  ["address", "Address"], ["logoUrl", "Logo URL"], ["description", "Description", "textarea"],
+  ["address", "Address"], ["description", "Description", "textarea"],
 ];
 const social: [Key, string, string?][] = [["facebook", "Facebook", "url"], ["instagram", "Instagram", "url"]];
 
@@ -125,7 +125,10 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
     if (!form || !restaurant || saving) return;
     const validation = validateSettingsForm(form, restaurant);
     setErrors(validation);
-    if (Object.keys(validation).length) return;
+    if (Object.keys(validation).length) {
+      requestAnimationFrame(() => document.querySelector<HTMLElement>("#owner-settings-form [aria-invalid=true]")?.focus());
+      return;
+    }
     const patch = settingsPatch(form, restaurant);
     if (!Object.keys(patch).length) return;
     setSaving(true);
@@ -158,7 +161,7 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
       "aria-describedby": errors[key] ? `error-${key}` : undefined,
       onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => change(key, event.target.value) };
     return <div key={key} className={key === "description" || key === "logoUrl" ? "sm:col-span-2" : ""}>
-      <label htmlFor={id} className="mb-2 block text-xs font-semibold tracking-[0.18em] text-[color:var(--gold)] uppercase">{ar ? labels[label] ?? label : label}</label>
+      <label htmlFor={id} className="mb-1 block text-sm font-semibold">{ar ? labels[label] ?? label : label}</label>
       {type === "textarea" ? <textarea {...props} className={textareaClass} /> : <input {...props} className={inputClass} type={type} dir={key === "primaryColor" || type === "url" ? "ltr" : undefined} inputMode={key === "deliveryFee" || key === "minimumOrder" ? "decimal" : undefined} />}
       {errors[key] ? <p id={`error-${key}`} className="mt-2 text-sm text-red-300">{ownerText(ar ? "ar" : "en", errors[key]!)}</p> : null}
     </div>;
@@ -167,68 +170,80 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
   const theme = resolveStorefrontTheme({ storefrontTheme: restaurant?.storefrontTheme });
   const previewAccent = storefrontAccentStyle(theme, form?.primaryColor);
   return <section>
-    <DashboardPageHeader eyebrow={ar ? "إدارة المطعم" : "Restaurant Control"} title={ar ? "الإعدادات" : "Settings"}
-      description={ar ? "إدارة بيانات المطعم والتوصيل وساعات العمل وروابط التواصل والمظهر." : "Maintain your restaurant profile, delivery rules, hours, social links, and appearance."}
-      action={saved ? <div role="status" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-400/10 px-5 text-sm font-semibold text-emerald-200"><CheckCircle2 aria-hidden="true" size={16} />{ar ? "تم حفظ الإعدادات" : "Settings saved"}</div> : null} />
-    {loading ? <div role="status" aria-label={ownerText((ar ? "ar" : "en"), "Loading restaurant settings")} className="grid animate-pulse gap-6 xl:grid-cols-[1fr_0.85fr]">
+    {loading ? <div role="status" aria-label={ownerText((ar ? "ar" : "en"), "Loading restaurant settings")} className="grid motion-safe:animate-pulse gap-3 xl:grid-cols-[1fr_0.85fr]">
       {[8, 4].map((count) => <DashboardCard className="p-6" key={count}><div className="h-7 w-48 rounded bg-white/10" /><div className="mt-6 grid gap-4 sm:grid-cols-2">{Array.from({ length: count }, (_, index) => <div className="h-16 rounded-xl bg-white/[0.06]" key={index} />)}</div></DashboardCard>)}
     </div> : !form || !restaurant ? <DashboardCard className="p-6"><p role="alert" className="text-red-200">{ownerText(ar ? "ar" : "en", error)}</p><ActionButton className="mt-5" onClick={() => { setLoading(true); setError(""); setReload((value) => value + 1); }}>{ownerText((ar ? "ar" : "en"), "Retry")}</ActionButton></DashboardCard> :
-    <form noValidate onSubmit={(event) => void save(event)} className="grid gap-6 xl:grid-cols-[1fr_0.85fr]">
-      <div className="grid gap-6">
-        <DashboardCard className="p-5 sm:p-6"><h3 className="text-2xl font-semibold">{ar ? "صورة عن المطعم" : "About Restaurant Image"}</h3><div className="mt-5">{field("aboutImageUrl", "Image URL", "url")}</div>{safePublicImage(form.aboutImageUrl) && <div className="relative mt-4 aspect-video max-w-md overflow-hidden rounded-xl"><PublicProductImage src={form.aboutImageUrl} alt={ar ? "معاينة صورة المطعم" : "About image preview"} className="object-cover" /></div>}{form.aboutImageUrl && <button type="button" className="mt-3 min-h-11 text-sm underline" onClick={() => change("aboutImageUrl", "")}>{ar ? "إزالة الصورة" : "Remove image"}</button>}</DashboardCard>
-        <DashboardCard className="p-5 sm:p-6"><h3 className="text-2xl font-semibold">{ownerText((ar ? "ar" : "en"), "Restaurant Profile")}</h3><div className="mt-5 grid gap-4 sm:grid-cols-2">{profile.map(([key, label, type]) => field(key, label, type))}</div><div className="mt-5"><OwnerImageUpload target={{ kind: "logo" }} currentUrl={restaurant.logoUrl} onChanged={(url) => { setRestaurant({ ...restaurant, logoUrl: url }); setForm({ ...form, logoUrl: url ?? "" }); setSaved(false); }} /></div><p className="mt-5 text-sm text-[color:var(--text-muted)]">{ownerText((ar ? "ar" : "en"), "Storefront slug:")}{" "}<span className="text-[color:var(--text)]">{restaurant.slug}</span></p></DashboardCard>
-        <DashboardCard className="p-5 sm:p-6"><h3 className="text-2xl font-semibold">{ownerText((ar ? "ar" : "en"), "Opening Hours")}</h3><p className="mt-2 text-sm text-[color:var(--text-muted)]">{ownerText((ar ? "ar" : "en"), "Display text for your storefront.")}</p><div className="mt-5">{field("openingHours", ownerText((ar ? "ar" : "en"), "Opening Hours"))}</div></DashboardCard>
-        <DashboardCard className="p-5 sm:p-6">
-          <h3 className="text-2xl font-semibold">{ownerText((ar ? "ar" : "en"), "Social Links")}</h3>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">{social.map(([key, label, type]) => field(key, label, type))}
-            {restaurant.onlineOrderingEnabled !== false && field("whatsapp", ar ? "رقم واتساب" : "WhatsApp number", "tel")}
-          </div>
-          {restaurant.onlineOrderingEnabled !== false && <label className="mt-5 flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4">
-            <span><span className="block font-semibold">{ar ? "تفعيل الطلب عبر واتساب" : "Enable WhatsApp ordering"}</span>
-              <span className="text-sm text-[color:var(--text-muted)]">{ar ? "اختر الدولة وأدخل رقم واتساب المحلي، أو الصق رقمًا دوليًا أو رابط wa.me. يظل الطلب المباشر متاحًا حسب إعدادات التوصيل." : "Choose a country and enter your local WhatsApp number, or paste an international number or wa.me link. Direct ordering follows your delivery settings."}</span></span>
-            <input type="checkbox" checked={form.whatsappOrderingEnabled} disabled={saving}
-              onChange={(event) => change("whatsappOrderingEnabled", event.target.checked)} className="size-5 accent-[color:var(--primary)]" />
-          </label>}
-        </DashboardCard>
-        <DashboardCard className="p-5 sm:p-6">
-          <h3 className="text-2xl font-semibold">{ar ? "صورة واجهة المطعم" : "Storefront hero image"}</h3>
-          <p className="mt-2 text-sm text-[color:var(--text-muted)]">{ar ? "استخدم رابطًا عامًا لصورة أفقية. اتركه فارغًا لاستخدام الصورة الافتراضية." : "Use a public URL for a wide photo. Leave it empty to use the theme’s fallback."}</p>
-          <div className="mt-5">{field("heroImageUrl", "Image URL", "url")}</div>
-          {safePublicImage(form.heroImageUrl) && <div className="relative mt-4 aspect-video max-w-md overflow-hidden rounded-xl">
-            <PublicProductImage src={form.heroImageUrl.trim()} alt={ar ? "معاينة صورة الواجهة" : "Hero image preview"} className="object-cover" sizes="448px" />
+    <form id="owner-settings-form" noValidate onSubmit={(event) => void save(event)} className="grid max-w-5xl gap-3">
+      <SettingsSection title={ar ? "بيانات المطعم" : "Restaurant profile"} expanded invalid={profile.some(([key]) => Boolean(errors[key]))}>
+        <div className="grid gap-3 sm:grid-cols-2">{profile.map(([key, label, type]) => field(key, label, type))}</div>
+        <p className="mt-3 text-sm text-[color:var(--text-muted)]">{ar ? "رابط المطعم" : "Storefront slug"} <bdi className="font-semibold">{restaurant.slug}</bdi></p>
+      </SettingsSection>
+      <SettingsSection title={ar ? "ساعات العمل" : "Opening hours"} invalid={Boolean(errors.openingHours)}>
+        {field("openingHours", ar ? "النص المعروض في المنيو" : "Hours shown on the storefront")}
+      </SettingsSection>
+      <SettingsSection title={ar ? "روابط التواصل وواتساب" : "Social links and WhatsApp"} invalid={social.some(([key]) => Boolean(errors[key])) || Boolean(errors.whatsapp)}>
+        <div className="grid gap-3 sm:grid-cols-2">{social.map(([key, label, type]) => field(key, label, type))}
+          {restaurant.onlineOrderingEnabled !== false && field("whatsapp", ar ? "رقم واتساب" : "WhatsApp number", "tel")}
+        </div>
+        {restaurant.onlineOrderingEnabled !== false && <label className="mt-3 flex min-h-11 items-center justify-between gap-3 rounded-lg bg-[color:var(--card-muted)] p-3">
+          <span><span className="block font-semibold">{ar ? "تفعيل الطلب عبر واتساب" : "Enable WhatsApp ordering"}</span>
+            <span className="text-sm text-[color:var(--text-muted)]">{ar ? "اختر الدولة واكتب الرقم المحلي، أو الصق رقمًا دوليًا أو رابط wa.me." : "Enter a local number with its country code, an international number, or a wa.me link."}</span>
+          </span><input type="checkbox" checked={form.whatsappOrderingEnabled} disabled={saving}
+            onChange={(event) => change("whatsappOrderingEnabled", event.target.checked)} className="size-5 shrink-0 accent-[color:var(--primary)]" />
+        </label>}
+      </SettingsSection>
+      <SettingsSection title={restaurant.onlineOrderingEnabled === false ? (ar ? "منيو رقمية فقط" : "Digital Menu Only") : (ar ? "الطلبات والتوصيل" : "Ordering and delivery")}
+        expanded invalid={Boolean(errors.deliveryFee || errors.minimumOrder || errors.estimatedDeliveryTime)}>
+        {restaurant.onlineOrderingEnabled === false ?
+          <p className="text-sm text-[color:var(--text-muted)]">{ar ? "يتحكم مدير المنصة في إتاحة الطلبات. يمكنك إدارة المنيو ومراجعة الطلبات السابقة." : "Platform Admin controls online ordering. You can manage the menu and review past orders."}</p> :
+          <div className="grid gap-3 sm:grid-cols-2">
+            {field("deliveryFee", (ar ? "رسوم التوصيل" : "Delivery Fee") + " (" + restaurant.currency + ")")}
+            {field("minimumOrder", (ar ? "الحد الأدنى للطلب" : "Minimum Order") + " (" + restaurant.currency + ")")}
+            {field("estimatedDeliveryTime", ar ? "وقت التوصيل المتوقع" : "Estimated Delivery Time")}
+            <label className="flex min-h-11 items-center justify-between gap-3 self-end rounded-lg bg-[color:var(--card-muted)] p-3">
+              <span className="font-semibold">{ownerText(ar ? "ar" : "en", "Delivery Available")}</span><input type="checkbox" checked={form.deliveryAvailable} disabled={saving}
+                onChange={(event) => change("deliveryAvailable", event.target.checked)} className="size-5 shrink-0 accent-[color:var(--primary)]" />
+            </label>
           </div>}
-        </DashboardCard>
-        <DashboardCard className="p-5 sm:p-6">
-          <h3 className="text-2xl font-semibold">{ar ? "صورة واجهة المنيو" : "Menu hero image"}</h3>
-          <p className="mt-2 text-sm text-[color:var(--text-muted)]">{ar ? "رابط عام لصورة أفقية. عند تركه فارغًا تُستخدم صورة واجهة المطعم أو صورة منتج مميز." : "Use a public URL for a wide photo. When empty, the home hero or a featured product image is used."}</p>
-          <div className="mt-5">{field("menuHeroImageUrl", ar ? "رابط الصورة" : "Image URL", "url")}</div>
-          {safePublicImage(form.menuHeroImageUrl) && <div className="relative mt-4 aspect-video max-w-md overflow-hidden rounded-xl"><PublicProductImage src={form.menuHeroImageUrl.trim()} alt={ar ? "معاينة صورة المنيو" : "Menu hero image preview"} className="object-cover" sizes="448px" /></div>}
-          {form.menuHeroImageUrl && <button type="button" className="mt-3 min-h-11 text-sm underline" onClick={() => change("menuHeroImageUrl", "")}>{ar ? "إزالة الصورة" : "Remove image"}</button>}
-        </DashboardCard>
-        <DashboardCard className="p-5 sm:p-6"><h3 className="text-2xl font-semibold">{ownerText((ar ? "ar" : "en"), "Hero Product")}</h3><p className="mt-2 text-sm text-[color:var(--text-muted)]">{ar ? "اختر منتجًا متاحًا لتمييزه. تُستخدم صورته في الواجهة حسب القالب وإعدادات الصورة." : "Choose an available product to feature. Its photo is used according to the theme and hero image setting."}</p>
-          <label htmlFor="settings-hero-product" className="mt-5 block text-sm font-semibold">{ownerText((ar ? "ar" : "en"), "Featured Hero product")}</label>
-          <select id="settings-hero-product" className={`${inputClass} mt-2`} value={form.heroProductId} disabled={saving} onChange={(event) => change("heroProductId", event.target.value)}>
+      </SettingsSection>
+      <SettingsSection title={ar ? "صور واجهة المطعم والمنيو" : "Storefront and menu images"}
+        invalid={Boolean(errors.logoUrl || errors.aboutImageUrl || errors.heroImageUrl || errors.menuHeroImageUrl || errors.heroProductId)}>
+        <div className="grid gap-3">
+          {field("logoUrl", "Logo URL", "url")}
+        <div className="mt-3"><OwnerImageUpload target={{ kind: "logo" }} currentUrl={restaurant.logoUrl} onChanged={(url) => {
+          setRestaurant({ ...restaurant, logoUrl: url }); setForm({ ...form, logoUrl: url ?? "" }); setSaved(false);
+        }} /></div>
+          {([
+            ["heroImageUrl", ar ? "رابط صورة واجهة المطعم" : "Storefront hero image URL", ar ? "عند تركه فارغًا تُستخدم صورة القالب الافتراضية." : "Leave blank to use the theme fallback."],
+            ["menuHeroImageUrl", ar ? "رابط صورة واجهة المنيو" : "Menu hero image URL", ar ? "عند تركه فارغًا تُستخدم صورة الواجهة أو صورة منتج مميز." : "Leave blank to use the storefront or a featured product image."],
+            ["aboutImageUrl", ar ? "رابط صورة عن المطعم" : "About restaurant image URL", ""],
+          ] as const).map(([key, title, hint]) => <div className="grid gap-2" key={key}>
+            {field(key, title, "url")}{hint && <p className="text-xs text-[color:var(--text-muted)]">{hint}</p>}
+            {safePublicImage(form[key]) && <div className="flex items-center gap-2">
+              <OwnerImagePreview src={form[key].trim()} label={title} />
+              <ActionButton variant="ghost" disabled={saving} onClick={() => change(key, "")}>{ar ? "إزالة الصورة" : "Remove image"}</ActionButton>
+            </div>}
+          </div>)}
+        </div>
+        <div className="mt-3 border-t border-[color:var(--border)] pt-1">
+          <label htmlFor="settings-hero-product" className="mt-2 block text-sm font-semibold">{ownerText((ar ? "ar" : "en"), "Featured Hero product")}</label>
+          <select id="settings-hero-product" className={inputClass + " mt-1"} aria-invalid={Boolean(errors.heroProductId)} aria-describedby={errors.heroProductId ? "error-heroProductId" : undefined} value={form.heroProductId} disabled={saving} onChange={(event) => change("heroProductId", event.target.value)}>
             <option value="">{ownerText((ar ? "ar" : "en"), "Automatic selection / graphic fallback")}</option>
             {form.heroProductId && !eligibleHeroProducts.some((item) => item.id === form.heroProductId) && <option value={form.heroProductId}>{ownerText((ar ? "ar" : "en"), "Previously selected product (unavailable or not loaded)")}</option>}
             {eligibleHeroProducts.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
           </select>
-          {errors.heroProductId && <p role="alert" className="mt-2 text-sm text-red-300">{ownerText(ar ? "ar" : "en", errors.heroProductId)}</p>}
+          {errors.heroProductId && <p id="error-heroProductId" role="alert" className="mt-2 text-sm text-red-300">{ownerText(ar ? "ar" : "en", errors.heroProductId)}</p>}
           {heroError && <p role="alert" className="mt-3 text-sm text-red-300">{ownerText(ar ? "ar" : "en", heroError)} <button type="button" className="underline" onClick={() => setReload((value) => value + 1)}>{ownerText((ar ? "ar" : "en"), "Retry")}</button></p>}
           {heroHasNext && <button type="button" className="mt-3 min-h-11 text-sm font-semibold text-[color:var(--primary-light)] underline" onClick={() => setHeroPage((page) => page + 1)}>{ownerText((ar ? "ar" : "en"), "Load more products")}</button>}
-          {(() => { const product = eligibleHeroProducts.find((item) => item.id === form.heroProductId); const image = product && safePublicImage(product.imageUrl || product.images[0]); return product ? <div className="mt-5 flex items-center gap-4 rounded-xl border border-white/10 p-3"><div className="relative size-20 shrink-0 overflow-hidden rounded-lg bg-white/5">{image ? <PublicProductImage src={image} alt={product.name} className="object-cover" sizes="80px" /> : <ImageIcon aria-hidden="true" className="m-auto mt-6" />}</div><div><strong>{product.name}</strong><p className="text-sm text-[color:var(--text-muted)]">{image ? ownerText((ar ? "ar" : "en"), "Image preview") : ownerText((ar ? "ar" : "en"), "No image; storefront graphic will appear")}</p></div></div> : null; })()}
-        </DashboardCard>
-      </div>
-      <div className="grid content-start gap-6">
-        {restaurant.onlineOrderingEnabled === false ? <DashboardCard className="p-5 sm:p-6">
-          <h3 className="text-2xl font-semibold">{ar ? "منيو رقمية فقط" : "Digital Menu Only"}</h3>
-          <p className="mt-2 text-sm text-[color:var(--text-muted)]">{ar ? "يتحكم مدير المنصة في إتاحة الطلبات. يمكنك إدارة المنيو ومراجعة الطلبات السابقة." : "Platform Admin controls online ordering. You can manage the menu and review past orders."}</p>
-        </DashboardCard> : <DashboardCard className="p-5 sm:p-6"><h3 className="text-2xl font-semibold">{ownerText((ar ? "ar" : "en"), "Delivery Settings")}</h3><div className="mt-5 grid gap-4">
-          {field("deliveryFee", ar ? `رسوم التوصيل (${restaurant.currency})` : `Delivery Fee (${restaurant.currency})`)}{field("minimumOrder", ar ? `الحد الأدنى للطلب (${restaurant.currency})` : `Minimum Order (${restaurant.currency})`)}{field("estimatedDeliveryTime", ar ? "وقت التوصيل المتوقع" : "Estimated Delivery Time")}
-          <label className="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.035] p-4"><span><span className="block font-semibold">{ownerText((ar ? "ar" : "en"), "Delivery Available")}</span><span className="text-sm text-[color:var(--text-muted)]">{ownerText((ar ? "ar" : "en"), "Allow delivery orders.")}</span></span><input type="checkbox" checked={form.deliveryAvailable} disabled={saving} onChange={(event) => change("deliveryAvailable", event.target.checked)} className="size-5 accent-[color:var(--primary)]" /></label>
-        </div></DashboardCard>}
-        <DashboardCard className="p-5 sm:p-6">
-          <h3 className="text-2xl font-semibold">{ownerText(ar ? "ar" : "en", "Appearance")}</h3>
-          <div className="mt-5 grid gap-4">
+          {(() => {
+            const product = eligibleHeroProducts.find((item) => item.id === form.heroProductId);
+            const image = product && safePublicImage(product.imageUrl || product.images[0]);
+            return image && product ? <div className="mt-2"><OwnerImagePreview src={image} label={product.name} /></div> : null;
+          })()}
+        </div>
+      </SettingsSection>
+      <SettingsSection title={ar ? "المظهر" : "Appearance"} invalid={Boolean(errors.brandName || errors.primaryColor)}>
+        <div className="grid gap-3">
             {field("brandName", "Brand Name")}
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
               {field("primaryColor", "Primary Color (hex)")}
@@ -251,11 +266,13 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
               </span>
             </div>
           </div>
-        </DashboardCard>
+      </SettingsSection>
         {error ? <p role="alert" className="rounded-xl border border-red-400/25 bg-red-500/10 p-4 text-sm text-red-200">{ownerText(ar ? "ar" : "en", error)}</p> : null}
-        <ActionButton className="min-h-14 w-full" disabled={!dirty || saving} type="submit">{saving ? <LoaderCircle aria-hidden="true" className="animate-spin" size={17} /> : <Save aria-hidden="true" size={17} />}{saving ? (ar ? "جارٍ الحفظ…" : ownerText((ar ? "ar" : "en"), "Saving…")) : (ar ? "حفظ الإعدادات" : "Save Settings")}</ActionButton>
-        {dirty ? <p className="text-center text-sm text-amber-200">{ar ? "لديك تغييرات لم تُحفظ." : "You have unsaved changes."}</p> : null}
-      </div>
+        <div className="owner-card owner-settings-actions owner-form-actions">
+        {saved && <p role="status" className="flex items-center gap-2 text-sm font-semibold text-[color:var(--owner-positive)]"><CheckCircle2 size={16} aria-hidden="true" />{ar ? "تم حفظ الإعدادات" : "Settings saved"}</p>}
+        {dirty && <p className="me-auto text-sm text-[color:var(--owner-pending)]">{ar ? "تغييرات غير محفوظة" : "Unsaved changes"}</p>}
+        <ActionButton disabled={!dirty || saving} type="submit">{saving ? <LoaderCircle aria-hidden="true" className="animate-spin" size={17} /> : <Save aria-hidden="true" size={17} />}{saving ? (ar ? "جارٍ الحفظ…" : ownerText((ar ? "ar" : "en"), "Saving…")) : (ar ? "حفظ الإعدادات" : "Save Settings")}</ActionButton>
+        </div>
     </form>}
   </section>;
 }

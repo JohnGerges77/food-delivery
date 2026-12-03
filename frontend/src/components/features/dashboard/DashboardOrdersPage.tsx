@@ -13,6 +13,7 @@ import { getOwnerOrder, listOwnerOrders, nextOrderStatuses, visibleOrderStatuses
   type OwnerOrder, type OwnerOrderMethod, type OwnerOrderStatus, type OwnerOrderStatusGroup } from "@/services/owner-orders-service";
 import type { OwnerPagination } from "@/services/owner-catalog-common";
 import { useAuthStore } from "@/store/auth-store";
+import { CatalogFilterBar } from "./CatalogManagement";
 import { CatalogImage } from "./CatalogImage";
 import {
   ActionButton,
@@ -69,6 +70,7 @@ function OwnerOrdersView({ currency }: { currency: string }) {
   const visibleOrders = pageReady ? items : [];
   const visiblePagination = pageReady ? pagination : null;
   const price = (amount: number) => ownerOrderMoney(amount, currency, locale);
+  const appliedFilters = [method === "all" ? "" : ownerOrderMethodLabel(method, locale), dateRange.from, dateRange.to].filter(Boolean);
   const label = (status: OwnerOrderStatus) => ownerOrderStatusLabel(status, locale);
 
   useEffect(() => {
@@ -166,109 +168,81 @@ function OwnerOrdersView({ currency }: { currency: string }) {
 
   return (
     <section>
-      <DashboardCard className="p-4 sm:p-5">
-        <div className="grid gap-4 xl:grid-cols-[1fr_auto] xl:items-center">
-          <form className="flex flex-wrap gap-2" onSubmit={applySearch}>
-            <div className="min-w-48 flex-1"><SearchInput value={query} onChange={(value) => {
-              setQuery(value); setFilterError("");
-              if (!value && orderNumber) { setOrderNumber(""); setPage(1); }
-            }} placeholder={isArabic ? "رقم الطلب أو المرجع السابق" : "Order number or legacy reference"} /></div>
-            <ActionButton type="submit" variant="ghost">{isArabic ? "بحث" : "Find"}</ActionButton>
-          </form>
-          <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {(["all", ...visibleOrderStatuses] as const).map((tab) => (
-              <button
-                className={`h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-all ${
-                  activeTab === tab
-                    ? "border-[color:var(--primary)] bg-[color:var(--primary)] text-[color:var(--background)] shadow-[0_14px_34px_rgba(255,122,0,0.28)]"
-                    : "border-white/10 bg-white/[0.035] text-[color:var(--text-muted)] hover:border-[color:var(--primary)]/45 hover:text-[color:var(--primary-light)]"
-                }`}
-                key={tab}
-                onClick={() => { setLoadError(""); setPage(1); setActiveTab(tab); }}
-                type="button"
-              >
-                {tab === "all" ? (isArabic ? "كل الطلبات" : "All Orders") : label(tab)}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-white/10 pt-4 text-sm">
-          <label className="min-w-36 flex-1 text-[color:var(--text-muted)]">{isArabic ? "طريقة الطلب" : "Method"}
-            <select className={`${inputClass} mt-2 appearance-none`} value={method} onChange={(event) => { setLoadError(""); setPage(1); setMethod(event.target.value as "all" | OwnerOrderMethod); }}>
+      <div className="grid gap-2">
+        <CatalogFilterBar active={appliedFilters} search={<form className="flex min-w-0 gap-2" onSubmit={applySearch}>
+          <div className="min-w-0 flex-1"><SearchInput value={query} onChange={(value) => {
+            setQuery(value); setFilterError("");
+            if (!value && orderNumber) { setOrderNumber(""); setPage(1); }
+          }} placeholder={isArabic ? "رقم الطلب" : "Order number"} /></div>
+          <ActionButton type="submit" variant="ghost">{isArabic ? "بحث" : "Find"}</ActionButton>
+        </form>}>
+          <label className="col-span-full text-sm text-[color:var(--text-muted)] sm:col-span-2">{isArabic ? "طريقة الطلب" : "Method"}
+            <select className={inputClass + " mt-1"} value={method} onChange={(event) => { setLoadError(""); setPage(1); setMethod(event.target.value as "all" | OwnerOrderMethod); }}>
               <option value="all">{isArabic ? "كل الطرق" : "All methods"}</option><option value="direct">{ownerOrderMethodLabel("direct", locale)}</option><option value="whatsapp">WhatsApp</option>
             </select>
           </label>
-          <label className="min-w-36 flex-1 text-[color:var(--text-muted)]">{isArabic ? "من (UTC)" : "From (UTC)"}<input className={`${inputClass} mt-2`} type="date" value={fromDraft} onChange={(event) => setFromDraft(event.target.value)} /></label>
-          <label className="min-w-36 flex-1 text-[color:var(--text-muted)]">{isArabic ? "إلى (UTC)" : "To (UTC)"}<input className={`${inputClass} mt-2`} type="date" value={toDraft} onChange={(event) => setToDraft(event.target.value)} /></label>
-          <ActionButton variant="ghost" onClick={applyDates}>{isArabic ? "تطبيق التاريخ" : "Apply Dates"}</ActionButton>
-          <ActionButton variant="ghost" onClick={resetFilters}>{isArabic ? "مسح الفلاتر" : "Reset"}</ActionButton>
-          <ActionButton variant="ghost" onClick={refresh} disabled={loading}><RefreshCw aria-hidden="true" size={16} />{isArabic ? "تحديث" : "Refresh"}</ActionButton>
+          <label className="min-w-0 text-sm text-[color:var(--text-muted)]">{isArabic ? "من (UTC)" : "From (UTC)"}<input className={inputClass + " mt-1"} type="date" value={fromDraft} onChange={(event) => setFromDraft(event.target.value)} /></label>
+          <label className="min-w-0 text-sm text-[color:var(--text-muted)]">{isArabic ? "إلى (UTC)" : "To (UTC)"}<input className={inputClass + " mt-1"} type="date" value={toDraft} onChange={(event) => setToDraft(event.target.value)} /></label>
+          <div className="col-span-full flex flex-wrap gap-2">
+            <ActionButton variant="ghost" onClick={applyDates}>{isArabic ? "تطبيق التاريخ" : "Apply Dates"}</ActionButton>
+            <ActionButton variant="ghost" onClick={resetFilters}>{isArabic ? "مسح الفلاتر" : "Reset"}</ActionButton>
+          </div>
+        </CatalogFilterBar>
+        <div className="flex items-start gap-1">
+          <div className="grid min-w-0 flex-1 grid-cols-2 gap-1 min-[375px]:grid-cols-4 sm:flex" role="group" aria-label={isArabic ? "حالة الطلب" : "Order status"}>
+            {(["all", ...visibleOrderStatuses] as const).map((tab) => <button key={tab} type="button" aria-pressed={activeTab === tab}
+              className="owner-order-tab min-h-11 rounded-lg px-1 text-xs font-semibold sm:px-4 sm:text-sm"
+              onClick={() => { setLoadError(""); setPage(1); setActiveTab(tab); }}>
+              {tab === "all" ? (isArabic ? "كل الطلبات" : "All Orders") : label(tab)}
+            </button>)}
+          </div>
+          <button className="owner-icon-action size-11 shrink-0 border border-[color:var(--border)]" type="button"
+            aria-label={isArabic ? "تحديث" : "Refresh"} onClick={refresh} disabled={loading}><RefreshCw aria-hidden="true" size={16} /></button>
         </div>
-        {filterError ? <p className="mt-3 text-sm text-red-200" role="alert">{isArabic ? "راجع رقم الطلب أو نطاق التاريخ المُدخل." : filterError}</p> : null}
-      </DashboardCard>
+        {filterError ? <p className="text-sm text-[color:var(--owner-negative)]" role="alert">{isArabic ? "راجع رقم الطلب أو نطاق التاريخ المُدخل." : filterError}</p> : null}
+      </div>
 
       {feedback ? <p className="mt-5 rounded-xl border border-emerald-400/25 bg-emerald-400/10 p-3 text-sm text-emerald-100" role="status">{feedback}</p> : null}
       {loadError ? <div className="mt-5 rounded-xl border border-red-400/25 bg-red-500/10 p-4 text-sm text-red-100" role="alert">{loadError}<ActionButton className="ms-3" variant="ghost" onClick={refresh}>{isArabic ? "إعادة المحاولة" : "Retry"}</ActionButton></div> : null}
-      {!pageReady && !loadError ? <div className="mt-6 grid gap-4" aria-label={isArabic ? "جارٍ تحميل الطلبات" : "Loading orders"}>{Array.from({ length: 3 }, (_, index) => <DashboardCard className="h-32 animate-pulse bg-white/[0.04]" key={index}><span className="sr-only">{isArabic ? "جارٍ التحميل" : "Loading"}</span></DashboardCard>)}</div> : null}
+      {!pageReady && !loadError ? <div className="mt-3 grid gap-2" aria-label={isArabic ? "جارٍ تحميل الطلبات" : "Loading orders"}>{Array.from({ length: 3 }, (_, index) => <DashboardCard className="h-32 motion-safe:animate-pulse" key={index}><span className="sr-only">{isArabic ? "جارٍ التحميل" : "Loading"}</span></DashboardCard>)}</div> : null}
       {!loading && !loadError && pageReady && visiblePagination?.total === 0 ? <DashboardCard className="mt-6 p-8 text-center"><ShoppingBag className="mx-auto text-[color:var(--primary-light)]" size={32} /><h3 className="mt-4 text-xl font-semibold">{isArabic ? "لا توجد طلبات مطابقة" : "No matching orders"}</h3><p className="mt-2 text-sm text-[color:var(--text-muted)]">{isArabic ? "يمكنك تحديث القائمة أو تعديل الفلاتر." : "Refresh the list or adjust the filters."}</p></DashboardCard> : null}
-      {pageReady && visiblePagination && visiblePagination.total > 0 ? <p className="mt-5 text-sm text-[color:var(--text-muted)]" role="status">{isArabic ? `${visiblePagination.total} طلب مطابق · صفحة ${visiblePagination.page}` : `${visiblePagination.total} matching orders · page ${visiblePagination.page}`}{loading ? (isArabic ? " · جارٍ التحديث" : " · refreshing") : ""}</p> : null}
-      <div className="mt-6 grid gap-4" data-testid="owner-orders-list">
-        {visibleOrders.map((order) => (
-          <article
-            className="rounded-[1.35rem] border border-white/10 bg-[linear-gradient(145deg,rgba(255,255,255,0.078),rgba(255,255,255,0.028)_60%,rgba(255,122,0,0.04))] p-4 shadow-[0_24px_70px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-xl"
-            key={order.id}
-          >
-            <div className="grid gap-4 xl:grid-cols-[0.75fr_1fr_0.5fr_0.65fr_0.8fr_auto] xl:items-center">
-              <div>
-                <div className="text-xs font-semibold tracking-[0.18em] text-[color:var(--gold)] uppercase">
-                  <bdi dir="ltr">{orderReference(order)}</bdi>
-                </div>
-                <div className="mt-2 text-xl font-semibold">{order.customerName}</div>
-                <div className="mt-1 text-sm text-[color:var(--text-muted)]">
-                  {ownerOrderDate(order.createdAt, locale)}
-                </div>
-                <div className="mt-1 text-xs font-semibold text-[color:var(--gold)]">{ownerOrderMethodLabel(order.submissionMethod, locale)}</div>
+      {pageReady && visiblePagination && visiblePagination.total > 0 ? <p className="mt-3 text-sm text-[color:var(--text-muted)]" role="status">{isArabic ? `${visiblePagination.total} طلب مطابق · صفحة ${visiblePagination.page}` : `${visiblePagination.total} matching orders · page ${visiblePagination.page}`}{loading ? (isArabic ? " · جارٍ التحديث" : " · refreshing") : ""}</p> : null}
+      <div className={visibleOrders.length ? "owner-list mt-2" : ""} data-testid="owner-orders-list">
+        {visibleOrders.map((order) => {
+          const status = operationalOrderStatus(order.status);
+          return <article className="owner-order-row" key={order.id} data-pending={status === "pending"}>
+            <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 lg:contents">
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold [overflow-wrap:anywhere]"><bdi dir="ltr">{orderReference(order)}</bdi></h2>
+                <p className="mt-0.5 text-xs text-[color:var(--text-muted)]">{ownerOrderDate(order.createdAt, locale)}</p>
               </div>
-
-              <div className="grid gap-2 text-sm text-[color:var(--text-muted)]">
-                <span className="flex items-start gap-2">
-                  <Phone className="mt-0.5 shrink-0 text-[color:var(--primary-light)]" size={15} />
-                  {order.customerPhone}
-                </span>
-                <span className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 shrink-0 text-[color:var(--primary-light)]" size={15} />
-                  {order.deliveryAddress}, {order.city}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm">
-                <ShoppingBag className="text-[color:var(--primary-light)]" size={16} />
-                <span>{itemCount(order)} {isArabic ? "عنصر" : "items"}</span>
-                <span className="text-xs">{order.items.filter((item) => item.variantName).map((item) => `${item.name} (${item.variantName}) × ${item.quantity}`).join('، ')}</span>
-              </div>
-
-              <div className="text-xl font-semibold text-[color:var(--primary-light)]">
-                {price(order.total)}
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <StatusBadge status={operationalOrderStatus(order.status)} label={label(order.status)} />
-                {nextOrderStatuses(order.status).length > 0 ? <div className="flex flex-wrap gap-2">
-                  <ActionButton disabled={busy} onClick={() => void openOrder(order.id, "delivered")}>{isArabic ? "تم التسليم" : "Mark as Delivered"}</ActionButton>
-                  <ActionButton variant="danger" disabled={busy} onClick={() => void openOrder(order.id, "cancelled")}>{isArabic ? "إلغاء الطلب" : "Cancel Order"}</ActionButton>
-                </div> : null}
-              </div>
-
-              <ActionButton variant="ghost" onClick={() => void openOrder(order.id)}>
-                <Eye aria-hidden="true" size={15} />
-                {isArabic ? "عرض" : "View"}
-              </ActionButton>
+              <StatusBadge status={status} label={label(order.status)} />
             </div>
-          </article>
-        ))}
+            <div className="flex min-w-0 items-start justify-between gap-2 lg:contents">
+              <div className="min-w-0 [overflow-wrap:anywhere]">
+                <p className="text-sm font-semibold"><bdi>{order.customerName}</bdi></p>
+                <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-[color:var(--text-muted)]">
+                  <span>{ownerOrderMethodLabel(order.submissionMethod, locale)}</span><span>{itemCount(order)} {isArabic ? "عنصر" : "items"}</span>
+                </p>
+              </div>
+              <strong className="text-base tabular-nums text-[color:var(--owner-accent)]"><bdi>{price(order.total)}</bdi></strong>
+            </div>
+            <div className="hidden min-w-0 text-xs text-[color:var(--text-muted)] xl:grid xl:gap-1 [overflow-wrap:anywhere]">
+              <span className="flex gap-1.5"><Phone size={14} className="shrink-0" aria-hidden="true" /><bdi>{order.customerPhone}</bdi></span>
+              <span className="flex gap-1.5"><MapPin size={14} className="shrink-0" aria-hidden="true" /><span>{order.deliveryAddress}, {order.city}</span></span>
+            </div>
+            <div className="owner-order-actions flex flex-wrap gap-1.5">
+              <ActionButton variant="ghost" onClick={() => void openOrder(order.id)}><Eye aria-hidden="true" size={15} />{isArabic ? "عرض" : "View"}</ActionButton>
+              {nextOrderStatuses(order.status).length ? <>
+                <ActionButton disabled={busy} onClick={() => void openOrder(order.id, "delivered")}>{isArabic ? "تم التسليم" : "Mark as Delivered"}</ActionButton>
+                <ActionButton variant="danger" disabled={busy} onClick={() => void openOrder(order.id, "cancelled")}>{isArabic ? "إلغاء الطلب" : "Cancel Order"}</ActionButton>
+              </> : null}
+            </div>
+          </article>;
+        })}
       </div>
 
-      {visiblePagination && visiblePagination.total > 0 ? <div className="mt-6 flex flex-wrap items-center justify-center gap-4"><ActionButton variant="ghost" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>{isArabic ? "السابق" : "Previous"}</ActionButton><span className="text-sm text-[color:var(--text-muted)]">{isArabic ? `صفحة ${page} من ${Math.max(1, Math.ceil(visiblePagination.total / limit))}` : `Page ${page} of ${Math.max(1, Math.ceil(visiblePagination.total / limit))}`}</span><ActionButton variant="ghost" disabled={loading || !visiblePagination.hasNext || page >= 1000} onClick={() => setPage(page + 1)}>{isArabic ? "التالي" : "Next"}</ActionButton></div> : null}
+      {visiblePagination && visiblePagination.total > limit ? <div className="mt-4 flex flex-wrap items-center justify-center gap-4"><ActionButton variant="ghost" disabled={loading || page <= 1} onClick={() => setPage(page - 1)}>{isArabic ? "السابق" : "Previous"}</ActionButton><span className="text-sm text-[color:var(--text-muted)]">{isArabic ? `صفحة ${page} من ${Math.max(1, Math.ceil(visiblePagination.total / limit))}` : `Page ${page} of ${Math.max(1, Math.ceil(visiblePagination.total / limit))}`}</span><ActionButton variant="ghost" disabled={loading || !visiblePagination.hasNext || page >= 1000} onClick={() => setPage(page + 1)}>{isArabic ? "التالي" : "Next"}</ActionButton></div> : null}
 
       <DashboardModal
         open={Boolean(selectedId)}

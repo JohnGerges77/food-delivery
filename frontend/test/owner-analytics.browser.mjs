@@ -70,7 +70,7 @@ async function until(check, label) { for (let i = 0; i < 100; i++) { try { if (a
 async function screenshot(name) { const image = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: true }); const path = join(process.env.TEMP, name); await writeFile(path, Buffer.from(image.data, "base64")); process.stdout.write(`Screenshot: ${path}\n`); }
 try {
   await send("Page.enable"); await send("Runtime.enable");
-  await send("Fetch.enable", { patterns: [{ urlPattern: "*://localhost:5000/api/*", requestStage: "Request" }] });
+  await send("Fetch.enable", { patterns: [new URL(base).origin + "/api/*", "*://localhost:5000/api/*"].map((urlPattern) => ({ urlPattern, requestStage: "Request" })) });
   await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   await send("Page.navigate", { url: `${base}/en/dashboard` });
   await until(() => evaluate("document.body.textContent.includes('Historical Burger') && document.querySelectorAll('svg[role=img]').length === 3"), "English Overview");
