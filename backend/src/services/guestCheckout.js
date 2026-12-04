@@ -7,6 +7,7 @@ import RestaurantSchema from '../models/Restaurant.js';
 import { withCategoryReferenceTransaction } from './categoryReference.js';
 import { currencyFractionDigits } from './ownerProducts.js';
 import { PublicRestaurantNotFound, resolvePublicRestaurant } from './publicMenu.js';
+import { normalizeRestaurantPhone } from './whatsappOrdering.js';
 import { effectiveOrdering, OnlineOrderingDisabled } from './restaurantOrdering.js';
 import { allocateOrderDisplayNumber, orderDisplayReference, orderWriteRetry } from './orderDisplayNumbers.js';
 
@@ -58,8 +59,8 @@ export function parseCheckout(body, key) {
   if (typeof key !== 'string' || !KEY.test(key)) invalid();
   onlyKeys(body, FIELDS);
   const customerName = cleanText(body.customerName, 100);
-  const customerPhone = cleanText(body.customerPhone, 30);
-  if (!/^\+?[0-9][0-9 ()-]{6,28}$/.test(customerPhone)) invalid();
+  const customerPhone = normalizeRestaurantPhone(cleanText(body.customerPhone, 30), { allowWhatsAppLink: false });
+  if (!customerPhone) invalid();
   const deliveryAddress = cleanText(body.deliveryAddress, 240);
   const city = cleanText(body.city, 100);
   const emailText = body.customerEmail === undefined ? undefined :
@@ -186,7 +187,13 @@ export async function createGuestOrder(connection, slug, body, idempotencyKey, {
     const query = Order.findOne(lookup).select('+idempotencyRequestHash +whatsappTarget');
     const order = await (session ? query.session(session) : query);
     if (!order) return null;
-    if (order.idempotencyRequestHash !== requestHash) throw new CheckoutConflict();
+    if (order.idempotencyRequestHash !== requestHash) {
+      // Older orders hashed the exact phone text instead of its canonical number.
+      const legacyPhone = order.customerPhone;
+      const matchesLegacy = normalizeRestaurantPhone(legacyPhone, { allowWhatsAppLink: false }) === input.customerPhone &&
+        order.idempotencyRequestHash === digest(JSON.stringify({ ...input, customerPhone: legacyPhone }));
+      if (!matchesLegacy) throw new CheckoutConflict();
+    }
     return order;
   }
   async function existing() {

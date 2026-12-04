@@ -53,7 +53,7 @@ test('owner tenant isolation on savora_test', async (t) => {
       created.get(Model.modelName).push(_id);
       return Model.create({ _id, ...data });
     }
-    async function sessionFor(user, expiresAt = new Date(Date.now() + 60_000)) {
+    async function sessionFor(user, expiresAt = new Date(Date.now() + 5 * 60_000)) {
       const raw = randomBytes(32).toString('hex');
       const csrf = randomBytes(32).toString('hex');
       const session = await fixture(OwnerSession, {
@@ -227,6 +227,23 @@ test('owner tenant isolation on savora_test', async (t) => {
       assert.equal(updateB.status, 200);
       assert.equal((await updateB.json()).restaurant.openingHours, '9 AM - 9 PM');
       assert.equal((await Restaurant.findById(ownerA.restaurant._id)).openingHours, undefined);
+    });
+
+    await t.test('Egyptian phone and WhatsApp persist in E.164 after save and reload', async () => {
+      const { session } = tenants[0];
+      const expected = '+201070705703';
+      for (const input of ['01070705703', '1070705703', expected, '٠١٠٧٠٧٠٥٧٠٣']) {
+        const save = await patchRestaurant(session, { phone: input, socialLinks: { whatsapp: input } });
+        assert.equal(save.status, 200);
+        const stored = (await save.json()).restaurant;
+        assert.equal(stored.phone, expected);
+        assert.equal(stored.socialLinks.whatsapp, expected);
+        const read = await getRestaurant(session.cookie);
+        assert.equal(read.status, 200);
+        const reloaded = (await read.json()).restaurant;
+        assert.equal(reloaded.phone, expected);
+        assert.equal(reloaded.socialLinks.whatsapp, expected);
+      }
     });
 
     await t.test('PATCH requires session, trusted Origin, and session-bound CSRF', async () => {

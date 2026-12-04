@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowRight,
   Camera,
@@ -53,6 +53,7 @@ function PremiumLink({ href, children }) {
 
 export default function Footer() {
   const isArabic = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const { restaurant, href, orderingEnabled } = useStorefront();
   const displayedRestaurantInfo = [
     restaurant.phone && { label: isArabic ? "الهاتف" : "Phone", value: restaurant.phone, href: `tel:${restaurant.phone.replace(/[^+\d]/g, "")}`, icon: Phone },
@@ -102,10 +103,10 @@ export default function Footer() {
           <div className="relative grid items-center gap-7 lg:grid-cols-[1fr_auto]">
             <div>
               <h2 className="text-3xl font-semibold leading-tight text-balance text-[color:var(--text)] sm:text-4xl lg:text-5xl">
-                {isArabic ? "اكتشف قائمة" : "Explore the Menu at"} {restaurant.name}
+                {t("menuAt", { name: restaurant.name })}
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-8 text-[color:var(--text-muted)] sm:text-lg">
-                {restaurant.description || (isArabic ? "تصفح الأطباق المتاحة حاليًا." : "Browse the currently available dishes.")}
+                {restaurant.description || (t("browseAvailable"))}
               </p>
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
@@ -114,7 +115,7 @@ export default function Footer() {
                   className="group inline-flex min-h-13 w-full items-center justify-center gap-3 rounded-full storefront-action px-7 text-sm font-bold text-[color:var(--sf-on-primary)] shadow-[0_20px_56px_color-mix(in_srgb,var(--sf-primary)_36%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_26px_70px_color-mix(in_srgb,var(--sf-primary)_50%,transparent)] sm:w-auto"
                   href={href(routes.about)}
                 >
-                  {isArabic ? "عن المطعم" : "About Restaurant"}
+                  {t("aboutLabel")}
                   <ArrowRight
                     aria-hidden="true"
                     className="transition-transform duration-300 group-hover:translate-x-1"
@@ -155,7 +156,7 @@ export default function Footer() {
               {restaurant.branding.brandName || restaurant.name}
             </h2>
             <p className="mt-4 max-w-sm text-sm leading-7 text-[color:var(--text-muted)]">
-              {restaurant.description || (isArabic ? "معلومات المطعم وقائمته." : "Restaurant information and menu.")}
+              {restaurant.description || t("aboutPreview")}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               {socialLinks.map((social) => {
@@ -189,7 +190,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <FooterHeading>{isArabic ? "معلومات المطعم" : "Restaurant Information"}</FooterHeading>
+            <FooterHeading>{t("businessInfo")}</FooterHeading>
             <div className="mt-6 grid gap-4">
               {displayedRestaurantInfo.map((item) => {
                 const Icon = item.icon;

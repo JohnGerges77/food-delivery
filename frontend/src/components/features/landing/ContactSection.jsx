@@ -1,4 +1,4 @@
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Clock, Mail, MapPin, Phone, Sparkles } from "lucide-react";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { useStorefront } from "@/components/features/storefront/StorefrontContext";
@@ -52,6 +52,7 @@ function ContactCard({ card }) {
 
 export default function ContactSection() {
   const isArabic = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const { restaurant, href } = useStorefront();
   const contactCards = [
     restaurant.phone && { icon: Phone, title: isArabic ? "الهاتف" : "Phone", value: restaurant.phone, href: `tel:${restaurant.phone.replace(/[^+\d]/g, "")}` },
@@ -101,7 +102,7 @@ export default function ContactSection() {
             </span>
           </h2>
           <p className="mx-auto mt-7 max-w-3xl text-base leading-8 text-[color:var(--text-muted)] sm:text-lg">
-            {isArabic ? "معلومات التواصل العامة التي قدمها المطعم." : "Public contact details provided by the restaurant."}
+            {isArabic ? "بيانات التواصل المتاحة." : "Here’s how to reach us."}
           </p>
         </div>
 
@@ -112,7 +113,7 @@ export default function ContactSection() {
             {contactCards.map((card) => (
               <ContactCard card={card} key={card.title} />
             ))}
-            {contactCards.length === 0 && <div className="rounded-[1.65rem] border border-white/10 bg-white/[0.035] p-7 text-[color:var(--text-muted)]">{isArabic ? "لم يُضف المطعم بيانات تواصل بعد." : "Contact details have not been listed yet."}</div>}
+            {contactCards.length === 0 && <div className="rounded-[1.65rem] border border-white/10 bg-white/[0.035] p-7 text-[color:var(--text-muted)]">{isArabic ? "مفيش بيانات تواصل متاحة لسه." : "Contact details have not been listed yet."}</div>}
           </div>
 
           <div
@@ -137,15 +138,15 @@ export default function ContactSection() {
                         {restaurant.name}
                       </div>
                       <p className="mt-2.5 text-sm leading-7 text-[color:var(--text-muted)]">
-                        {restaurant.description || (isArabic ? "استكشف المنيو والمعلومات المتاحة عن المطعم." : "Explore the menu and available restaurant information.")}
+                        {restaurant.description || t("aboutPreview")}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 <div className="grid gap-5">
-                  <p className="text-lg leading-8 text-[color:var(--text-muted)]">{isArabic ? "يمكنك تصفح الأطباق المتاحة أو استخدام بيانات التواصل المعروضة." : "Browse available dishes or use the contact details shown here."}</p>
-                  <Link className="group relative mt-3 inline-flex min-h-15 items-center justify-center gap-3 overflow-hidden rounded-full storefront-action px-8 text-sm font-bold tracking-wide text-[color:var(--sf-on-primary)] shadow-[0_22px_62px_color-mix(in_srgb,var(--sf-primary)_38%,transparent)] transition-all duration-300 hover:-translate-y-1" href={href("/menu")}>{isArabic ? "عرض المنيو" : "View Menu"}</Link>
+                  <p className="text-lg leading-8 text-[color:var(--text-muted)]">{t("contactOrMenu")}</p>
+                  <Link className="group relative mt-3 inline-flex min-h-15 items-center justify-center gap-3 overflow-hidden rounded-full storefront-action px-8 text-sm font-bold tracking-wide text-[color:var(--sf-on-primary)] shadow-[0_22px_62px_color-mix(in_srgb,var(--sf-primary)_38%,transparent)] transition-all duration-300 hover:-translate-y-1" href={href("/menu")}>{t("fullMenu")}</Link>
                 </div>
               </div>
             </div>

@@ -210,3 +210,12 @@ test("changed payload or tenant creates new key; 409 and 503 never confirm succe
   await assert.rejects(coordinator.submit("cafe", payload, async () => response({ error: "Service unavailable" }, 503), memory),
     (error) => error.uncertain === true);
 });
+
+test("checkout validates Egyptian formats and Arabic digits with country-specific rules", () => {
+  for (const phone of ["01070705703", "1070705703", "+201070705703", "٠١٠٧٠٧٠٥٧٠٣", "+44 7400 123456"]) {
+    assert.equal(checkoutValidation({ ...details, phone }, items).phone, undefined, phone);
+  }
+  for (const phone of ["", "+20201070705703", "+201670705703", "https://wa.me/201070705703"]) {
+    assert.ok(checkoutValidation({ ...details, phone }, items).phone, phone);
+  }
+});

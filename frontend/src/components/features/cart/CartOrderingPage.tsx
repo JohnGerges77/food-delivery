@@ -3,7 +3,7 @@ import { cartItemKey } from "@/lib/cart-identity";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { publicMoney } from "@/lib/public-menu-presentation";
 import { PublicProductImage } from "@/components/features/storefront/PublicProductImage";
@@ -18,6 +18,7 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
   deliveryFee: number | null; currency: string; slug: string; checkoutAvailability: CheckoutAvailability;
 }) {
   const locale = useLocale();
+  const t = useTranslations("storefront");
   const isArabic = locale === "ar";
   const { href, restaurant } = useStorefront();
   const cartItems = useCartStore((state) => state.items);
@@ -67,7 +68,7 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
               </div>
               <h2 className="mt-7 text-3xl font-semibold">{isArabic ? "سلتك فارغة" : "Your Cart Is Empty"}</h2>
               <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[color:var(--text-muted)]">
-                {isArabic ? "تصفح القائمة وأضف الأطباق التي تفضلها إلى سلتك." : "Browse the menu and add your favorite dishes."}
+                {t("cartEmptyHint")}
               </p>
               <Link
                 className="mt-8 inline-flex min-h-13 items-center justify-center rounded-full storefront-action px-8 text-sm font-bold text-[color:var(--sf-on-primary)] shadow-[0_20px_56px_color-mix(in_srgb,var(--sf-primary)_34%,transparent)] transition-transform hover:-translate-y-0.5"
@@ -92,7 +93,7 @@ export function CartOrderingPage({ deliveryFee, currency, slug, checkoutAvailabi
                     className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.04] px-5 text-sm font-semibold text-[color:var(--text-muted)] transition-colors hover:border-[color:var(--primary)]/45 hover:text-[color:var(--primary-light)]"
                     href={href("/menu")}
                   >
-                    {isArabic ? "أضف أطباقًا أخرى" : "Add More Dishes"}
+                    {t("fullMenu")}
                   </Link>
                 </div>
                 <div className="grid gap-4">

@@ -29,6 +29,8 @@ const social: [Key, string, string?][] = [["facebook", "Facebook", "url"], ["ins
 
 function message(error: unknown, action: "load" | "save") {
   if (error instanceof ApiError) {
+    if (error.code === "WHATSAPP_DESTINATION_NOT_APPROVED")
+      return "This WhatsApp number is not approved for ordering. Turn off WhatsApp ordering to save it.";
     if (error.status === 403) return "Request rejected. Check the trusted Origin and CSRF configuration, then retry.";
     if (error.status === 400) return "The server rejected these values. Review the fields and retry.";
     if (error.status === 404) return "Restaurant settings are unavailable for this owner.";

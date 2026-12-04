@@ -137,6 +137,7 @@ export function AquaHome({ restaurant, initialProducts, offers }: {
 }) {
   const locale = useLocale();
   const ar = locale === "ar";
+  const t = useTranslations();
   const { categories, href, orderingEnabled } = useStorefront();
   const router = useRouter();
   const featured = offers.filter(product => product.isFeatured).slice(0, 4);
@@ -150,8 +151,8 @@ export function AquaHome({ restaurant, initialProducts, offers }: {
   return <main>
     <Banner kind="home" title={restaurant.name} description={restaurant.description} src={heroSource(restaurant, initialProducts)}>
       <div className={styles.heroActions}>
-        <Link href={href("/menu")} className={styles.action}><Utensils size={19} aria-hidden="true" />{ar ? "تصفح المنيو" : "Explore menu"}</Link>
-        <Link href={href("/about")} className={styles.ghost}>{ar ? "عن المطعم" : "About us"}<Arrow /></Link>
+        <Link href={href("/menu")} className={styles.action}><Utensils size={19} aria-hidden="true" />{t("storefront.exploreMenu")}</Link>
+        <Link href={href("/about")} className={styles.ghost}>{t("storefront.aboutLabel")}<Arrow /></Link>
       </div>
     </Banner>
     <div className={styles.homeCatalog}>
@@ -163,8 +164,8 @@ export function AquaHome({ restaurant, initialProducts, offers }: {
         }
         router.push(href(params.size ? "/menu?" + params : "/menu"));
       }}>
-        <label><Search size={20} aria-hidden="true" /><span className="sr-only">{ar ? "ابحث في المنيو" : "Search the menu"}</span>
-          <input name="q" type="search" maxLength={160} placeholder={ar ? "ابحث في المنيو…" : "Search the menu…"} />
+        <label><Search size={20} aria-hidden="true" /><span className="sr-only">{t("components.searchMenu")}</span>
+          <input name="q" type="search" maxLength={160} placeholder={t("components.searchMenu")} />
         </label>
         {categories.length > 0 && <label className={styles.searchCategory}><span className="sr-only">{ar ? "القسم" : "Category"}</span>
           <select name="category" defaultValue=""><option value="">{ar ? "كل الأقسام" : "All categories"}</option>
@@ -185,15 +186,15 @@ export function AquaHome({ restaurant, initialProducts, offers }: {
     </div>
     {featured.length > 0 && <section className={styles.featured}>
       <div className={styles.sectionHeading}>
-        <h2>{ar ? "أطباق مميزة" : "Featured dishes"}</h2>
-        <Link href={href("/menu")}>{ar ? "كل الأطباق" : "Full menu"}<Arrow /></Link>
+        <h2>{t("storefront.favorites")}</h2>
+        <Link href={href("/menu")}>{t("storefront.fullMenu")}<Arrow /></Link>
       </div>
       <div className={styles.featuredGrid}>
         {featured.map(product => <StorefrontProductCard key={product.id} product={product} categoryName={categoryNames.get(product.categoryId)} />)}
       </div>
     </section>}
     {(contactAvailable(restaurant) || delivery) && <section id="contact" className={styles.homeContact}>
-      <h2>{ar ? "معلومات المطعم" : "Restaurant information"}</h2>
+      <h2>{t("storefront.businessInfo")}</h2>
       <ContactFacts delivery={Boolean(delivery)} />
     </section>}
   </main>;
@@ -248,7 +249,7 @@ export function AquaFooter() {
     <div className={styles.footerInner}>
       <div className={styles.footerMain}>
         <div><Link href={href()}><Brand restaurant={restaurant} /></Link>{restaurant.description && <p><bdi>{restaurant.description}</bdi></p>}</div>
-        <nav aria-label={ar ? "روابط المطعم" : "Restaurant links"}>
+        <nav aria-label={ar ? "روابط مهمة" : "Quick links"}>
           <Link href={href("/")}>{t("home")}</Link>
           <Link href={href("/menu")}>{t("menu")}</Link>
           <Link href={href("/about")}>{t("about")}</Link>

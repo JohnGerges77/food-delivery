@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { routes } from "@/lib/routes";
@@ -16,6 +16,7 @@ const demoMobilePhoto = "/savora-hero-mobile-v1.webp";
 export function HeroSection({ restaurant }: { restaurant: PublicRestaurant }) {
   const { href, orderingEnabled } = useStorefront();
   const ar = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const [failedPhotos, setFailedPhotos] = useState<string[]>([]);
   const photos = [
     safePublicImage(restaurant.heroImageUrl),
@@ -41,10 +42,10 @@ export function HeroSection({ restaurant }: { restaurant: PublicRestaurant }) {
       <div className={styles.inner}>
         <div className={styles.copy}>
           <h1 dir="auto">{restaurant.name}</h1>
-          <p className={styles.headline}>{ar ? "من مطبخنا" : "From our kitchen"}</p>
+          <p className={styles.headline}>{t("menuWelcome")}</p>
           {restaurant.description?.trim() && <p className={styles.description} dir="auto">{restaurant.description}</p>}
           <div className={styles.actions}>
-            <Link className={styles.menu} href={href(routes.menu)}>{ar ? "استعرض المنيو" : "Explore Menu"}</Link>
+            <Link className={styles.menu} href={href(routes.menu)}>{t("exploreMenu")}</Link>
             <Link className={styles.about} href={href(routes.about)}>{ar ? "من نحن" : "About Us"}</Link>
           </div>
           <dl className={styles.details}>

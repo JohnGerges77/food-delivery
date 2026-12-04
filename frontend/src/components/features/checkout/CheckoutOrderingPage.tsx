@@ -9,7 +9,7 @@ import {
   ShoppingBag,
   User,
 } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { useRouter } from "@/i18n/navigation";
@@ -37,6 +37,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
   deliveryFee: number | null; currency: string; slug: string; beta: boolean; checkoutAvailability: CheckoutAvailability;
 }) {
   const locale = useLocale();
+  const t = useTranslations("storefront");
   const isArabic = locale === "ar";
   const { restaurant, href } = useStorefront();
   const router = useRouter();
@@ -350,7 +351,7 @@ export function CheckoutOrderingPage({ deliveryFee, currency, slug, beta, checko
                     <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-[color:var(--primary)]/25 bg-[color:var(--primary)]/10 text-[color:var(--primary-light)]">
                       <ShoppingBag aria-hidden="true" size={21} />
                     </div>
-                    {isArabic ? "سلتك فارغة. أضف بعض أطباقك المفضلة قبل تأكيد الطلب." : "Your cart is empty. Add a few favorites before placing an order."}
+                    {t("checkoutEmptyHint")}
                     <Link
                       className="mt-4 inline-flex min-h-10 items-center justify-center rounded-full storefront-action px-5 text-sm font-bold text-[color:var(--sf-on-primary)]"
                       href={href("/menu")}

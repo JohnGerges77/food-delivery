@@ -41,6 +41,16 @@ test('checkout parses a strict, normalized guest payload', () => {
     undefined);
 });
 
+test('checkout stores one international phone for Egyptian formats and rejects invalid input', () => {
+  for (const number of ['01070705703', '1070705703', '+201070705703', '٠١٠٧٠٧٠٥٧٠٣', '۰۱۰۷۰۷۰۵۷۰۳']) {
+    assert.equal(parseCheckout({ ...payload(), customerPhone: number }, key).customerPhone, '+201070705703');
+  }
+  assert.equal(parseCheckout({ ...payload(), customerPhone: '+44 7400 123456' }, key).customerPhone, '+447400123456');
+  for (const number of ['', '+20201070705703', '+201670705703', 'https://wa.me/201070705703']) {
+    assert.throws(() => parseCheckout({ ...payload(), customerPhone: number }, key), InvalidCheckout);
+  }
+});
+
 test('beta input adds fixed synthetic details and preserves a validated variant without accepting prices', () => {
   const variantId = String(new mongoose.Types.ObjectId());
   const items = [{ productId: id, variantId, quantity: 1 }];

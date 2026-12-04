@@ -1,5 +1,6 @@
 import type { CartItem } from "@/types";
 import { cartItemKey } from "../lib/cart-identity.ts";
+import { defaultPhoneCountry, normalizeRestaurantPhone } from "../lib/restaurant-phone.ts";
 import { validDisplayNumber } from "../lib/order-reference.ts";
 import type { CheckoutDetails } from "@/components/features/checkout/checkout-details";
 
@@ -62,7 +63,6 @@ export class GuestCheckoutError extends Error {
 
 const invalidText = (value: string) => /[\x00-\x1f\x7f]/.test(value);
 const objectId = /^[0-9a-fA-F]{24}$/;
-const phonePattern = /^\+?[0-9][0-9 ()-]{6,28}$/;
 function validateSlug(value: string) {
   const slug = value.trim().toLowerCase();
   if (!slug || slug.length > 255 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug))
@@ -76,7 +76,7 @@ export function checkoutValidation(details: CheckoutDetails, items: CartItem[]):
     const value = details[field];
     if (!value.trim() || value.length > limit || invalidText(value)) errors[field] = "required";
   }
-  if (!errors.phone && !phonePattern.test(details.phone.trim())) errors.phone = "phone";
+  if (!errors.phone && !normalizeRestaurantPhone(details.phone, defaultPhoneCountry, false)) errors.phone = "phone";
   if (details.notes.length > 500 || invalidText(details.notes)) errors.notes = "notes";
   if (invalidCart(items)) errors.cart = "cart";
   return errors;

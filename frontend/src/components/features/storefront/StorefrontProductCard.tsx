@@ -1,7 +1,7 @@
 "use client";
 
 import { ListPlus, Plus } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { productDisplayPrice, publicMoney } from "@/lib/public-menu-presentation";
@@ -20,6 +20,7 @@ export function StorefrontProductCard({ product, categoryName, showMetadata = tr
 }) {
   const locale = useLocale();
   const ar = locale === "ar";
+  const t = useTranslations();
   const { restaurant, href, orderingEnabled } = useStorefront();
   const addItem = useCartStore((state) => state.addPublicItem);
   const quantity = useCartStore((state) => state.tenantSlug !== restaurant.slug ? 0 :
@@ -30,7 +31,7 @@ export function StorefrontProductCard({ product, categoryName, showMetadata = tr
 
   return <article data-menu-card className="group relative flex min-w-0 overflow-hidden rounded-[1.1rem] border border-[color:var(--sf-border)] bg-[color:var(--sf-surface)] shadow-sm focus-within:ring-2 focus-within:ring-[color:var(--sf-primary)] sm:block sm:rounded-[1.35rem]">
     <Link href={details} className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[color:var(--sf-primary)]"
-      aria-label={(ar ? "تفاصيل " : "Details for ") + product.name} />
+      aria-label={t("storefront.detailsFor", { name: product.name })} />
     <div data-menu-image className="relative m-2 aspect-square w-20 shrink-0 self-start overflow-hidden rounded-lg min-[360px]:w-24 sm:m-0 sm:aspect-[1.5] sm:w-auto sm:rounded-none">
       <PublicProductImage alt={product.name} className="object-cover transition-transform duration-500 group-hover:scale-105"
         sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 96px"
@@ -50,7 +51,7 @@ export function StorefrontProductCard({ product, categoryName, showMetadata = tr
             <del className="ms-2 text-xs text-[color:var(--sf-text-muted)]">{publicMoney(product.oldPrice, restaurant.currency, locale)}</del>}
         </div>
         {!orderingEnabled ? <Link href={details} className="relative z-20 inline-flex min-h-11 items-center text-sm font-semibold text-[color:var(--sf-accent-ink)] underline underline-offset-4">
-          {ar ? "عرض التفاصيل" : "View details"}
+          {t("components.details")}
         </Link> : hasVariants
           ? <Link data-product-action href={details} className={actionClass}
               aria-label={(ar ? "اختر نوع " : "Choose a variant for ") + product.name}>

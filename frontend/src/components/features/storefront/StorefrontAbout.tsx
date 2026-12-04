@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight, Clock3, Mail, MapPin, Phone, UtensilsCrossed } from "lucide-react";
 import { restaurantImageSources } from "@/lib/menu-hero";
 import { useStorefront } from "./StorefrontContext";
@@ -12,6 +12,7 @@ import styles from "./StorefrontAbout.module.css";
 export function StorefrontAbout() {
   const { restaurant, href } = useStorefront();
   const ar = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const [src] = restaurantImageSources(restaurant.slug, [restaurant.aboutImageUrl]);
   const [failedSrc, setFailedSrc] = useState<string>();
   const phoneNumber = restaurant.phone?.replace(/[^+\d]/g, "");
@@ -30,17 +31,17 @@ export function StorefrontAbout() {
   return <main className={styles.page}>
     <section className={styles.about} data-storefront-about data-with-image={Boolean(src)} aria-labelledby="restaurant-about-title">
       <div className={styles.copy}>
-        <p className={styles.eyebrow}>{ar ? "عن المطعم" : "About the restaurant"}</p>
+        <p className={styles.eyebrow}>{t("aboutLabel")}</p>
         <h1 className={styles.title} id="restaurant-about-title">
           <bdi>{restaurant.name}</bdi>
-          <span>{ar ? "تعرّف علينا" : "Get to know us"}</span>
+          <span>{t("getToKnowUs")}</span>
         </h1>
         {restaurant.description?.trim() && <p className={styles.description} dir="auto">{restaurant.description}</p>}
         <div className={styles.information} id="contact">
-          <h2 className={styles.detailsHeading}>{ar ? "معلومات المطعم" : "Restaurant information"}</h2>
+          <h2 className={styles.detailsHeading}>{t("businessInfo")}</h2>
           <StorefrontLink className={styles.menuLink} href={href("/menu")} data-about-menu>
             <UtensilsCrossed size={19} aria-hidden="true" />
-            {ar ? "تصفح المنيو" : "Browse the menu"}
+            {t("exploreMenu")}
             <ArrowRight size={17} aria-hidden="true" className={styles.arrow} />
           </StorefrontLink>
           {facts.length > 0 && <dl className={styles.facts}>

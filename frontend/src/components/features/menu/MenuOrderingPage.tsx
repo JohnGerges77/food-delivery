@@ -4,7 +4,7 @@ import {
   Search,
   X,
 } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { getPublicProducts, type PublicPage, type PublicProduct } from "@/services/public-menu";
 import { StorefrontProductCard } from "@/components/features/storefront/StorefrontProductCard";
@@ -17,9 +17,10 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
   intro?: ReactNode;
 }) {
   const locale = useLocale();
-  const isArabic = locale === "ar";
+  const t = useTranslations("storefront");
+  const components = useTranslations("components");
   const { restaurant, categories, orderingEnabled } = useStorefront();
-  const localizedCategories = [{ id: "all", label: isArabic ? "الكل" : "All" },
+  const localizedCategories = [{ id: "all", label: t("all") },
     ...categories.map((category) => ({ id: category.id, label: category.name }))];
   const categoryLabels = useMemo(() => new Map(categories.map((category) => [category.id, category.name])), [categories]);
   const requestedCategory = (aqua ?? cafe)?.category;
@@ -29,7 +30,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
   const [query, setQuery] = useState(aqua?.query ?? "");
   const [activeCategory, setActiveCategory] = useState(initialCategory);
   const [loading, setLoading] = useState(initialCategory !== "all");
-  const [menuError, setMenuError] = useState("");
+  const [menuError, setMenuError] = useState<"" | "categoryLoadError" | "moreLoadError">("");
   const [retry, setRetry] = useState(0);
 
   useEffect(() => {
@@ -38,10 +39,10 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
     getPublicProducts(restaurant.slug, 1, { categoryId: activeCategory, locale }).then((result) => {
       if (active) { setProducts(result.products); setPagination(result.pagination); setLoading(false); setMenuError(""); }
     }).catch(() => {
-      if (active) { setLoading(false); setMenuError(isArabic ? "تعذّر تحميل القسم. حاول مجددًا." : "Could not load this category. Try again."); }
+      if (active) { setLoading(false); setMenuError("categoryLoadError"); }
     });
     return () => { active = false; };
-  }, [activeCategory, restaurant.slug, retry, isArabic, locale]);
+  }, [activeCategory, restaurant.slug, retry, locale]);
 
   const visibleProducts = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -79,13 +80,13 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
       setProducts((current) => [...current, ...result.products]);
       setPagination(result.pagination);
     } catch {
-      setMenuError(isArabic ? "تعذّر تحميل المزيد. حاول مجددًا." : "Could not load more dishes. Try again.");
+      setMenuError("moreLoadError");
     } finally { setLoading(false); }
   }
 
   const searchControl = (
     <label className="relative block">
-      <span className="sr-only">{isArabic ? "ابحث في الأطباق المحمّلة" : "Search loaded dishes"}</span>
+      <span className="sr-only">{components("searchMenu")}</span>
       <Search
         aria-hidden="true"
         className="absolute start-4 top-1/2 -translate-y-1/2 text-[color:var(--primary-light)]"
@@ -94,13 +95,13 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
       <input
         className="h-13 w-full rounded-full border border-white/10 bg-white/[0.045] pl-12 pr-12 text-sm text-[color:var(--text)] outline-none shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all placeholder:text-[color:var(--text-muted)]/60 focus:border-[color:var(--primary)]/65 focus:shadow-[0_0_0_4px_color-mix(in_srgb,var(--sf-primary)_12%,transparent)]"
         onChange={(event) => setQuery(event.target.value)}
-        placeholder={isArabic ? "ابحث في الأطباق المحمّلة..." : "Search loaded dishes..."}
+        placeholder={components("searchMenu")}
         type="search"
         value={query}
       />
       {query ? (
         <button
-          aria-label={isArabic ? "مسح البحث" : "Clear search"}
+          aria-label={t("clearSearch")}
           className="absolute end-3 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-[color:var(--text-muted)] transition-colors hover:bg-white/[0.08] hover:text-[color:var(--primary-light)]"
           onClick={() => setQuery("")}
           type="button"
@@ -112,7 +113,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
   );
   const categoryControls = (
     <div
-      aria-label={isArabic ? "أقسام المنيو" : "Menu categories"}
+      aria-label={t("categories")}
       data-menu-chips
       className="flex flex-wrap gap-2 lg:justify-end"
       role="group"
@@ -145,37 +146,35 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
       </section>
 
       <p data-menu-search-note className="mx-auto max-w-7xl px-4 pt-4 text-xs text-[color:var(--text-muted)] sm:px-6 lg:px-8">
-        {isArabic ? "البحث يشمل الأطباق المحمّلة فقط؛ حمّل المزيد للبحث في الباقي." : "Search covers loaded dishes only. Load more to include the rest."}
+        {t("loadedSearchNote")}
       </p>
       <section data-menu-list className="px-4 py-8 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-7xl">
           <div data-menu-list-heading className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <div className="text-sm font-semibold tracking-[0.22em] text-[color:var(--gold)] uppercase">
-                {isArabic ? `${visibleProducts.length} طبق` : `${visibleProducts.length} ${aqua && visibleProducts.length === 1 ? "dish" : "dishes"}`}
+                {t("itemCount", { count: visibleProducts.length, countText: String(visibleProducts.length) })}
               </div>
               <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">
-                {isArabic ? "اختر طبقك المفضل القادم" : "Choose Your Next Favorite"}
+                {t("menuHeading")}
               </h2>
             </div>
             <p className="max-w-xl text-sm leading-7 text-[color:var(--text-muted)]">
-              {orderingEnabled
-                ? (isArabic ? "اضغط على أي طبق لمشاهدته أو أضفه مباشرة إلى سلتك." : "Tap any dish for a closer look, or add it straight to your cart.")
-                : (isArabic ? "اضغط على أي طبق لعرض التفاصيل والأسعار." : "Tap any dish for details and prices.")}
+              {t(orderingEnabled ? "viewOrAdd" : "viewItem")}
             </p>
           </div>
 
-          {menuError && <div className="mb-6 rounded-[1.2rem] border border-red-400/30 bg-red-400/10 p-5" role="alert">{menuError}<button className="ml-3 underline" onClick={() => activeCategory === "all" ? loadMore() : setRetry((value) => value + 1)} type="button">{isArabic ? "إعادة المحاولة" : "Retry"}</button></div>}
-          {loading && products.length === 0 ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={isArabic ? "جار تحميل المنيو" : "Loading menu"}>{[1, 2, 3, 4].map((value) => <div className="h-80 animate-pulse rounded-[1.35rem] bg-white/[0.06]" key={value} />)}</div> : visibleProducts.length === 0 ? (
+          {menuError && <div className="mb-6 rounded-[1.2rem] border border-red-400/30 bg-red-400/10 p-5" role="alert">{t(menuError)}<button className="ml-3 underline" onClick={() => activeCategory === "all" ? loadMore() : setRetry((value) => value + 1)} type="button">{t("retry")}</button></div>}
+          {loading && products.length === 0 ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t("loadingMenu")}>{[1, 2, 3, 4].map((value) => <div className="h-80 animate-pulse rounded-[1.35rem] bg-white/[0.06]" key={value} />)}</div> : visibleProducts.length === 0 ? (
             <div
               className="rounded-[1.45rem] border border-white/12 bg-[linear-gradient(145deg,rgba(255,255,255,0.075),rgba(255,255,255,0.026)_60%,color-mix(in_srgb,var(--sf-primary)_4%,transparent))] p-8 text-center shadow-[0_24px_70px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.07)] backdrop-blur-xl"
             >
               <div className="mx-auto flex size-16 items-center justify-center rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/12 text-[color:var(--primary-light)]">
                 <Search aria-hidden="true" size={26} />
               </div>
-              <h3 className="mt-5 text-2xl font-semibold">{isArabic ? "لا توجد أطباق" : "No dishes found"}</h3>
+              <h3 className="mt-5 text-2xl font-semibold">{t(query.trim() ? "noResults" : "emptyItems")}</h3>
               <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[color:var(--text-muted)]">
-                {query ? (isArabic ? "لا توجد نتائج في الأطباق المحمّلة." : "No matches in loaded dishes.") : activeCategory === "all" ? (isArabic ? "لا توجد أطباق متاحة الآن." : "No dishes are available yet.") : (isArabic ? "لا توجد أطباق متاحة في هذا القسم الآن." : "No dishes are available in this category yet.")}
+                {t(query.trim() ? "loadedSearchEmpty" : activeCategory === "all" ? "emptyMenu" : "emptyCategory")}
               </p>
               <button
                 className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.045] px-6 text-sm font-bold text-[color:var(--text)] transition-colors hover:border-[color:var(--primary)]/45 hover:text-[color:var(--primary-light)]"
@@ -185,7 +184,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
                 }}
                 type="button"
               >
-                {isArabic ? "إعادة ضبط الفلاتر" : "Reset Filters"}
+                {t("resetFilters")}
               </button>
             </div>
           ) : (
@@ -194,7 +193,7 @@ export function MenuOrderingPage({ initialProducts, initialPagination, aqua, caf
                 product={product} categoryName={categoryLabels.get(product.categoryId)} showMetadata={!cafe} />)}
             </div>
           )}
-          {pagination?.hasNext && <div className="mt-10 flex justify-center"><button className="min-h-12 rounded-full border border-[color:var(--primary)]/45 bg-white/[0.04] px-8 text-sm font-bold text-[color:var(--primary-light)] transition-all hover:bg-[color:var(--primary)]/12 disabled:opacity-50" disabled={loading} onClick={loadMore} type="button">{loading ? (isArabic ? "جار التحميل…" : "Loading…") : (isArabic ? "تحميل المزيد" : "Load More")}</button></div>}
+          {pagination?.hasNext && <div className="mt-10 flex justify-center"><button className="min-h-12 rounded-full border border-[color:var(--primary)]/45 bg-white/[0.04] px-8 text-sm font-bold text-[color:var(--primary-light)] transition-all hover:bg-[color:var(--primary)]/12 disabled:opacity-50" disabled={loading} onClick={loadMore} type="button">{t(loading ? "loading" : "loadMore")}</button></div>}
         </div>
       </section>
 

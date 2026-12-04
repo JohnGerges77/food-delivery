@@ -59,43 +59,46 @@ function FeaturedCard({ product, restaurant, locale }: { product: PublicProduct;
   const { href, categories, orderingEnabled } = useStorefront();
   const router = useRouter();
   const add = useCartStore((state) => state.addPublicItem);
+  const t = useTranslations();
   const ar = locale === "ar";
   return <article className={`${styles.featuredCard} relative`}>
-    <Link href={href(`/menu/${product.id}`)} className="absolute inset-0 z-10" aria-label={ar ? `تفاصيل ${product.name}` : `Details for ${product.name}`} />
+    <Link href={href(`/menu/${product.id}`)} className="absolute inset-0 z-10" aria-label={t("storefront.detailsFor", { name: product.name })} />
     <div className={styles.cardVisual}>{hasImage(product) ? <ProductImage product={product} sizes="(min-width: 900px) 28vw, 100vw" /> : <span className={styles.cardNoImage}>{product.name}</span>}</div>
     <div className={styles.cardDetails}><div><h3>{product.name}</h3><p>{categories.find((category) => category.id === product.categoryId)?.name}</p>{product.description && <p>{product.description}</p>}</div><strong>{productDisplayPrice(product, restaurant.currency, locale)}</strong></div>
-    {orderingEnabled ? <button type="button" onClick={() => product.variants?.length ? router.push(href(`/menu/${product.id}`)) : add(restaurant.slug, product)} className={`${styles.cardAdd} relative z-20`}><Plus size={17} aria-hidden="true" />{ar ? "أضف إلى السلة" : "Add to cart"}</button> : <Link href={href(`/menu/${product.id}`)} className={`${styles.cardAdd} relative z-20`}>{ar ? "عرض التفاصيل" : "View details"}</Link>}
+    {orderingEnabled ? <button type="button" onClick={() => product.variants?.length ? router.push(href(`/menu/${product.id}`)) : add(restaurant.slug, product)} className={`${styles.cardAdd} relative z-20`}><Plus size={17} aria-hidden="true" />{ar ? "أضف إلى السلة" : "Add to cart"}</button> : <Link href={href(`/menu/${product.id}`)} className={`${styles.cardAdd} relative z-20`}>{t("components.details")}</Link>}
   </article>;
 }
 
 export function LuxuryHome({ restaurant, initialProducts, offers }: { restaurant: PublicRestaurant; initialProducts: PublicProduct[]; offers: PublicProduct[] }) {
   const locale = useLocale();
   const ar = locale === "ar";
-  const { categories, href, orderingEnabled } = useStorefront();
+  const t = useTranslations("storefront");
+  const { categories, href } = useStorefront();
   const ordered = [...initialProducts.filter((item) => item.isFeatured), ...initialProducts.filter((item) => !item.isFeatured)];
   const heroProduct = restaurant.heroProductSelected ? restaurant.heroProduct ?? undefined : ordered.find(hasImage) || ordered[0];
   const tenantHeroImage = safePublicImage(restaurant.heroImageUrl);
   const featured = offers.filter((item) => item.isFeatured).slice(0, 5);
   return <main className={styles.home}>
     <section className={styles.hero}>
-      <div className={styles.heroCopy}><h1>{restaurant.name}</h1><p>{restaurant.description || (ar ? (orderingEnabled ? "اكتشف أطباق المطعم واطلب ما يعجبك." : "تصفّح قائمة المطعم.") : (orderingEnabled ? "Discover the menu and choose a dish to enjoy." : "Explore the restaurant menu."))}</p><Link href={href("/menu")} className={styles.mainAction}>{ar ? "تصفح المنيو" : "Explore the menu"}<ArrowUpRight size={19} aria-hidden="true" /></Link></div>
+      <div className={styles.heroCopy}><h1>{restaurant.name}</h1><p>{restaurant.description || t("browseAvailable")}</p><Link href={href("/menu")} className={styles.mainAction}>{t("exploreMenu")}<ArrowUpRight size={19} aria-hidden="true" /></Link></div>
       <div className={styles.heroVisual}>
         {tenantHeroImage ? <div className={styles.heroPhoto} data-tenant-hero>
           <PublicProductImage src={tenantHeroImage} alt={restaurant.name} className={styles.image} sizes="(min-width: 900px) 50vw, 100vw" />
-        </div> : heroProduct && hasImage(heroProduct) ? <Link href={href(`/menu/${heroProduct.id}`)} className={styles.heroPhoto}><ProductImage product={heroProduct} sizes="(min-width: 900px) 50vw, 100vw" /><span><strong>{heroProduct.name}</strong><small>{productDisplayPrice(heroProduct, restaurant.currency, locale)}</small></span></Link> : <div className={styles.heroNoPhoto}><span>{restaurant.name}</span>{heroProduct && <strong>{heroProduct.name}</strong>}<Link href={href("/menu")}>{ar ? "المنيو كاملة" : "See the menu"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
+        </div> : heroProduct && hasImage(heroProduct) ? <Link href={href(`/menu/${heroProduct.id}`)} className={styles.heroPhoto}><ProductImage product={heroProduct} sizes="(min-width: 900px) 50vw, 100vw" /><span><strong>{heroProduct.name}</strong><small>{productDisplayPrice(heroProduct, restaurant.currency, locale)}</small></span></Link> : <div className={styles.heroNoPhoto}><span>{restaurant.name}</span>{heroProduct && <strong>{heroProduct.name}</strong>}<Link href={href("/menu")}>{t("fullMenu")}<ArrowUpRight size={18} aria-hidden="true" /></Link></div>}
       </div>
     </section>
-    <section className={styles.story}><div className={styles.storyCopy}><h2>{ar ? "عن المطعم" : "At the table"}</h2><p>{restaurant.description || (ar ? "تعرّف على المطعم واستكشف قائمته." : "Get to know the restaurant and explore its menu.")}</p><Link href={href("/about")}>{ar ? "معلومات المطعم" : "About the restaurant"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><div className={styles.storyVisual}>{ordered.find((item) => item.id !== heroProduct?.id && hasImage(item)) ? <ProductImage product={ordered.find((item) => item.id !== heroProduct?.id && hasImage(item))!} sizes="(min-width: 900px) 40vw, 100vw" /> : <div className={styles.storyText}><span>{restaurant.name}</span><span>{ar ? "المنيو" : "The menu"}</span></div>}</div></section>
-    {featured.length > 0 && <section className={styles.featured}><div className={styles.sectionHeading}><h2>{ar ? "العروض" : "Offers"}</h2><Link href={href("/menu")}>{ar ? "جميع الأطباق" : "View all dishes"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><div className={styles.featuredGrid}>{featured.map((item) => <FeaturedCard key={item.id} product={item} restaurant={restaurant} locale={locale} />)}</div></section>}
-    {categories.length > 0 && <section className={styles.categories}><div className={styles.sectionHeading}><h2>{ar ? "استكشف المنيو" : "Find your course"}</h2><Link href={href("/menu")}>{ar ? "المنيو كاملة" : "Full menu"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><div className={styles.categoryList}>{categories.map((item) => <Link key={item.id} href={href("/menu")}>{item.name}<ArrowUpRight size={22} aria-hidden="true" /></Link>)}</div></section>}
+    <section className={styles.story}><div className={styles.storyCopy}><h2>{t("aboutLabel")}</h2><p>{restaurant.description || t("aboutPreview")}</p><Link href={href("/about")}>{t("getToKnowUs")}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><div className={styles.storyVisual}>{ordered.find((item) => item.id !== heroProduct?.id && hasImage(item)) ? <ProductImage product={ordered.find((item) => item.id !== heroProduct?.id && hasImage(item))!} sizes="(min-width: 900px) 40vw, 100vw" /> : <div className={styles.storyText}><span>{restaurant.name}</span><span>{ar ? "المنيو" : "The menu"}</span></div>}</div></section>
+    {featured.length > 0 && <section className={styles.featured}><div className={styles.sectionHeading}><h2>{t("favorites")}</h2><Link href={href("/menu")}>{t("fullMenu")}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><div className={styles.featuredGrid}>{featured.map((item) => <FeaturedCard key={item.id} product={item} restaurant={restaurant} locale={locale} />)}</div></section>}
+    {categories.length > 0 && <section className={styles.categories}><div className={styles.sectionHeading}><h2>{t("exploreMenu")}</h2><Link href={href("/menu")}>{t("fullMenu")}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><div className={styles.categoryList}>{categories.map((item) => <Link key={item.id} href={href("/menu")}>{item.name}<ArrowUpRight size={22} aria-hidden="true" /></Link>)}</div></section>}
     <LuxuryContact restaurant={restaurant} />
   </main>;
 }
 
 function LuxuryContact({ restaurant }: { restaurant: PublicRestaurant }) {
   const ar = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const { href, orderingEnabled } = useStorefront();
-  return <section className={styles.contact} id="contact"><div><h2>{orderingEnabled ? (ar ? "جاهز تختار طلبك؟" : "Make it yours") : (ar ? "عن المطعم" : "Restaurant information")}</h2><p>{restaurant.description || (ar ? "تصفح المنيو واختر ما يناسبك." : "Browse the menu and choose what suits you.")}</p><Link className={styles.mainAction} href={href("/menu")}>{ar ? "تصفح المنيو" : "Browse the menu"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><dl>{restaurant.openingHours && <div><dt>{ar ? "ساعات العمل" : "Opening hours"}</dt><dd>{restaurant.openingHours}</dd></div>}{restaurant.address && <div><dt>{ar ? "العنوان" : "Address"}</dt><dd>{restaurant.address}</dd></div>}{restaurant.phone && <div><dt>{ar ? "الهاتف" : "Phone"}</dt><dd><a href={`tel:${restaurant.phone.replace(/[^+\d]/g, "")}`}>{restaurant.phone}</a></dd></div>}{restaurant.contactEmail && <div><dt>{ar ? "البريد الإلكتروني" : "Email"}</dt><dd><a href={`mailto:${restaurant.contactEmail}`}>{restaurant.contactEmail}</a></dd></div>}</dl></section>;
+  return <section className={styles.contact} id="contact"><div><h2>{orderingEnabled ? (ar ? "جاهز تختار طلبك؟" : "Make it yours") : t("businessInfo")}</h2><p>{restaurant.description || (ar ? "تصفح المنيو واختر ما يناسبك." : "Browse the menu and choose what suits you.")}</p><Link className={styles.mainAction} href={href("/menu")}>{ar ? "تصفح المنيو" : "Browse the menu"}<ArrowUpRight size={18} aria-hidden="true" /></Link></div><dl>{restaurant.openingHours && <div><dt>{ar ? "ساعات العمل" : "Opening hours"}</dt><dd>{restaurant.openingHours}</dd></div>}{restaurant.address && <div><dt>{ar ? "العنوان" : "Address"}</dt><dd>{restaurant.address}</dd></div>}{restaurant.phone && <div><dt>{ar ? "الهاتف" : "Phone"}</dt><dd><a href={`tel:${restaurant.phone.replace(/[^+\d]/g, "")}`}>{restaurant.phone}</a></dd></div>}{restaurant.contactEmail && <div><dt>{ar ? "البريد الإلكتروني" : "Email"}</dt><dd><a href={`mailto:${restaurant.contactEmail}`}>{restaurant.contactEmail}</a></dd></div>}</dl></section>;
 }
 
 export function LuxuryMenu({ initialProducts, initialPagination, intro }: { initialProducts: PublicProduct[]; initialPagination: PublicPage | null; intro?: React.ReactNode }) {
@@ -112,7 +115,7 @@ export function LuxuryProduct({ product }: { product: PublicProduct }) {
 export function LuxuryFooter() {
   const { restaurant, href, orderingEnabled } = useStorefront();
   const ar = useLocale() === "ar";
-  return <footer className={styles.footer}><div className={styles.footerTop}><strong>{restaurant.name}</strong><nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}><Link href={href("/")}>{ar ? "الرئيسية" : "Home"}</Link><Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link><Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link>{orderingEnabled && <Link href={href("/cart")}>{ar ? "السلة" : "Cart"}</Link>}</nav></div><div className={styles.footerBottom}><span>© {new Date().getFullYear()} {restaurant.name}</span>{restaurant.address && <span>{restaurant.address}</span>}</div></footer>;
+  return <footer className={styles.footer}><div className={styles.footerTop}><strong>{restaurant.name}</strong><nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}><Link href={href("/")}>{ar ? "الرئيسية" : "Home"}</Link><Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link><Link href={href("/about")}>{ar ? "عنّا" : "About"}</Link>{orderingEnabled && <Link href={href("/cart")}>{ar ? "السلة" : "Cart"}</Link>}</nav></div><div className={styles.footerBottom}><span>© {new Date().getFullYear()} {restaurant.name}</span>{restaurant.address && <span>{restaurant.address}</span>}</div></footer>;
 }
 export function LuxuryFrame({ children, className, ...scope }: import("../StorefrontFrame").ThemeFrameProps) {
   return <div {...scope} className={`${className ?? ""} ${styles.root}`}><LuxuryNavbar />{children}</div>;

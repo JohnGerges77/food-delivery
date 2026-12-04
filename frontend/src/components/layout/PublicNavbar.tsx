@@ -10,6 +10,7 @@ import { useStorefront } from "@/components/features/storefront/StorefrontContex
 import { StorefrontBrand } from "@/components/features/storefront/StorefrontBrand";
 import { useCartStore } from "@/store/cart-store";
 import { cn } from "@/lib/utils";
+import styles from "./PublicNavbar.module.css";
 
 function isActivePath(pathname: string, href: string, homeHref: string) {
   if (href === homeHref) {
@@ -36,11 +37,10 @@ export function PublicNavbar() {
   const cartIsActive = pathname === href(routes.cart) || pathname === href(routes.checkout);
 
   return (
-    <nav data-storefront-header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-1.5 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
-
-        <StorefrontBrand restaurant={restaurant} href={homeHref} className="text-lg" />
-        <div className="order-3 col-span-2 flex items-center justify-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] p-1 text-sm text-[color:var(--text-muted)] sm:gap-3 lg:order-none lg:col-span-1">
+    <nav data-storefront-header aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"} className={cn(styles.header, "sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-1.5 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6")}>
+      <div className={cn(styles.inner, "mx-auto grid max-w-7xl grid-cols-2 items-center gap-3 lg:grid-cols-[1fr_auto_1fr]")}>
+        <StorefrontBrand restaurant={restaurant} href={homeHref} className={cn(styles.brand, "text-lg")} />
+        <div className={cn(styles.links, "order-3 col-span-2 flex items-center justify-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] p-1 text-sm text-[color:var(--text-muted)] sm:gap-3 lg:order-none lg:col-span-1")}>
           {links.map((link) => {
             const isActive = isActivePath(pathname, link.href, homeHref);
 
@@ -64,7 +64,7 @@ export function PublicNavbar() {
         <div className="flex items-center justify-self-end gap-2">
           <Link
             aria-label={t("switchLanguage", {language: t(`languages.${nextLocale}`)})}
-            className="group inline-flex h-11 items-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] px-3 text-xs font-bold text-[color:var(--text)] transition-all duration-300 hover:border-[color:var(--primary)]/55 hover:bg-[color:var(--primary)]/10 hover:text-[color:var(--primary-light)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--primary)]"
+            className={cn(styles.language, "group inline-flex h-11 items-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] px-3 text-xs font-bold text-[color:var(--text)] transition-all duration-300 hover:border-[color:var(--primary)]/55 hover:bg-[color:var(--primary)]/10 hover:text-[color:var(--primary-light)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--primary)]")}
             href={pathname}
             locale={nextLocale}
           >
@@ -74,6 +74,7 @@ export function PublicNavbar() {
           {orderingEnabled && <Link
             aria-current={cartIsActive ? "page" : undefined}
             className={cn(
+              styles.cart,
               "group relative grid size-11 place-items-center rounded-full border border-[color:var(--primary)]/35 bg-[color:var(--primary)]/10 text-[color:var(--primary-light)] shadow-[0_10px_30px_color-mix(in_srgb,var(--sf-primary)_18%,transparent)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[color:var(--primary)]/60 hover:bg-[color:var(--primary)] hover:text-[color:var(--sf-on-primary)] hover:shadow-[0_14px_38px_color-mix(in_srgb,var(--sf-primary)_38%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--primary)]",
               cartIsActive && "border-[color:var(--primary)]/70 bg-[color:var(--primary)] text-[color:var(--sf-on-primary)] shadow-[0_14px_38px_color-mix(in_srgb,var(--sf-primary)_38%,transparent)]",
             )}

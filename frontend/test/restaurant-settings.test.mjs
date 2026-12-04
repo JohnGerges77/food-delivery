@@ -75,6 +75,23 @@ test("WhatsApp opt-in patches the number and toggle independently from delivery 
   assert.deepEqual(settingsPatch({ ...restaurantToForm(legacy), name: "Updated" }, legacy), { name: "Updated" });
 });
 
+test("settings save and reload the same Egyptian phone and WhatsApp number in each supported format", () => {
+  const initial = dto();
+  const canonical = "+201070705703";
+  for (const input of ["01070705703", "1070705703", canonical, "٠١٠٧٠٧٠٥٧٠٣", "۰۱۰۷۰۷۰۵۷۰۳"]) {
+    const form = { ...restaurantToForm(initial), phone: input, whatsapp: input };
+    assert.deepEqual(validateSettingsForm(form, initial), {});
+    assert.deepEqual(settingsPatch(form, initial), { phone: canonical, socialLinks: { whatsapp: canonical } });
+  }
+  const reloaded = dto({ phone: canonical, socialLinks: { ...initial.socialLinks, whatsapp: canonical } });
+  const form = restaurantToForm(reloaded);
+  assert.equal(form.phoneCountry, "EG");
+  assert.equal(form.whatsappCountry, "EG");
+  assert.deepEqual(internationalPhoneParts(canonical), { country: "EG", national: "010 70705703" });
+  assert.deepEqual(settingsPatch(form, reloaded), {});
+  assert.equal(internationalPhoneParts("+20201070705703"), null);
+});
+
 test("phone input normalizes Egyptian formats and uses the selected country's numbering rules", () => {
   for (const value of ["01012345678", "1012345678", "+201012345678", "00201012345678", "201012345678", "٠١٠ ١٢٣٤-٥٦٧٨", "۰۱۰۱۲۳۴۵۶۷۸", "https://wa.me/201012345678?text=Hello"]) {
     assert.equal(normalizeRestaurantPhone(value), "+201012345678", value);

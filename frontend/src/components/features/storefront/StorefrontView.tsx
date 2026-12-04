@@ -39,8 +39,8 @@ export async function restaurantMetadata(locale: string, slug?: string): Promise
     const restaurant = await storefrontRestaurant(resolved, locale);
     const title = restaurant.name + " | Savora";
     const description = restaurant.description?.trim() || (locale === "ar"
-      ? "تصفّح قائمة المطعم على سافورا."
-      : "Browse the restaurant menu on Savora.");
+      ? "تصفّح المنيو على سافورا."
+      : "Browse the menu on Savora.");
     return { title, description, openGraph: { title, description } };
   } catch (error) {
     if (error instanceof PublicMenuError) return {};
@@ -120,7 +120,7 @@ export async function StorefrontView({ slug, page, productId }: {
   slug?: string; page: StorefrontPage; productId?: string;
 }) {
   const resolved = resolveRouteSlug(slug);
-  if (!resolved) return <main className="mx-auto max-w-2xl px-6 py-28 text-center text-[color:var(--text)]"><h1 className="text-3xl font-semibold">Storefront unavailable</h1><p className="mt-4 text-[color:var(--text-muted)]">Open a restaurant URL to browse its menu.</p></main>;
+  if (!resolved) return <main className="mx-auto max-w-2xl px-6 py-28 text-center text-[color:var(--text)]"><h1 className="text-3xl font-semibold">Storefront unavailable</h1><p className="mt-4 text-[color:var(--text-muted)]">Open a storefront link to browse its menu.</p></main>;
   const basePath = slug || isBeta() ? storefrontPath(resolved) : "";
   const locale = await getLocale();
   const restaurantRequest = getStorefrontRestaurant(resolved, locale);

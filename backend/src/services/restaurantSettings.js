@@ -7,8 +7,9 @@ import { allowedWhatsAppTarget, normalizeRestaurantPhone } from './whatsappOrder
 import { OnlineOrderingDisabled, onlineOrderingEnabled } from './restaurantOrdering.js';
 
 export class InvalidRestaurantSettings extends Error {
-  constructor() {
+  constructor(code) {
     super('Invalid restaurant settings');
+    this.code = code;
   }
 }
 
@@ -129,7 +130,10 @@ export async function patchOwnerRestaurant(connection, auth, body, { session, be
     const enabled = updates[enabledPath] ?? (restaurant.deliverySettings?.whatsappOrderingEnabled === true);
     const target = changesNumber ? updates[numberPath] : previousNumber;
     if (enabled && !allowedWhatsAppTarget(restaurant.slug, target, betaWhatsAppTargets)) {
-      throw new InvalidRestaurantSettings();
+      const validDestination = allowedWhatsAppTarget(restaurant.slug, target);
+      throw new InvalidRestaurantSettings(validDestination && betaWhatsAppTargets
+        ? 'WHATSAPP_DESTINATION_NOT_APPROVED'
+        : undefined);
     }
     // A concurrent request clearing the number must win before an enable-only save can use it.
     if (enabled && !changesNumber) numberCondition[numberPath] = previousNumber;

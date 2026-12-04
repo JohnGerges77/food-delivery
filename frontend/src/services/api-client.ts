@@ -1,10 +1,12 @@
 export class ApiError extends Error {
   readonly status: number | null;
+  readonly code?: string;
 
-  constructor(status: number | null, message: string) {
+  constructor(status: number | null, message: string, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -60,9 +62,11 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) clearCsrfToken();
+    const body = response.status === 400 ? await response.json().catch(() => null) : null;
+    const code = body?.code === "WHATSAPP_DESTINATION_NOT_APPROVED" ? body.code : undefined;
     throw new ApiError(response.status, response.status === 401 ? "Unauthorized" :
       response.status === 403 ? "Request rejected" :
-      response.status === 429 ? "Too many requests" : "Request failed");
+      response.status === 429 ? "Too many requests" : "Request failed", code);
   }
   if (response.status === 204) return undefined as T;
   try {

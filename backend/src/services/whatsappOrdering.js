@@ -1,11 +1,10 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
-import { restaurantPhoneText } from '../../../shared/restaurant-phone.mjs';
+import { parseValidRestaurantPhone } from '../../../shared/restaurant-phone.mjs';
 
-export function normalizeRestaurantPhone(value) {
-  const text = restaurantPhoneText(value);
-  if (!text) return text;
-  const phone = parsePhoneNumberFromString(text, { defaultCountry: 'EG', extract: false });
-  return phone?.isValid() && !phone.isNonGeographic() && /^\+[1-9]\d{6,14}$/.test(phone.number) ? phone.number : null;
+export function normalizeRestaurantPhone(value, { allowWhatsAppLink = true } = {}) {
+  const phone = parseValidRestaurantPhone(value, text =>
+    parsePhoneNumberFromString(text, { defaultCountry: 'EG', extract: false }), allowWhatsAppLink);
+  return phone === '' ? phone : phone?.number ?? null;
 }
 
 // Legacy saved destinations and the Beta allowlist retain their existing rules.

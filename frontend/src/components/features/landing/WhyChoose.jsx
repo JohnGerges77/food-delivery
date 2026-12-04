@@ -1,16 +1,17 @@
 import Image from "next/image";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Clock, MapPin, Phone, UtensilsCrossed } from "lucide-react";
 import { useState } from "react";
 import { safePublicImage } from "@/lib/public-menu-presentation";
 
 export default function WhyChoose({ restaurant }) {
   const isArabic = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const [failedImage, setFailedImage] = useState(null);
   const image = safePublicImage(restaurant.aboutImageUrl);
   const showImage = image && image !== failedImage;
   const features = [
-    { title: isArabic ? "المنيو" : "Menu", description: isArabic ? "استكشف الأطباق المتاحة في المنيو." : "Explore the currently available dishes.", icon: UtensilsCrossed },
+    { title: isArabic ? "المنيو" : "Menu", description: t("browseAvailable"), icon: UtensilsCrossed },
     { title: isArabic ? "ساعات العمل" : "Opening Hours", description: restaurant.openingHours || (isArabic ? "لم تُذكر ساعات العمل." : "Hours have not been listed."), icon: Clock },
     restaurant.address && { title: isArabic ? "العنوان" : "Address", description: restaurant.address, icon: MapPin },
     (restaurant.phone || restaurant.contactEmail) && { title: isArabic ? "التواصل" : "Contact", description: restaurant.phone || restaurant.contactEmail, icon: Phone },
@@ -32,7 +33,7 @@ export default function WhyChoose({ restaurant }) {
             className="mb-7 inline-flex items-center gap-4 rounded-full border border-[color:var(--primary)]/30 bg-[color:var(--primary)]/10 px-4 py-2 text-xs font-semibold tracking-[0.26em] text-[color:var(--primary-light)] uppercase shadow-[0_0_34px_color-mix(in_srgb,var(--sf-primary)_14%,transparent)] backdrop-blur"
           >
             <span className="h-px w-8 bg-gradient-to-r from-transparent to-[color:var(--primary)]/80" />
-            {isArabic ? "عن المطعم" : "About the Restaurant"}
+            {t("aboutLabel")}
             <span className="size-1.5 rounded-full bg-[color:var(--primary-light)] shadow-[0_0_14px_color-mix(in_srgb,var(--sf-primary)_90%,transparent)]" />
           </div>
 
@@ -44,12 +45,12 @@ export default function WhyChoose({ restaurant }) {
               </span>
             </h2>
             <p className="mt-7 max-w-2xl text-base leading-8 text-[color:var(--text-muted)] sm:text-lg">
-              {restaurant.description || (isArabic ? "تعرّف على معلومات المطعم وقائمته." : "Explore the restaurant information and menu.")}
+              {restaurant.description || (t("aboutPreview"))}
             </p>
             <div className="mt-8 flex max-w-md items-center gap-4">
               <span className="h-px flex-1 bg-gradient-to-r from-[color:var(--primary)]/70 to-transparent" />
               <span className="text-[0.65rem] font-semibold tracking-[0.24em] text-[color:var(--gold)] uppercase">
-                {isArabic ? "معلومات المطعم" : "Restaurant Information"}
+                {t("businessInfo")}
               </span>
             </div>
           </div>
@@ -90,7 +91,7 @@ export default function WhyChoose({ restaurant }) {
           />
           <div className="absolute -left-4 top-10 z-10 hidden h-24 w-px bg-gradient-to-b from-transparent via-[color:var(--primary)]/60 to-transparent lg:block" />
           <div className="absolute -right-4 -top-4 z-10 hidden rounded-full border border-[color:var(--gold)]/35 bg-[color:var(--background)]/75 px-5 py-2 text-xs font-semibold tracking-[0.22em] text-[color:var(--gold)] uppercase shadow-[0_18px_50px_rgba(0,0,0,0.34)] backdrop-blur-md sm:block">
-            {isArabic ? "استكشف المطعم" : "Explore the Restaurant"}
+            {t("getToKnowUs")}
           </div>
           <div className="group relative overflow-hidden rounded-[2.25rem] border border-white/10 bg-[color:var(--card)]/55 p-2 shadow-[0_34px_100px_rgba(0,0,0,0.44)] transition-transform duration-300 hover:-translate-y-1">
             <div className="pointer-events-none absolute inset-0 rounded-[2.25rem] bg-gradient-to-br from-white/10 via-transparent to-[color:var(--primary)]/10" />
@@ -110,14 +111,14 @@ export default function WhyChoose({ restaurant }) {
                   {restaurant.name}
                 </div>
                 <div className="mt-1 text-sm text-[color:var(--text-muted)]">
-                  {restaurant.description || (isArabic ? "استكشف المنيو والمعلومات." : "Explore the menu and restaurant information.")}
+                  {restaurant.description || t("aboutPreview")}
                 </div>
               </div>
             </div>
           </div>
           <div className="mt-7 flex items-center gap-4 text-xs font-semibold tracking-[0.24em] text-[color:var(--gold)] uppercase">
             <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[color:var(--primary)]/50 to-transparent" />
-            {isArabic ? "قائمة المطعم" : "Restaurant Menu"}
+            {t("fullMenu")}
             <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[color:var(--primary)]/50 to-transparent" />
           </div>
         </div>}

@@ -1,30 +1,27 @@
 import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/max";
-import { restaurantPhoneText } from "../../../shared/restaurant-phone.mjs";
+import { parseValidRestaurantPhone, restaurantPhoneText } from "../../../shared/restaurant-phone.mjs";
 
 export const defaultPhoneCountry: CountryCode = "EG";
 
-function parsePhone(value: string, country: CountryCode = defaultPhoneCountry) {
-  const text = restaurantPhoneText(value);
-  return text ? parsePhoneNumberFromString(text, { defaultCountry: country, extract: false }) : undefined;
+function parsePhone(value: string, country: CountryCode, allowWhatsAppLink: boolean) {
+  return parseValidRestaurantPhone(value, text =>
+    parsePhoneNumberFromString(text, { defaultCountry: country, extract: false }), allowWhatsAppLink);
 }
 
-export function normalizeRestaurantPhone(value: string, country?: CountryCode): string | null {
-  const text = restaurantPhoneText(value);
-  if (!text) return text;
-  const phone = parsePhone(value, country);
-  return phone?.isValid() && !phone.isNonGeographic() && /^\+[1-9]\d{6,14}$/.test(phone.number) ? phone.number : null;
+export function normalizeRestaurantPhone(value: string, country: CountryCode = defaultPhoneCountry,
+  allowWhatsAppLink = true): string | null {
+  const phone = parsePhone(value, country, allowWhatsAppLink);
+  return phone === "" ? phone : phone?.number ?? null;
 }
 
 export function internationalPhoneParts(value: string, country: CountryCode = defaultPhoneCountry) {
-  const text = restaurantPhoneText(value);
-  if (!text) return null;
-  const phone = parsePhoneNumberFromString(text, { defaultCountry: country, extract: false });
+  const phone = parsePhone(value, country, true);
   if (!phone) return null;
-  const valid = phone.isValid();
-  if (!text.startsWith("+") && (!valid || phone.countryCallingCode === getCountryCallingCode(country))) return null;
+  const text = restaurantPhoneText(value);
+  if (!text?.startsWith("+") && phone.countryCallingCode === getCountryCallingCode(country)) return null;
   const possible = phone.getPossibleCountries();
   const detected = phone.country ?? (possible.includes(country) ? country : possible[0]);
-  return detected ? { country: detected, national: valid ? phone.formatNational() : value } : null;
+  return detected ? { country: detected, national: phone.formatNational() } : null;
 }
 
 export function phoneCountries(locale: "ar" | "en") {

@@ -32,7 +32,7 @@ export function handleApiError(error, _req, res, _next) {
   });
   if (error instanceof OwnerResourceNotFound) return res.status(404).json({ error: 'Not found' });
   if (error instanceof InvalidRestaurantSettings) {
-    return res.status(400).json({ error: 'Invalid restaurant settings' });
+    return res.status(400).json({ error: 'Invalid restaurant settings', ...(error.code ? { code: error.code } : {}) });
   }
   if (error instanceof InvalidCategoryInput) {
     return res.status(400).json({ error: 'Invalid category input' });

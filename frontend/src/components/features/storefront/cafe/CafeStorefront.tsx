@@ -24,18 +24,6 @@ function Arrow() {
   return <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" className={styles.arrow} />;
 }
 
-function FooterBrand({ restaurant, href }: { restaurant: PublicRestaurant; href: string }) {
-  const [src] = restaurantImageSources(restaurant.slug, [restaurant.logoUrl]);
-  const [failed, setFailed] = useState<string | null>(null);
-  return <Link href={href} className={styles.brand}>
-    {src && src !== failed && <span className={styles.logo} aria-hidden="true">
-      <PublicProductImage src={src} alt="" sizes="48px" variant="small" className={styles.logoImage}
-        onError={() => setFailed(src)} />
-    </span>}
-    <bdi>{restaurant.branding.brandName?.trim() || restaurant.name}</bdi>
-  </Link>;
-}
-
 function CafeNavbar() {
   const locale = useLocale();
   const ar = locale === "ar";
@@ -74,8 +62,8 @@ function CafeNavbar() {
 }
 
 function BrowseMenu({ href }: { href: string }) {
-  const ar = useLocale() === "ar";
-  return <Link href={href} className={styles.action}>{ar ? "تصفح المنيو" : "Browse menu"}<Arrow /></Link>;
+  const t = useTranslations("storefront");
+  return <Link href={href} className={styles.action}>{t("exploreMenu")}<Arrow /></Link>;
 }
 
 function CafeHero({ page, title, description, sources, children }: {
@@ -104,14 +92,14 @@ function CafeHero({ page, title, description, sources, children }: {
 
 function FeaturedProducts({ products }: { products: PublicProduct[] }) {
   const locale = useLocale();
-  const ar = locale === "ar";
+  const t = useTranslations("storefront");
   const { restaurant, href } = useStorefront();
   if (!products.length) return null;
 
   return <section className={styles.featured} aria-labelledby="cafe-featured">
     <div className={styles.sectionHeading}>
-      <h2 id="cafe-featured">{ar ? "من أطباقنا المميزة" : "Featured from the menu"}</h2>
-      <Link href={href("/menu")} className={styles.textLink}>{ar ? "المنيو كاملة" : "Full menu"}<Arrow /></Link>
+      <h2 id="cafe-featured">{t("favorites")}</h2>
+      <Link href={href("/menu")} className={styles.textLink}>{t("fullMenu")}<Arrow /></Link>
     </div>
     <ul className={styles.featuredGrid}>
       {products.map((product) => <li key={product.id}>
@@ -129,7 +117,7 @@ function FeaturedProducts({ products }: { products: PublicProduct[] }) {
 }
 
 export function CafeHome({ restaurant, offers }: { restaurant: PublicRestaurant; offers: PublicProduct[] }) {
-  const ar = useLocale() === "ar";
+  const t = useTranslations("storefront");
   const { categories, href } = useStorefront();
   const featured = offers.filter((product) => product.isFeatured).slice(0, 3);
   // Reuse the tenant-media guard and keep an explicitly selected hero product as a fallback.
@@ -146,7 +134,7 @@ export function CafeHome({ restaurant, offers }: { restaurant: PublicRestaurant;
     </div>
     {categories.length > 0 && <section className={styles.categories} aria-labelledby="cafe-categories">
       <div className={styles.sectionHeading}>
-        <h2 id="cafe-categories">{ar ? "أقسام المنيو" : "Explore the menu"}</h2>
+        <h2 id="cafe-categories">{t("exploreMenu")}</h2>
       </div>
       <ul className={styles.categoryList}>
         {categories.map((category) => <li key={category.id}>
@@ -181,7 +169,7 @@ function CafeContact({ restaurant }: { restaurant: PublicRestaurant }) {
     <div className={styles.contactCard}>
       <div className={styles.sectionHeading}>
         <h2>{ar ? "تواصل معنا" : "Get in touch"}</h2>
-        <Link href={href("/about")} className={styles.textLink}>{ar ? "عن المطعم" : "About"}<Arrow /></Link>
+        <Link href={href("/about")} className={styles.textLink}>{ar ? "عنّا" : "About"}<Arrow /></Link>
       </div>
       {facts.length > 0 && <dl className={styles.facts}>
         {facts.map(({ label, value, url, icon: Icon }) => <div key={label}>
@@ -262,10 +250,10 @@ export function CafeFooter() {
   return <footer className={styles.footer}>
     <div className={styles.footerInner}>
       <div className={styles.footerTop}>
-        <FooterBrand restaurant={restaurant} href={href("/")} />
+        <StorefrontBrand restaurant={restaurant} href={href("/")} className={styles.footerBrand} />
         <nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}>
           <Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link>
-          <Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link>
+          <Link href={href("/about")}>{ar ? "عنّا" : "About"}</Link>
           <Link href={href("/#contact")}>{ar ? "تواصل معنا" : "Contact"}</Link>
         </nav>
       </div>

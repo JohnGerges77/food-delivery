@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { CountryCode } from "libphonenumber-js/max";
-import { defaultPhoneCountry, internationalPhoneParts, phoneCountries } from "@/lib/restaurant-phone";
+import { internationalPhoneParts, phoneCountries } from "@/lib/restaurant-phone";
 import { inputClass } from "./DashboardUI";
 
 export function RestaurantPhoneInput({ id, label, value, country, locale, disabled, error, onChange }: {
@@ -34,7 +34,7 @@ export function RestaurantPhoneInput({ id, label, value, country, locale, disabl
         onChange={event => {
           const next = event.target.value;
           const parts = internationalPhoneParts(next, selected);
-          onChange(parts?.national ?? next, parts?.country ?? (next ? selected : defaultPhoneCountry));
+          onChange(parts?.national ?? next, parts?.country ?? selected);
         }} />
     </div>
     {error && <p id={`${id}-error`} className="mt-2 text-sm text-red-300">{error}</p>}
