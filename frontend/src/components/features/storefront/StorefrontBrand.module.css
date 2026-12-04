@@ -1,0 +1,58 @@
+.link {
+  --logo-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  min-inline-size: 0;
+  inline-size: 108px;
+  max-inline-size: 100%;
+  block-size: var(--logo-height);
+  flex-shrink: 1;
+}
+
+.logo {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--logo-radius, .45rem);
+  background: var(--logo-surface, #767676);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sf-surface) 25%, transparent);
+}
+
+.image {
+  object-fit: contain;
+  padding: 2px 5px;
+}
+
+.name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+:global([data-storefront-theme="savora-aqua"]) .logo {
+  --logo-surface: #6b7b80;
+}
+
+:global([data-storefront-theme="savora-cafe"]) .logo {
+  --logo-surface: #817267;
+  --logo-radius: .35rem;
+}
+
+:global([data-storefront-theme="savora-luxury"]) .logo {
+  --logo-surface: #7b746c;
+  --logo-radius: .2rem;
+}
+
+@media (min-width: 640px) {
+  .link { --logo-height: 52px; inline-size: 144px; }
+}
+
+@media (min-width: 1024px) {
+  .link { --logo-height: 60px; inline-size: 176px; }
+}

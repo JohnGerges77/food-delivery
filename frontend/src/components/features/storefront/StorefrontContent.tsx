@@ -10,32 +10,28 @@ import { MenuHero } from "./MenuHero";
 const Cart = dynamic(() => import("../cart/CartOrderingPage").then((m) => m.CartOrderingPage));
 const Checkout = dynamic(() => import("../checkout/CheckoutOrderingPage").then((m) => m.CheckoutOrderingPage));
 const CafeUnavailable = dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeUnavailable));
-const AboutImage = dynamic(() => import("./AboutImage").then((m) => m.AboutImage));
+const About = dynamic(() => import("./StorefrontAbout").then((m) => m.StorefrontAbout));
 
 const themes = {
   "savora-classic": {
     Home: dynamic(() => import("./ClassicStorefront").then((m) => m.ClassicHomeContent)),
     Menu: dynamic(() => import("../menu/MenuOrderingPage").then((m) => m.MenuOrderingPage)),
     Product: dynamic(() => import("./ClassicStorefront").then((m) => m.ClassicProduct)),
-    About: dynamic(() => import("./ClassicStorefront").then((m) => m.ClassicAbout)),
   },
   "savora-aqua": {
     Home: dynamic(() => import("./aqua/AquaStorefront").then((m) => m.AquaHome)),
     Menu: dynamic(() => import("./aqua/AquaStorefront").then((m) => m.AquaMenu)),
     Product: dynamic(() => import("./aqua/AquaStorefront").then((m) => m.AquaProduct)),
-    About: dynamic(() => import("./aqua/AquaStorefront").then((m) => m.AquaAbout)),
   },
   "savora-cafe": {
     Home: dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeHome)),
     Menu: dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeMenu)),
     Product: dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeProduct)),
-    About: dynamic(() => import("./cafe/CafeStorefront").then((m) => m.CafeAbout)),
   },
   "savora-luxury": {
     Home: dynamic(() => import("./luxury/LuxuryStorefront").then((m) => m.LuxuryHome)),
     Menu: dynamic(() => import("./luxury/LuxuryStorefront").then((m) => m.LuxuryMenu)),
     Product: dynamic(() => import("./luxury/LuxuryStorefront").then((m) => m.LuxuryProduct)),
-    About: dynamic(() => import("./luxury/LuxuryStorefront").then((m) => m.LuxuryAbout)),
   },
 };
 
@@ -66,7 +62,7 @@ export function StorefrontContent(props: Props) {
       return <Menu initialProducts={props.initialProducts} initialPagination={props.initialPagination} intro={<MenuHero key={restaurant.slug} featuredProducts={props.featuredProducts} />} />;
     }
     case "product": return <theme.Product product={props.product} />;
-    case "about": return <><theme.About />{themeId === "savora-luxury" && <AboutImage src={restaurant.aboutImageUrl} name={restaurant.name} />}</>;
+    case "about": return <About />;
     case "cart":
     case "checkout": {
       const ordering = {

@@ -10,7 +10,7 @@ import { productDisplayPrice, publicMoney, safePublicImage } from "@/lib/public-
 import { menuHeroSources } from "@/lib/menu-hero";
 import type { PublicPage, PublicProduct, PublicRestaurant } from "@/services/public-menu";
 import { useCartStore } from "@/store/cart-store";
-import { AboutImage } from "../AboutImage";
+import { StorefrontBrand } from "../StorefrontBrand";
 import { CartAttention } from "../CartAttention";
 import { ProductImageGallery } from "../ProductImageGallery";
 import { ProductMetadata } from "../ProductMetadata";
@@ -46,7 +46,7 @@ function AquaNavbar() {
 
   return <header data-storefront-header className={styles.header}>
     <nav className={styles.nav} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>
-      <Link href={href()} className={styles.wordmark}><Brand restaurant={restaurant} /></Link>
+      <StorefrontBrand href={href()} restaurant={restaurant} className={`${styles.wordmark} ${styles.brand}`} />
       <div className={styles.navLinks}>
         {links.map(([path, label]) => {
           const target = href(path);
@@ -237,33 +237,6 @@ export function AquaProduct({ product }: { product: PublicProduct }) {
         <ProductPurchase product={product} buttonClassName={styles.action} quantitySelector />
       </div>
     </article>
-  </main>;
-}
-
-export function AquaAbout() {
-  const ar = useLocale() === "ar";
-  const { restaurant, href } = useStorefront();
-  const hasContact = contactAvailable(restaurant);
-  return <main>
-    <Banner kind="interior" title={ar ? "عن المطعم" : "About the restaurant"} src={heroSource(restaurant)} />
-    <div className={styles.about}>
-      <section className={`${styles.story} ${hasContact ? styles.withContact : ""}`}>
-        <div>
-          <h2>{restaurant.name}</h2>
-          {restaurant.description && <p><bdi>{restaurant.description}</bdi></p>}
-          <Link className={styles.action} href={href("/menu")}>{ar ? "تصفح المنيو" : "Browse menu"}<Arrow /></Link>
-        </div>
-        {hasContact && <section id="contact" className={styles.contact}>
-          <h3>{ar ? "تواصل معنا" : "Contact & visits"}</h3><ContactFacts />
-        </section>}
-      </section>
-      <div className={styles.aboutPhoto}><AboutImage src={restaurant.aboutImageUrl} name={restaurant.name} /></div>
-      <div className={styles.aboutCta}>
-        <Utensils size={27} aria-hidden="true" />
-        <h2>{ar ? "اكتشف أطباقنا" : "Explore the menu"}</h2>
-        <Link className={styles.action} href={href("/menu")}>{ar ? "عرض المنيو" : "View menu"}<Arrow /></Link>
-      </div>
-    </div>
   </main>;
 }
 

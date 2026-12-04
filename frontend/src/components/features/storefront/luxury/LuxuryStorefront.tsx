@@ -15,6 +15,7 @@ import { PublicProductImage } from "../PublicProductImage";
 import { ProductImageGallery } from "../ProductImageGallery";
 import { ProductMetadata } from "../ProductMetadata";
 import { useStorefront } from "../StorefrontContext";
+import { StorefrontBrand } from "../StorefrontBrand";
 import styles from "./LuxuryStorefront.module.css";
 
 function ProductImage({ product, sizes }: { product: PublicProduct; sizes: string }) {
@@ -41,7 +42,7 @@ export function LuxuryNavbar() {
       <div>{restaurant.address && <span>{restaurant.address}</span>}{restaurant.openingHours && <span>{restaurant.openingHours}</span>}{restaurant.phone && <a href={`tel:${restaurant.phone.replace(/[^+\d]/g, "")}`}>{restaurant.phone}</a>}</div>
     </div>}
     <div className={styles.navInner}>
-      <Link href={href("/")} className={styles.wordmark} aria-label={restaurant.name}>{restaurant.logoUrl && <span className="relative me-2 inline-block size-8 align-middle"><PublicProductImage src={restaurant.logoUrl} alt={restaurant.name} className="object-contain" sizes="32px" /></span>}{restaurant.name}</Link>
+      <StorefrontBrand href={href("/")} restaurant={restaurant} className={styles.wordmark} />
       <nav className={styles.navLinks} aria-label={locale === "ar" ? "التنقل الرئيسي" : "Main navigation"}>{links.map(({ path, label }) => {
         const active = path === "/" ? pathname === href("/") : path.includes("#") ? false : pathname === href(path) || pathname.startsWith(`${href(path)}/`);
         return <Link key={path} href={href(path)} aria-current={active ? "page" : undefined}>{label}</Link>;
@@ -106,11 +107,6 @@ export function LuxuryProduct({ product }: { product: PublicProduct }) {
   const { restaurant, categories, href } = useStorefront();
   const category = categories.find((item) => item.id === product.categoryId);
   return <main className={styles.product}><Link href={href("/menu")} className={styles.back}>{ar ? "العودة للمنيو" : "Back to menu"}</Link><article className={styles.productLayout}><div className={styles.productVisual}>{hasImage(product) ? <ProductImageGallery product={product} sizes="(min-width: 900px) 50vw, 100vw" className={styles.image} /> : <div className={styles.productNoImage}><span>{restaurant.name}</span><strong>{product.name}</strong></div>}</div><div className={styles.productCopy}>{category && <span>{category.name}</span>}<h1>{product.name}</h1>{product.description && <p className="whitespace-pre-line">{product.description}</p>}<strong>{productDisplayPrice(product, restaurant.currency, locale)}</strong>{!product.variants?.length && product.oldPrice != null && product.oldPrice > product.price && <del>{publicMoney(product.oldPrice, restaurant.currency, locale)}</del>}<ProductMetadata product={product} locale={locale} /><ProductPurchase product={product} buttonClassName={styles.mainAction} /></div></article></main>;
-}
-
-export function LuxuryAbout() {
-  const { restaurant } = useStorefront();
-  return <main className={styles.about}><LuxuryContact restaurant={restaurant} /></main>;
 }
 
 export function LuxuryFooter() {

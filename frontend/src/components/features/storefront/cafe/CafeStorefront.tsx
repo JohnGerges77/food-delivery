@@ -15,6 +15,7 @@ import { ProductImageGallery } from "../ProductImageGallery";
 import { ProductPurchase } from "../ProductPurchase";
 import { PublicProductImage } from "../PublicProductImage";
 import { useStorefront } from "../StorefrontContext";
+import { StorefrontBrand } from "../StorefrontBrand";
 import type { ThemeFrameProps } from "../StorefrontFrame";
 import { StorefrontLink as Link } from "../StorefrontLink";
 import styles from "./CafeStorefront.module.css";
@@ -23,7 +24,7 @@ function Arrow() {
   return <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" className={styles.arrow} />;
 }
 
-function Brand({ restaurant, href }: { restaurant: PublicRestaurant; href: string }) {
+function FooterBrand({ restaurant, href }: { restaurant: PublicRestaurant; href: string }) {
   const [src] = restaurantImageSources(restaurant.slug, [restaurant.logoUrl]);
   const [failed, setFailed] = useState<string | null>(null);
   return <Link href={href} className={styles.brand}>
@@ -47,7 +48,7 @@ function CafeNavbar() {
 
   return <header data-storefront-header className={styles.nav}>
     <div className={styles.navInner}>
-      <Brand restaurant={restaurant} href={href("/")} />
+      <StorefrontBrand restaurant={restaurant} href={href("/")} className={styles.brand} />
       <nav aria-label={ar ? "التنقل الرئيسي" : "Main navigation"} className={styles.navLinks}>
         {links.map(({ path, label }) => {
           const target = href(path);
@@ -78,7 +79,7 @@ function BrowseMenu({ href }: { href: string }) {
 }
 
 function CafeHero({ page, title, description, sources, children }: {
-  page: "home" | "menu" | "about";
+  page: "home" | "menu";
   title: string;
   description?: string | null;
   sources: string[];
@@ -155,11 +156,11 @@ export function CafeHome({ restaurant, offers }: { restaurant: PublicRestaurant;
         </li>)}
       </ul>
     </section>}
-    <CafeContact restaurant={restaurant} home />
+    <CafeContact restaurant={restaurant} />
   </main>;
 }
 
-function CafeContact({ restaurant, home = false }: { restaurant: PublicRestaurant; home?: boolean }) {
+function CafeContact({ restaurant }: { restaurant: PublicRestaurant }) {
   const ar = useLocale() === "ar";
   const { href } = useStorefront();
   const phone = restaurant.phone?.replace(/[^+\d]/g, "");
@@ -174,19 +175,13 @@ function CafeContact({ restaurant, home = false }: { restaurant: PublicRestauran
     { label: "Instagram", url: restaurant.socialLinks.instagram },
     { label: "Facebook", url: restaurant.socialLinks.facebook },
   ].filter((link): link is { label: string; url: string } => Boolean(link.url && /^https?:\/\//i.test(link.url)));
-  const hasContact = facts.length > 0 || socials.length > 0;
-  const hasStory = !home && Boolean(restaurant.description?.trim());
-  if (!hasContact && !hasStory) return <span id="contact" />;
+  if (!facts.length && !socials.length) return <span id="contact" />;
 
-  return <section className={styles.contact} id="contact" data-home-contact={home} data-has-story={hasStory} data-has-contact={hasContact}>
-    {hasStory && <div className={styles.story}>
-      <h2>{ar ? "عن المطعم" : "The restaurant"}</h2>
-      <p>{restaurant.description}</p>
-    </div>}
-    {hasContact && <div className={styles.contactCard}>
+  return <section className={styles.contact} id="contact">
+    <div className={styles.contactCard}>
       <div className={styles.sectionHeading}>
         <h2>{ar ? "تواصل معنا" : "Get in touch"}</h2>
-        {home && <Link href={href("/about")} className={styles.textLink}>{ar ? "عن المطعم" : "About"}<Arrow /></Link>}
+        <Link href={href("/about")} className={styles.textLink}>{ar ? "عن المطعم" : "About"}<Arrow /></Link>
       </div>
       {facts.length > 0 && <dl className={styles.facts}>
         {facts.map(({ label, value, url, icon: Icon }) => <div key={label}>
@@ -199,7 +194,7 @@ function CafeContact({ restaurant, home = false }: { restaurant: PublicRestauran
           {label === "WhatsApp" && <MessageCircle size={17} aria-hidden="true" />}{label}
         </a>)}
       </div>}
-    </div>}
+    </div>
   </section>;
 }
 
@@ -246,18 +241,6 @@ export function CafeProduct({ product }: { product: PublicProduct }) {
   </main>;
 }
 
-export function CafeAbout() {
-  const ar = useLocale() === "ar";
-  const { restaurant, href } = useStorefront();
-  const sources = restaurantImageSources(restaurant.slug, [restaurant.aboutImageUrl]);
-  return <main>
-    <CafeHero page="about" title={ar ? "من نحن" : "About us"} description={restaurant.name} sources={sources}>
-      <BrowseMenu href={href("/menu")} />
-    </CafeHero>
-    <CafeContact restaurant={restaurant} />
-  </main>;
-}
-
 export function CafeUnavailable() {
   const ar = useLocale() === "ar";
   const router = useRouter();
@@ -279,7 +262,7 @@ export function CafeFooter() {
   return <footer className={styles.footer}>
     <div className={styles.footerInner}>
       <div className={styles.footerTop}>
-        <Brand restaurant={restaurant} href={href("/")} />
+        <FooterBrand restaurant={restaurant} href={href("/")} />
         <nav aria-label={ar ? "روابط التذييل" : "Footer navigation"}>
           <Link href={href("/menu")}>{ar ? "المنيو" : "Menu"}</Link>
           <Link href={href("/about")}>{ar ? "عن المطعم" : "About"}</Link>

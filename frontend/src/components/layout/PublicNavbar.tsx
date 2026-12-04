@@ -1,14 +1,13 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { Languages, ShoppingCart } from "lucide-react";
 import { CartAttention } from "@/components/features/storefront/CartAttention";
 import { StorefrontLink as Link } from "@/components/features/storefront/StorefrontLink";
 import { usePathname } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 import { useStorefront } from "@/components/features/storefront/StorefrontContext";
-import { PublicProductImage } from "@/components/features/storefront/PublicProductImage";
+import { StorefrontBrand } from "@/components/features/storefront/StorefrontBrand";
 import { useCartStore } from "@/store/cart-store";
 import { cn } from "@/lib/utils";
 
@@ -37,27 +36,10 @@ export function PublicNavbar() {
   const cartIsActive = pathname === href(routes.cart) || pathname === href(routes.checkout);
 
   return (
-    <nav data-storefront-header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-3 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6">
+    <nav data-storefront-header className="sticky top-0 z-50 border-b border-[color:var(--border)] bg-[color:var(--background)]/75 px-4 py-1.5 shadow-[0_18px_60px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:px-6">
       <div className="mx-auto grid max-w-7xl grid-cols-2 items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
-        <Link
-          className="group inline-flex w-fit items-center"
-          href={homeHref}
-          aria-label={restaurant.name}
-        >
-          <span className="relative block h-12 w-36 overflow-hidden sm:h-14 sm:w-40 lg:h-12 lg:w-36">
-            {restaurant.logoUrl ? <PublicProductImage alt={restaurant.name} className="object-contain" src={restaurant.logoUrl} sizes="160px" /> : <Image
-              src="/headIcon.webp"
-              unoptimized
-              alt="Savora"
-              width={1536}
-              height={1024}
-              sizes="(min-width: 1024px) 144px, 160px"
-              className="absolute -left-12 -top-[3.25rem] h-[8.75rem] w-[13.125rem] max-w-none object-contain transition-transform duration-300 group-hover:scale-105 sm:-left-14 sm:-top-[3.75rem] sm:h-40 sm:w-60 lg:-left-12 lg:-top-[3.25rem] lg:h-[8.75rem] lg:w-[13.125rem]"
-            />}
-          </span>
-          <span className="sr-only">{restaurant.name}</span>
-        </Link>
 
+        <StorefrontBrand restaurant={restaurant} href={homeHref} className="text-lg" />
         <div className="order-3 col-span-2 flex items-center justify-center gap-2 rounded-full border border-[color:var(--border)] bg-[color:var(--glass)] p-1 text-sm text-[color:var(--text-muted)] sm:gap-3 lg:order-none lg:col-span-1">
           {links.map((link) => {
             const isActive = isActivePath(pathname, link.href, homeHref);

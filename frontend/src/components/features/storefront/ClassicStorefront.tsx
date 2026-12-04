@@ -35,14 +35,6 @@ export function ClassicProduct({ product }: { product: PublicProduct }) {
   </main>;
 }
 
-export function ClassicAbout() {
-  const { restaurant } = useStorefront();
-  return <main className="min-h-screen overflow-hidden bg-[color:var(--background)] text-[color:var(--text)]">
-    <WhyChoose restaurant={restaurant} />
-    <ContactSection />
-  </main>;
-}
-
 export function ClassicHomeContent({ initialProducts, offers }: { initialProducts: PublicProduct[]; offers: PublicProduct[] }) {
   const { restaurant } = useStorefront();
   return <><BestItems products={offers} /><FeaturedProducts products={initialProducts} /><WhyChoose restaurant={restaurant} /><ContactSection /></>;

@@ -10,7 +10,7 @@
 .root:dir(rtl) { --aqua-display: var(--font-tajawal), Arial, sans-serif; }
 .root ::selection { background: var(--sf-highlight); color: var(--sf-text); }
 .root a, .root button, .root input, .root select { -webkit-tap-highlight-color: transparent; }
-.root :where(.header, .banner, .footer, .aboutCta) {
+.root :where(.header, .banner, .footer) {
   --sf-focus-ring: var(--sf-photo-ink);
   color: var(--sf-dark-text);
 }
@@ -149,7 +149,7 @@
 .waveNear { fill: color-mix(in srgb, var(--sf-primary) 30%, var(--sf-background)); }
 .waveSurface { fill: var(--sf-background); }
 
-.homeCatalog, .featured, .homeContact, .product, .about, .footerInner {
+.homeCatalog, .featured, .homeContact, .product, .footerInner {
   width: min(100%, var(--aqua-width));
   margin-inline: auto;
   padding-inline: var(--aqua-gutter);
@@ -315,24 +315,12 @@
 .productCopy :global([data-product-quantity] button:disabled) { opacity: .45; cursor: default; }
 .productCopy :global([data-product-quantity] output) { min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
 
-.about { padding-block: clamp(22px, 4vw, 60px); }
-.story { display: grid; gap: 32px; }
-.withContact { grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr); }
-.story p { max-width: 56ch; margin-block: 16px 22px; color: var(--sf-text-muted); font-size: 1.08rem; line-height: 1.65; white-space: pre-line; overflow-wrap: anywhere; }
-.story .action { margin-block-start: 12px; }
-.contact { padding-inline-start: clamp(16px, 4vw, 55px); border-inline-start: 1px solid var(--aqua-fine-line); scroll-margin-top: 122px; }
-.contact h3 { font-size: 1.2rem; font-weight: 700; }
 .fact { position: relative; display: grid; align-content: center; gap: 3px; min-height: 75px; padding: 12px 0 12px 0; padding-inline-start: 59px; border-bottom: 1px solid var(--aqua-fine-line); }
 .fact dt { color: var(--sf-text-muted); font-size: .875rem; }
 .fact dt > span { position: absolute; inset-inline-start: 0; inset-block-start: 14px; width: 43px; height: 43px; display: grid; place-items: center; border-radius: 12px; background: var(--sf-surface-alt); color: var(--sf-accent-ink); }
 .fact dd { width: fit-content; max-width: 100%; overflow-wrap: anywhere; font-weight: 700; }
 .socials { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-block-start: 10px; }
 .socials a { min-height: 44px; display: inline-flex; align-items: center; color: var(--sf-accent-ink); text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
-.aboutPhoto > div { width: 100%; max-width: none; aspect-ratio: 3; margin-block: 33px 0; }
-.aboutCta { margin-block-start: 30px; display: flex; gap: 12px 20px; flex-wrap: wrap; align-items: center; padding: clamp(19px, 3vw, 32px); border-radius: 16px; background: var(--hero-background); }
-.aboutCta > svg { color: var(--sf-photo-ink); }
-.aboutCta h2 { font-size: clamp(1.2rem, 3vw, 1.9rem); font-weight: 700; }
-.aboutCta .action { margin-inline-start: auto; }
 
 .footer { position: relative; overflow: clip; background: var(--footer-background); }
 .footerInner { padding-block: 37px 18px; }
@@ -417,10 +405,7 @@
   .quickSearch .searchCategory { grid-row: 2; grid-column: 1 / -1; }
   .quickSearch .action { min-width: 0; padding-inline: 14px; grid-column: 2; grid-row: 1; }
   .categoryGrid { margin-block-start: 15px; }
-  .productLayout, .withContact, .footerMain, .homeContact .contactFacts dl { grid-template-columns: minmax(0, 1fr); }
-  .contact { padding: 0; border: 0; }
-  .aboutPhoto > div { aspect-ratio: 1.55; }
-  .aboutCta .action { margin-inline-start: 0; }
+  .productLayout, .footerMain, .homeContact .contactFacts dl { grid-template-columns: minmax(0, 1fr); }
   .menu :global([data-menu-card-body]), .featured :global([data-menu-card-body]) { padding: 9px; }
   .root :global([data-menu-card-actions] [data-product-action]) { min-width: 44px; min-height: 44px; }
   .footerMark { width: 130px; inset-block-end: -28px; }
