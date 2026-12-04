@@ -28,7 +28,11 @@ export function AreaChart({ rows, granularity, locale, currency, kind }: {
     { key: "ordersCreated" as const, label: locale === "ar" ? "طلبات أُنشئت" : "Orders created", color: colors[0] },
     { key: "ordersDelivered" as const, label: locale === "ar" ? "طلبات سُلّمت" : "Orders delivered", color: colors[1] },
   ] : [{ key: "deliveredOrderValue" as const, label: locale === "ar" ? "قيمة الطلبات المسلّمة" : "Delivered order value", color: colors[0] }];
-  const max = Math.max(1, ...rows.flatMap((row) => series.map((item) => row[item.key])));
+  const peak = Math.max(1, ...rows.flatMap((row) => series.map((item) => row[item.key])));
+  const divisions = Math.min(4, Math.ceil(peak));
+  const step = Math.ceil(peak / divisions);
+  const max = step * divisions;
+  const ticks = Array.from({ length: divisions + 1 }, (_, index) => index * step);
   const x = (i: number) => 44 + (i / Math.max(1, rows.length - 1)) * 652;
   const y = (n: number) => 226 - (n / max) * 184;
   const line = (key: typeof series[number]["key"]) => rows.map((row, i) => `${i ? "L" : "M"}${x(i).toFixed(2)} ${y(row[key]).toFixed(2)}`).join(" ");
@@ -41,7 +45,10 @@ export function AreaChart({ rows, granularity, locale, currency, kind }: {
     </div>
     <svg className="mt-2 h-44 w-full sm:h-60" viewBox="0 0 740 258" preserveAspectRatio="none" role="img" aria-label={chartSummary(locale, rows.length, granularity, series.map((s) => `${s.label}: ${rows.reduce((sum, r) => sum + r[s.key], 0)}`).join("; "))}>
       <defs>{series.map((s) => <linearGradient id={`${id}-${s.key}`} x1="0" x2="0" y1="0" y2="1" key={s.key}><stop offset="0%" stopColor={s.color} stopOpacity=".32" /><stop offset="100%" stopColor={s.color} stopOpacity=".015" /></linearGradient>)}</defs>
-      {[0, 0.25, 0.5, 0.75, 1].map((step) => <g key={step}><line x1="44" x2="696" y1={y(max * step)} y2={y(max * step)} stroke="var(--border)" strokeDasharray="3 5" /><text x="38" y={y(max * step) + 4} textAnchor="end" fill="var(--text-muted)" fontSize="11">{kind === "value" ? number(max * step, locale) : number(Math.round(max * step), locale)}</text></g>)}
+      {ticks.map((tick) => <g key={tick}>
+        <line x1="44" x2="696" y1={y(tick)} y2={y(tick)} stroke="var(--border)" strokeDasharray="3 5" />
+        <text x="38" y={y(tick) + 4} textAnchor="end" fill="var(--text-muted)" fontSize="11">{number(tick, locale)}</text>
+      </g>)}
       {series.map((s) => <g key={s.key}><path d={area(s.key)} fill={`url(#${id}-${s.key})`} /><path d={line(s.key)} fill="none" stroke={s.color} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" /></g>)}
       {selected && active !== null ? <line x1={x(active)} x2={x(active)} y1="42" y2="226" stroke="rgba(255,255,255,.4)" strokeDasharray="4 4" /> : null}
       {rows.map((row, i) => <rect key={`hit-${row.bucketStart}`} x={rows.length === 1 ? 44 : x(i) - 326 / (rows.length - 1)} y="42" width={652 / Math.max(1, rows.length - 1)} height="184" fill="transparent" aria-hidden="true" onPointerEnter={() => setActive(i)} onClick={() => setActive(active === i ? null : i)} />)}

@@ -2,11 +2,12 @@
 
 import { orderReference } from "@/lib/order-reference";
 
+import { OwnerOrderActivity } from "./owner-order-activity";
 import { ownerText } from "./owner-copy";
 
 import { RefreshCw } from "lucide-react";
 import { useLocale } from "next-intl";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 import { ApiError } from "@/services/api-client";
@@ -54,6 +55,7 @@ function AnalyticsView({ restaurant, currency }: { restaurant: string; currency:
   const [rankBy, setRankBy] = useState<ProductRank>("quantitySold");
   const [limit, setLimit] = useState<5 | 10>(5);
   const [top, setTop] = useState<(Entry<TopProducts> & { rankBy: ProductRank; limit: 5 | 10 }) | undefined>();
+  const reportOrders = useContext(OwnerOrderActivity);
   const [recent, setRecent] = useState<{ orders?: OwnerOrder[]; error?: boolean }>({});
   useEffect(() => {
     const controller = new AbortController(); let cancelled = false;
@@ -79,13 +81,17 @@ function AnalyticsView({ restaurant, currency }: { restaurant: string; currency:
   }, [period, rankBy, limit, revision, restore]);
   useEffect(() => {
     let cancelled = false;
-    void listOwnerOrders({ page: 1, limit: 5 }).then((result) => { if (!cancelled) setRecent({ orders: result.orders }); }).catch((error: unknown) => {
+    void listOwnerOrders({ page: 1, limit: 5 }).then((result) => {
+      if (cancelled) return;
+      setRecent({ orders: result.orders });
+      reportOrders(result.orders);
+    }).catch((error: unknown) => {
       if (cancelled) return;
       if (error instanceof ApiError && error.status === 401) { void restore(); return; }
       setRecent({ error: true });
     });
     return () => { cancelled = true; };
-  }, [revision, restore]);
+  }, [revision, restore, reportOrders]);
   const refresh = () => { setData({}); setTop(undefined); setRecent({}); setRevision((n) => n + 1); };
   const overview = data.overview?.period === period ? data.overview.value : undefined;
   const trends = data.trends?.period === period ? data.trends.value : undefined;
@@ -106,10 +112,10 @@ function AnalyticsView({ restaurant, currency }: { restaurant: string; currency:
     { title: t.cancelled, metric: overview.cancelledOrders, format: (n: number) => count(n, locale) },
     { title: t.completion, metric: overview.deliveryCompletionRate, format: (n: number) => `${count(n, locale)}%` },
   ] : [];
-  return <section className="space-y-3 sm:space-y-4">
+  return <section className="owner-overview space-y-3 sm:space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <div className="min-w-0 [overflow-wrap:anywhere]">
-        <p className="font-bold">{restaurant}</p>
+        <p className="owner-restaurant-title font-bold">{restaurant}</p>
         <p className="text-xs text-[color:var(--text-muted)]">{overview ? utcWindow(overview.from, overview.toExclusive, locale) : t.period}</p>
       </div>
       <div className="flex w-full items-center gap-2 sm:w-auto">

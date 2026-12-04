@@ -14,11 +14,11 @@ export function CatalogActions({ name, busy, opening, onEdit, onMore }: {
 }) {
   const ar = useLocale() === "ar";
   return <div className="owner-row-actions flex items-center justify-end gap-1">
-    <button type="button" className="owner-icon-action flex min-w-11 gap-1.5 px-2 text-sm font-semibold"
+    <button type="button" className="owner-icon-action owner-row-edit flex min-w-11 gap-1.5 px-2 text-sm font-semibold"
       aria-label={ar ? `تعديل ${name}` : `Edit ${name}`} disabled={busy || opening} onClick={onEdit}>
       <Pencil aria-hidden="true" className="hidden sm:block" size={14} />{ar ? "تعديل" : "Edit"}
     </button>
-    <button type="button" className="owner-icon-action size-11" aria-haspopup="dialog"
+    <button type="button" className="owner-icon-action owner-row-menu size-11" aria-haspopup="dialog"
       aria-label={ar ? `إجراءات ${name}` : `More actions for ${name}`} disabled={busy || opening} onClick={onMore}>
       <Ellipsis aria-hidden="true" size={20} />
     </button>

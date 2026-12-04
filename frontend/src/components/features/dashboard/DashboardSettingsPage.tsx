@@ -2,7 +2,7 @@
 
 import { ownerText } from "./owner-copy";
 
-import { CheckCircle2, LoaderCircle, Save } from "lucide-react";
+import { CheckCircle2, Clock3, Images, LoaderCircle, MessageCircle, Palette, Save, Store, Truck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useLocale } from "next-intl";
 import { ApiError } from "@/services/api-client";
@@ -174,14 +174,14 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
       {[8, 4].map((count) => <DashboardCard className="p-6" key={count}><div className="h-7 w-48 rounded bg-white/10" /><div className="mt-6 grid gap-4 sm:grid-cols-2">{Array.from({ length: count }, (_, index) => <div className="h-16 rounded-xl bg-white/[0.06]" key={index} />)}</div></DashboardCard>)}
     </div> : !form || !restaurant ? <DashboardCard className="p-6"><p role="alert" className="text-red-200">{ownerText(ar ? "ar" : "en", error)}</p><ActionButton className="mt-5" onClick={() => { setLoading(true); setError(""); setReload((value) => value + 1); }}>{ownerText((ar ? "ar" : "en"), "Retry")}</ActionButton></DashboardCard> :
     <form id="owner-settings-form" noValidate onSubmit={(event) => void save(event)} className="grid max-w-5xl gap-3">
-      <SettingsSection title={ar ? "بيانات المطعم" : "Restaurant profile"} expanded invalid={profile.some(([key]) => Boolean(errors[key]))}>
+      <SettingsSection icon={Store} title={ar ? "بيانات المطعم" : "Restaurant profile"} expanded invalid={profile.some(([key]) => Boolean(errors[key]))}>
         <div className="grid gap-3 sm:grid-cols-2">{profile.map(([key, label, type]) => field(key, label, type))}</div>
         <p className="mt-3 text-sm text-[color:var(--text-muted)]">{ar ? "رابط المطعم" : "Storefront slug"} <bdi className="font-semibold">{restaurant.slug}</bdi></p>
       </SettingsSection>
-      <SettingsSection title={ar ? "ساعات العمل" : "Opening hours"} invalid={Boolean(errors.openingHours)}>
+      <SettingsSection icon={Clock3} title={ar ? "ساعات العمل" : "Opening hours"} invalid={Boolean(errors.openingHours)}>
         {field("openingHours", ar ? "النص المعروض في المنيو" : "Hours shown on the storefront")}
       </SettingsSection>
-      <SettingsSection title={ar ? "روابط التواصل وواتساب" : "Social links and WhatsApp"} invalid={social.some(([key]) => Boolean(errors[key])) || Boolean(errors.whatsapp)}>
+      <SettingsSection icon={MessageCircle} title={ar ? "روابط التواصل وواتساب" : "Social links and WhatsApp"} invalid={social.some(([key]) => Boolean(errors[key])) || Boolean(errors.whatsapp)}>
         <div className="grid gap-3 sm:grid-cols-2">{social.map(([key, label, type]) => field(key, label, type))}
           {restaurant.onlineOrderingEnabled !== false && field("whatsapp", ar ? "رقم واتساب" : "WhatsApp number", "tel")}
         </div>
@@ -192,7 +192,7 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
             onChange={(event) => change("whatsappOrderingEnabled", event.target.checked)} className="size-5 shrink-0 accent-[color:var(--primary)]" />
         </label>}
       </SettingsSection>
-      <SettingsSection title={restaurant.onlineOrderingEnabled === false ? (ar ? "منيو رقمية فقط" : "Digital Menu Only") : (ar ? "الطلبات والتوصيل" : "Ordering and delivery")}
+      <SettingsSection icon={Truck} title={restaurant.onlineOrderingEnabled === false ? (ar ? "منيو رقمية فقط" : "Digital Menu Only") : (ar ? "الطلبات والتوصيل" : "Ordering and delivery")}
         expanded invalid={Boolean(errors.deliveryFee || errors.minimumOrder || errors.estimatedDeliveryTime)}>
         {restaurant.onlineOrderingEnabled === false ?
           <p className="text-sm text-[color:var(--text-muted)]">{ar ? "يتحكم مدير المنصة في إتاحة الطلبات. يمكنك إدارة المنيو ومراجعة الطلبات السابقة." : "Platform Admin controls online ordering. You can manage the menu and review past orders."}</p> :
@@ -206,7 +206,7 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
             </label>
           </div>}
       </SettingsSection>
-      <SettingsSection title={ar ? "صور واجهة المطعم والمنيو" : "Storefront and menu images"}
+      <SettingsSection icon={Images} title={ar ? "صور واجهة المطعم والمنيو" : "Storefront and menu images"}
         invalid={Boolean(errors.logoUrl || errors.aboutImageUrl || errors.heroImageUrl || errors.menuHeroImageUrl || errors.heroProductId)}>
         <div className="grid gap-3">
           {field("logoUrl", "Logo URL", "url")}
@@ -242,7 +242,7 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
           })()}
         </div>
       </SettingsSection>
-      <SettingsSection title={ar ? "المظهر" : "Appearance"} invalid={Boolean(errors.brandName || errors.primaryColor)}>
+      <SettingsSection icon={Palette} title={ar ? "المظهر" : "Appearance"} invalid={Boolean(errors.brandName || errors.primaryColor)}>
         <div className="grid gap-3">
             {field("brandName", "Brand Name")}
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">

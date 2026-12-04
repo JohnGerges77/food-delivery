@@ -12,7 +12,7 @@ export function OwnerImagePreview({ src, label }: { src: string; label: string }
   const blob = src.startsWith("blob:");
   return <>
     <button aria-label={ar ? `تكبير ${label}` : `Enlarge ${label}`} aria-haspopup="dialog" type="button"
-      onClick={() => setOpen(true)} className="owner-thumbnail block size-16">
+      onClick={() => setOpen(true)} className="owner-thumbnail owner-image-preview block size-16">
       {blob ? <Image alt="" src={src} unoptimized fill sizes="64px" className="object-cover" /> : <CatalogImage src={src} alt="" sizes="64px" thumbnail />}
     </button>
     <DashboardModal open={open} title={label} onClose={() => setOpen(false)}>

@@ -5,7 +5,7 @@ import { orderReference } from "@/lib/order-reference";
 
 import { Eye, MapPin, Phone, RefreshCw, ShoppingBag } from "lucide-react";
 import { useLocale } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/services/api-client";
 import { getOwnerOrder, listOwnerOrders, nextOrderStatuses, visibleOrderStatuses, operationalOrderStatus,
   ownerOrderDate, ownerOrderMethodLabel, ownerOrderMoney, ownerOrderStatusLabel,
@@ -13,6 +13,7 @@ import { getOwnerOrder, listOwnerOrders, nextOrderStatuses, visibleOrderStatuses
   type OwnerOrder, type OwnerOrderMethod, type OwnerOrderStatus, type OwnerOrderStatusGroup } from "@/services/owner-orders-service";
 import type { OwnerPagination } from "@/services/owner-catalog-common";
 import { useAuthStore } from "@/store/auth-store";
+import { OwnerOrderActivity } from "./owner-order-activity";
 import { CatalogFilterBar } from "./CatalogManagement";
 import { CatalogImage } from "./CatalogImage";
 import {
@@ -65,6 +66,7 @@ function OwnerOrdersView({ currency }: { currency: string }) {
   const [actionError, setActionError] = useState("");
   const [feedback, setFeedback] = useState("");
   const detailRequest = useRef(0);
+  const reportOrders = useContext(OwnerOrderActivity);
   const listKey = JSON.stringify({ page, activeTab, method, orderNumber, dateRange });
   const pageReady = loadedKey === listKey;
   const visibleOrders = pageReady ? items : [];
@@ -84,6 +86,7 @@ function OwnerOrdersView({ currency }: { currency: string }) {
         return;
       }
       setItems(result.orders); setPagination(result.pagination); setLoadedKey(listKey); setLoading(false);
+      if (page === 1 && activeTab === "all" && method === "all" && !orderNumber && !dateRange.from && !dateRange.to) reportOrders(result.orders);
     }).catch((error: unknown) => {
       if (cancelled) return;
       if (error instanceof ApiError && error.status === 401) { void restore(); return; }
@@ -91,7 +94,7 @@ function OwnerOrdersView({ currency }: { currency: string }) {
       setLoading(false);
     });
     return () => { cancelled = true; };
-  }, [listKey, page, activeTab, method, orderNumber, dateRange, revision, restore, isArabic]);
+  }, [listKey, page, activeTab, method, orderNumber, dateRange, revision, restore, isArabic, reportOrders]);
 
   function refresh() { setLoading(true); setLoadError(""); setRevision((value) => value + 1); }
   function applySearch(event: React.FormEvent<HTMLFormElement>) {

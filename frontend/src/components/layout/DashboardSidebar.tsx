@@ -1,10 +1,12 @@
 "use client";
 
-import { BarChart3, FolderOpen, LayoutDashboard, Package, Settings, ShoppingBag } from "lucide-react";
+import Image from "next/image";
+import { FolderOpen, LayoutDashboard, Package, Settings, ShoppingBag, Store } from "lucide-react";
 import { useLocale } from "next-intl";
 import { useEffect } from "react";
 import { DashboardModal } from "@/components/features/dashboard/DashboardUI";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useAuthStore } from "@/store/auth-store";
 import { routes } from "@/lib/routes";
 
 export const ownerNavigation = [
@@ -18,6 +20,7 @@ export const ownerNavigation = [
 export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname();
   const ar = useLocale() === "ar";
+  const context = useAuthStore((state) => state.context);
   useEffect(() => {
     if (!open) return;
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -36,13 +39,28 @@ export function DashboardSidebar({ open, onClose }: { open: boolean; onClose: ()
     </nav>;
   }
 
+  const brand = <span className="owner-brand">
+    <span className="owner-brand-mark"><Image src="/logo.webp" alt="" fill sizes="80px" loading="eager" /></span>
+    <span><bdi dir="ltr" className="owner-brand-name">SAVORA</bdi>
+      <span className="owner-brand-context">{ar ? "إدارة المطعم" : "Restaurant management"}</span></span>
+  </span>;
+  const identity = context && <div className="owner-rail-identity">
+    <Store size={17} aria-hidden="true" />
+    <div className="min-w-0">
+      <p className="truncate text-sm font-bold" title={context.restaurant.name}><bdi>{context.restaurant.name}</bdi></p>
+      <p className="truncate text-xs text-[color:var(--text-muted)]" title={context.user.name}><bdi>{context.user.name}</bdi></p>
+    </div>
+  </div>;
+
   return <>
-    <aside className="owner-sidebar fixed inset-y-0 start-0 z-40 hidden px-3 pt-3 lg:flex">
-      <Link href={routes.dashboard} className="mb-4 flex min-h-11 items-center gap-2 px-3 font-bold">
-        <BarChart3 size={20} className="text-[color:var(--owner-accent)]" aria-hidden="true" />Savora
-      </Link>
+    <aside className="owner-sidebar fixed inset-y-0 start-0 z-40">
+      <Link href={routes.dashboard} className="owner-rail-brand">{brand}</Link>
       {nav()}
+      {identity}
     </aside>
-    <DashboardModal open={open} title="Savora" onClose={onClose} drawer>{nav(onClose)}</DashboardModal>
+    <DashboardModal open={open} title={brand} onClose={onClose} drawer>
+      {nav(onClose)}
+      {identity}
+    </DashboardModal>
   </>;
 }

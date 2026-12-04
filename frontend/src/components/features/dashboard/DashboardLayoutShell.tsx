@@ -7,14 +7,15 @@ import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 import { dashboardAccess, useAuthStore } from "@/store/auth-store";
+import { operationalOrderStatus, type OwnerOrder } from "@/services/owner-orders-service";
+import { OwnerOrderActivity } from "./owner-order-activity";
 import "./owner-dashboard.css";
 
 export function DashboardLayoutShell({ children }: { children: React.ReactNode }) {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const ar = useLocale() === "ar";
   const pathname = usePathname();
   const router = useRouter();
+  const restaurantId = useAuthStore((state) => state.context?.restaurant.id);
   const status = useAuthStore((state) => state.status);
   const restore = useAuthStore((state) => state.restore);
   const revalidate = useAuthStore((state) => state.revalidate);
@@ -55,11 +56,26 @@ export function DashboardLayoutShell({ children }: { children: React.ReactNode }
     );
   }
 
-  return (
-    <div className="owner-dashboard">
-      <DashboardSidebar open={menuOpen} onClose={closeMenu} />
-      <DashboardHeader menuOpen={menuOpen} onMenuClick={() => setMenuOpen(true)} />
+  return <OwnerWorkspace key={restaurantId}>{children}</OwnerWorkspace>;
+}
+
+function OwnerWorkspace({ children }: { children: React.ReactNode }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [latestPending, setLatestPending] = useState(0);
+  const [seenThrough, setSeenThrough] = useState(0);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const reportOrders = useCallback((orders: OwnerOrder[]) => {
+    const latest = orders.reduce((result, order) => operationalOrderStatus(order.status) === "pending"
+      ? Math.max(result, Date.parse(order.createdAt) || 0) : result, 0);
+    if (latest > 0) setLatestPending((previous) => Math.max(previous, latest));
+  }, []);
+
+  return <div className="owner-dashboard">
+    <DashboardSidebar open={menuOpen} onClose={closeMenu} />
+    <DashboardHeader menuOpen={menuOpen} onMenuClick={() => setMenuOpen(true)}
+      hasUnread={latestPending > seenThrough} onNotificationsRead={() => setSeenThrough(latestPending)} />
+    <OwnerOrderActivity.Provider value={reportOrders}>
       <main className="owner-main min-w-0 px-3 py-3 sm:px-5 sm:py-5 lg:px-6">{children}</main>
-    </div>
-  );
+    </OwnerOrderActivity.Provider>
+  </div>;
 }

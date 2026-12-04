@@ -273,7 +273,7 @@ function ProductEditor({ currency }: { currency: string }) {
                 <div className="min-w-0"><p className="font-bold">{product.name}</p><p className="line-clamp-1 text-xs text-[color:var(--text-muted)]">{product.description}</p></div>
               </div></td>
               <td>{categoryName(product)}{categoryHidden(product) && <span className="block text-xs text-[color:var(--owner-pending)]">{ar ? "مخفي من المنيو" : "Hidden from menu"}</span>}</td>
-              <td className="tabular-nums">{productDisplayPrice(product, currency, locale)}
+              <td className="owner-price tabular-nums">{productDisplayPrice(product, currency, locale)}
                 {!product.variants?.length && product.oldPrice !== null ? <span className="block text-xs text-[color:var(--text-muted)] line-through">{price(product.oldPrice)}</span> : null}
               </td>
               <td><StatusBadge status={product.isAvailable ? "Available" : "Unavailable"} />
@@ -290,7 +290,7 @@ function ProductEditor({ currency }: { currency: string }) {
             <p className="mt-0.5 [overflow-wrap:anywhere] text-xs text-[color:var(--text-muted)]"><bdi>{categoryName(product)}</bdi>
               {categoryHidden(product) && <span className="text-[color:var(--owner-pending)]">{ar ? " (مخفي من المنيو)" : " (hidden from menu)"}</span>}
             </p>
-            <p className="mt-1 text-sm font-bold tabular-nums"><bdi>{productDisplayPrice(product, currency, locale)}</bdi></p>
+            <p className="owner-price mt-1 text-sm font-bold tabular-nums"><bdi>{productDisplayPrice(product, currency, locale)}</bdi></p>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1"><StatusBadge status={product.isAvailable ? "Available" : "Unavailable"} />
               {product.isFeatured && <span className="owner-featured"><Star size={12} aria-hidden="true" />{copy("Featured")}</span>}
             </div>

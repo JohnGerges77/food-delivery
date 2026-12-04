@@ -52,7 +52,7 @@ export function StatusBadge({ status, label }: { status: string; label?: string 
 
 export function DashboardModal({ open, title, children, onClose, compact = false, drawer = false, initialFocus }: {
   open: boolean;
-  title: string;
+  title: React.ReactNode;
   children: React.ReactNode;
   onClose: () => void;
   compact?: boolean;
@@ -122,8 +122,9 @@ export function DashboardModal({ open, title, children, onClose, compact = false
   </dialog>;
 }
 
-export function SettingsSection({ title, children, expanded = false, invalid = false }: {
+export function SettingsSection({ title, icon: Icon, children, expanded = false, invalid = false }: {
   title: string;
+  icon: typeof ChevronDown;
   children: React.ReactNode;
   expanded?: boolean;
   invalid?: boolean;
@@ -132,7 +133,10 @@ export function SettingsSection({ title, children, expanded = false, invalid = f
   return <details className="owner-card owner-settings-section" open={open || invalid} onToggle={(event) => {
     setOpen(event.currentTarget.open);
   }}>
-    <summary><h2 className="text-base font-bold">{title}</h2><ChevronDown size={16} aria-hidden="true" /></summary>
+    <summary>
+      <h2 className="owner-setting-label"><Icon size={17} aria-hidden="true" />{title}</h2>
+      <ChevronDown className="owner-setting-chevron" size={16} aria-hidden="true" />
+    </summary>
     <div className="owner-settings-fields">{children}</div>
   </details>;
 }

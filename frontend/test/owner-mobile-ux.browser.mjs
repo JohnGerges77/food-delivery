@@ -5,6 +5,7 @@ import { join } from "node:path";
 const base = process.env.SAVORA_STOREFRONT_URL ?? "http://127.0.0.1:45170";
 const cdp = process.env.SAVORA_CDP_PORT ?? "45172";
 const phase = process.env.SAVORA_OWNER_PHASE ?? "after";
+const visualMatrix = process.env.SAVORA_OWNER_VISUAL_MATRIX === "1";
 const output = process.env.SAVORA_OWNER_RESULTS ?? "../docs/owner-mobile-ux";
 assert.match(new URL(base).hostname, /^(127\.0\.0\.1|localhost)$/);
 await mkdir(output, { recursive: true });
@@ -222,6 +223,7 @@ async function theme(value) {
   await js("localStorage.setItem('savora-theme', " + JSON.stringify(value) + ")");
 }
 async function shot(name) {
+  if (visualMatrix) await js("Promise.all([...document.querySelectorAll('.owner-brand-mark img')].map(img => img.decode().catch(() => {}))).then(() => true)");
   const image = await send("Page.captureScreenshot", { format: "png", captureBeyondViewport: false });
   await writeFile(join(output, phase + "-" + name + ".png"), Buffer.from(image.data, "base64"));
 }
@@ -233,12 +235,25 @@ async function click(selector) {
 }
 async function snapshot(route, locale, width, mode) {
   const result = await js("(() => { const box = e => Math.round(e.getBoundingClientRect().height); const main = document.querySelector('main'); const rows = [...main.querySelectorAll('article')].filter(e => e.getClientRects().length); return { viewport: innerWidth, client: document.documentElement.clientWidth, doc: document.documentElement.scrollWidth, theme: document.documentElement.dataset.theme, dir: document.dir, height: main.scrollHeight, header: document.querySelector('header') ? box(document.querySelector('header')) : null, firstRow: rows[0] ? Math.round(rows[0].getBoundingClientRect().top) : null, rows: rows.slice(0, 6).map(box), wholeRows: rows.filter(e => e.getBoundingClientRect().bottom <= innerHeight).length, title: document.querySelector('header h1')?.textContent, titleClips: Boolean(document.querySelector('header h1') && document.querySelector('header h1').scrollWidth > document.querySelector('header h1').clientWidth), desktopTable: [...main.querySelectorAll('table')].some(e => e.getClientRects().length), documentImages: [...main.querySelectorAll('img')].map(e=>[e.getAttribute('src'), e.loading]) }; })()");
+  if (visualMatrix) delete result.documentImages;
   measurements.push({ route: route || "overview", locale, width, mode, ...result });
   if (phase === "after") {
     assert.equal(result.doc, result.client, route + " / " + locale + " / " + width + " overflow");
     assert.equal(result.dir, locale === "ar" ? "rtl" : "ltr");
     assert.equal(result.theme, mode);
     assert.equal(result.titleClips, false);
+    if (route !== "login") {
+      const label = locale === "ar" ? (mode === "light" ? "التبديل للوضع الداكن" : "التبديل للوضع الفاتح")
+        : (mode === "light" ? "Switch to dark mode" : "Switch to light mode");
+      const toggle = button(label);
+      assert.ok(await js("Boolean(" + toggle + ") && " + toggle + ".getBoundingClientRect().height >= 44"));
+      if (width <= 412) assert.equal(result.header, 56, locale + " " + route + " mobile header");
+    }
+    if (width === 390 && ["products", "categories"].includes(route)) {
+      const typicalHeight = route === "products" ? 113 : 80;
+      assert.ok(result.rows.slice(0, 5).every((height) => Math.abs(height - typicalHeight) <= 2));
+      assert.ok(result.wholeRows >= (route === "products" ? 5 : 6));
+    }
     if (route !== "login") {
       assert.equal(await js("getComputedStyle(document.querySelector(\".owner-sidebar\")).display === \"none\""), width < 1024);
     }
@@ -480,14 +495,24 @@ async function runInteractions() {
   await shot("en-320-navigation");
   await click("document.querySelector('dialog[open] a[href$=\"/dashboard/products\"]')");
   await until("location.pathname.endsWith('/dashboard/products') && document.querySelector('header h1')?.textContent === 'Products'");
+  await until("document.querySelector('.owner-unread-dot')");
   await click(button("Notifications"));
   await until(opened("Check the Orders page"));
+  assert.equal(await js("Boolean(document.querySelector('.owner-unread-dot'))"), false);
   assert.equal(await js("document.querySelector('dialog[open] a').getAttribute('href')"), "/en/dashboard/orders");
   await escape();
   await click(button("Owner account"));
   assert.equal(await js("document.querySelector('dialog[open] a').getAttribute('href')"), "/en/savora-demo");
-  await click(textButton("Switch to light mode", dialog));
-  assert.equal(await js("document.documentElement.dataset.theme"), "light");
+  await escape();
+  await click(button("Switch to light mode"));
+  await until("document.documentElement.dataset.theme === 'light'");
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: "new PerformanceObserver(() => { window.ownerFirstPaintTheme ??= document.documentElement.dataset.theme; }).observe({ type: 'paint', buffered: true });" });
+  await navigate("en", "products", "Charcoal chicken");
+  await until("window.ownerFirstPaintTheme === 'light'");
+  await click(button("Open dashboard menu"));
+  await click("document.querySelector('dialog[open] a[href$=\"/dashboard/settings\"]')");
+  await until("location.pathname.endsWith('/dashboard/settings') && document.documentElement.dataset.theme === 'light'");
+  await click(button("Owner account"));
   await click(textButton("Log out", dialog));
   await until("location.pathname.endsWith('/dashboard/login')");
   await send("Page.navigate", { url: base + "/en/dashboard/settings" });
@@ -497,7 +522,7 @@ async function runInteractions() {
   await fill("admin-password", "fixture-password-only");
   await click(textButton("Login", "form"));
   await until("location.pathname.endsWith('/dashboard') && Boolean(document.querySelector('.owner-dashboard'))");
-  interactions.push("Activity time range, active drawer navigation, notifications, appearance, logout, protected-route redirect and sign-in");
+  interactions.push("Activity time range, active drawer navigation, unread notifications, first-paint theme and navigation persistence, logout, protected-route redirect and sign-in");
 }
 
 try {
@@ -507,27 +532,39 @@ try {
   await size(390);
   seed(10);
   await navigate("en", "categories", expected.en.categories);
-  for (const [locale, mode] of [["en", "dark"], ["ar", "light"]]) {
+  const standardPairs = [["en", "dark"], ["ar", "light"]];
+  const pairs = visualMatrix ? [...standardPairs, ["en", "light"], ["ar", "dark"]] : standardPairs;
+  const widths = [390, 320, 360, 375, 412, 768, 1024, 1440];
+  for (const [locale, mode] of pairs) {
     seed(10, locale);
     await theme(mode);
     for (const route of Object.keys(expected[locale])) {
       await navigate(locale, route, expected[locale][route]);
-      for (const width of [390, 320, 360, 375, 412, 768, 1024, 1440]) {
+      for (const width of widths) {
         await size(width);
         await snapshot(route, locale, width, mode);
-        if (width === 390 || (phase === "after" && width === 1440 && locale === "en")) await shot(locale + "-" + width + "-" + (route || "overview"));
+        if (visualMatrix ? (locale === "en" ? mode === "dark" : mode === "light") && [390, 1440].includes(width)
+          : width === 390 || (phase === "after" && width === 1440 && locale === "en")) {
+          await shot([locale, ...(visualMatrix ? [mode] : []), width, route || "overview"].join("-"));
+        }
       }
       await size(390);
     }
+    if (visualMatrix && (locale === "en" ? mode === "dark" : mode === "light")) {
+      await click(button(locale === "ar" ? "فتح قائمة لوحة التحكم" : "Open dashboard menu"));
+      await until("document.querySelector('dialog[open] [aria-current=page]')");
+      await shot([locale, mode, "390", "drawer"].join("-"));
+      await escape();
+    }
   }
   authenticated = false;
-  for (const locale of ["en", "ar"]) {
-    await theme(locale === "en" ? "dark" : "light");
+  for (const [locale, mode] of pairs) {
+    await theme(mode);
     await navigate(locale, "login", locale === "en" ? "Password" : "كلمة المرور");
-    for (const width of [390, 320, 360, 375, 412, 768, 1024, 1440]) {
+    for (const width of widths) {
       await size(width);
-      await snapshot("login", locale, width, locale === "en" ? "dark" : "light");
-      if (width === 390) await shot(locale + "-" + width + "-login");
+      await snapshot("login", locale, width, mode);
+      if (!visualMatrix && width === 390) await shot(locale + "-390-login");
     }
     await size(390);
   }
