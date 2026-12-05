@@ -29,13 +29,9 @@ export function RestaurantPhoneInput({ id, label, value, country, locale, disabl
           {countries.map(item => <option key={item.country} value={item.country}>{item.flag} {item.name} ({item.code})</option>)}
         </select>
       </div>
-      <input id={id} className={`${inputClass} min-w-0`} type="tel" inputMode="tel" value={display} maxLength={2048}
+      <input id={id} className={`${inputClass} min-w-0`} type="tel" inputMode="tel" value={value} maxLength={2048}
         disabled={disabled} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined}
-        onChange={event => {
-          const next = event.target.value;
-          const parts = internationalPhoneParts(next, selected);
-          onChange(parts?.national ?? next, parts?.country ?? selected);
-        }} />
+        onChange={event => onChange(event.target.value, selected)} />
     </div>
     {error && <p id={`${id}-error`} className="mt-2 text-sm text-red-300">{error}</p>}
   </div>;

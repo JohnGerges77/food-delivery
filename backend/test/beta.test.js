@@ -166,7 +166,7 @@ test('beta public browsing works while both order submission methods are gated o
     assert.equal(result.status, 200);
     const dto = (await result.json()).restaurant;
     assert.equal(dto.slug, 'demo');
-    assert.equal(dto.socialLinks.whatsapp, null);
+    assert.equal(dto.socialLinks.whatsapp, 'https://wa.me/12025550100');
     assert.equal(dto.whatsappOrderingAvailable, false);
     for (const submissionMethod of ['direct', 'whatsapp']) {
       const response = await fetch(base + '/api/public/restaurants/demo/orders', { method: 'POST',
@@ -197,7 +197,7 @@ test('enabled beta rejects supplied contacts, destinations, notes and prices for
   });
 });
 
-test('beta public WhatsApp eligibility is allowlisted by slug and exposes no target', async () => {
+test('beta public WhatsApp contact is independent of ordering eligibility', async () => {
   const restaurant = { name: 'Synthetic Beta', slug: 'demo', currency: 'EGP',
     deliverySettings: { deliveryAvailable: true, whatsappOrderingEnabled: true },
     socialLinks: { whatsapp: 'https://wa.me/12025550100' } };
@@ -213,7 +213,7 @@ test('beta public WhatsApp eligibility is allowlisted by slug and exposes no tar
       assert.equal(response.status, 200);
       const dto = (await response.json()).restaurant;
       assert.equal(dto.whatsappOrderingAvailable, expected);
-      assert.equal(dto.socialLinks.whatsapp, null);
+      assert.equal(dto.socialLinks.whatsapp, 'https://wa.me/12025550100');
     });
   }
 });

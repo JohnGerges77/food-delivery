@@ -191,15 +191,15 @@ function CafeContact({ restaurant }: { restaurant: PublicRestaurant }) {
 export function CafeMenu({ initialProducts, initialPagination, featuredProducts }: {
   initialProducts: PublicProduct[]; initialPagination: PublicPage; featuredProducts: PublicProduct[];
 }) {
-  const ar = useLocale() === "ar";
+  const t = useTranslations("navigation");
   const { restaurant } = useStorefront();
   const params = useSearchParams();
   const category = params.get("category") ?? "all";
   return <div className={styles.menu}>
     <MenuOrderingPage key={category} initialProducts={initialProducts} initialPagination={initialPagination}
       cafe={{ category }}
-      intro={<CafeHero key={restaurant.slug} page="menu" title={ar ? "المنيو" : "The menu"}
-        description={restaurant.name} sources={menuHeroSources(restaurant, featuredProducts)} />} />
+      intro={<CafeHero key={restaurant.slug} page="menu" title={t("menu")}
+        sources={menuHeroSources(restaurant, featuredProducts)} />} />
   </div>;
 }
 

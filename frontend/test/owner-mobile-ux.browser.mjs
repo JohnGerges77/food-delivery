@@ -481,7 +481,7 @@ async function runInteractions() {
   await escape();
   restaurant.onlineOrderingEnabled = false;
   await navigate("en", "settings", "Digital Menu Only");
-  assert.equal(await js("document.querySelector('#settings-whatsapp')"), null);
+  assert.equal(await js("document.querySelector('#settings-whatsapp').inputMode"), "tel");
   restaurant.onlineOrderingEnabled = true;
   interactions.push("Settings phone types, expandable validation, branding save, preview and Digital Menu Only");
 

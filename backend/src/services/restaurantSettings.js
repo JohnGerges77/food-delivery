@@ -118,27 +118,30 @@ export async function patchOwnerRestaurant(connection, auth, body, { session, be
   }
   const restaurant = await getOwnerRestaurant(connection, auth, { session });
   const changesOrdering = Object.keys(updates).some((path) =>
-    path.startsWith('deliverySettings.') || path === 'socialLinks.whatsapp');
+    path.startsWith('deliverySettings.'));
   if (changesOrdering && !onlineOrderingEnabled(restaurant)) throw new OnlineOrderingDisabled();
   const numberPath = 'socialLinks.whatsapp';
   const enabledPath = 'deliverySettings.whatsappOrderingEnabled';
   const changesNumber = Object.hasOwn(updates, numberPath);
+  const changesToggle = Object.hasOwn(updates, enabledPath);
   const previousNumber = restaurant.socialLinks?.whatsapp ?? null;
+  const previouslyEnabled = restaurant.deliverySettings?.whatsappOrderingEnabled === true;
   const numberCondition = {};
-  if (changesNumber || Object.hasOwn(updates, enabledPath)) {
-    if (updates[numberPath] === '' && !Object.hasOwn(updates, enabledPath)) updates[enabledPath] = false;
-    const enabled = updates[enabledPath] ?? (restaurant.deliverySettings?.whatsappOrderingEnabled === true);
+  if (changesNumber || changesToggle) {
     const target = changesNumber ? updates[numberPath] : previousNumber;
-    if (enabled && !allowedWhatsAppTarget(restaurant.slug, target, betaWhatsAppTargets)) {
+    const approved = allowedWhatsAppTarget(restaurant.slug, target, betaWhatsAppTargets);
+    if (updates[enabledPath] === true && !approved) {
       const validDestination = allowedWhatsAppTarget(restaurant.slug, target);
       throw new InvalidRestaurantSettings(validDestination && betaWhatsAppTargets
         ? 'WHATSAPP_DESTINATION_NOT_APPROVED'
         : undefined);
     }
     // A concurrent request clearing the number must win before an enable-only save can use it.
-    if (enabled && !changesNumber) numberCondition[numberPath] = previousNumber;
-    if (betaWhatsAppTargets && changesNumber && !Object.hasOwn(updates, enabledPath)) {
-      numberCondition[enabledPath] = enabled ? true : { $in: [null, false] };
+    if (updates[enabledPath] === true && !changesNumber) numberCondition[numberPath] = previousNumber;
+    if (changesNumber && !changesToggle) {
+      // Do not authorize a new destination by saving public contact information.
+      if (previouslyEnabled && !approved) updates[enabledPath] = false;
+      numberCondition[enabledPath] = previouslyEnabled ? true : { $in: [null, false] };
     }
   }
   if (Object.hasOwn(updates, 'logoUrl') &&

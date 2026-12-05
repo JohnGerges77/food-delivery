@@ -162,10 +162,11 @@ export function validateSettingsForm(form: RestaurantSettingsForm, original: Own
     errors.phone = "Enter a valid phone number for the selected country.";
   }
   const whatsappNumberChanged = phoneChanged(form.whatsapp, form.whatsappCountry, original.socialLinks.whatsapp);
-  if (whatsappNumberChanged || (form.whatsappOrderingEnabled && !original.deliverySettings.whatsappOrderingEnabled)) {
+  const enablingWhatsAppOrdering = form.whatsappOrderingEnabled && !original.deliverySettings.whatsappOrderingEnabled;
+  if (whatsappNumberChanged || enablingWhatsAppOrdering) {
     const whatsapp = normalizeRestaurantPhone(form.whatsapp, form.whatsappCountry);
     if (whatsapp === null) errors.whatsapp = "Enter a valid WhatsApp number for the selected country.";
-    else if (form.whatsappOrderingEnabled && !whatsapp) errors.whatsapp = "Enter a WhatsApp number to enable WhatsApp ordering.";
+    else if (enablingWhatsAppOrdering && !whatsapp) errors.whatsapp = "Enter a WhatsApp number to enable WhatsApp ordering.";
   }
   for (const key of ["logoUrl", "aboutImageUrl", "heroImageUrl", "menuHeroImageUrl", "facebook", "instagram"] as const) {
     const value = form[key].trim();

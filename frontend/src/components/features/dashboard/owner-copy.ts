@@ -99,7 +99,7 @@ const ar: Record<string, string> = {
   'Could not load eligible categories. Retry to choose a Hero product.': 'تعذر تحميل الأقسام. أعد المحاولة لاختيار المنتج الرئيسي.',
   'Could not load products. Retry to choose a Hero product.': 'تعذر تحميل المنتجات. أعد المحاولة لاختيار المنتج الرئيسي.',
   'Request rejected. Check the trusted Origin and CSRF configuration, then retry.': 'تعذر تنفيذ الطلب. حاول مرة أخرى.',
-  'This WhatsApp number is not approved for ordering. Turn off WhatsApp ordering to save it.': 'رقم واتساب ده مش معتمد لاستقبال الطلبات. أوقف الطلب عبر واتساب عشان تحفظ الرقم.',
+  'This WhatsApp number is not approved for ordering. Leave ordering off to save it as a contact.': 'رقم واتساب ده مش معتمد لاستقبال الطلبات. خَلّي الطلب عبر واتساب متوقف عشان تحفظه كرقم تواصل.',
   'The server rejected these values. Review the fields and retry.': 'تعذر حفظ القيم. راجع الحقول وحاول مرة أخرى.',
   'Restaurant settings are unavailable for this owner.': 'إعدادات المطعم غير متاحة لهذا الحساب.',
   'Could not load restaurant settings. Check your connection and retry.': 'تعذر تحميل إعدادات المطعم. تحقق من الاتصال وحاول مرة أخرى.',

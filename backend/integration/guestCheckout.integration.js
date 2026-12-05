@@ -431,10 +431,21 @@ test('secure guest checkout on savora_test', async (t) => {
       const beta = `http://127.0.0.1:${betaServer.address().port}`;
       const visibleA = await restaurant(beta, a.slug);
       assert.equal(visibleA.whatsappOrderingAvailable, true);
-      assert.equal(visibleA.socialLinks.whatsapp, null);
+      assert.equal(visibleA.socialLinks.whatsapp, 'https://wa.me/12025550100');
       assert.equal((await restaurant(beta, b.slug)).whatsappOrderingAvailable, false);
       assert.equal((await settings(beta, secondToken, { socialLinks: { whatsapp: '+12025550100' },
         deliverySettings: { whatsappOrderingEnabled: true } })).status, 400);
+      const contactSave = await settings(beta, secondToken, {
+        phone: '1070705703', socialLinks: { whatsapp: '٠١٠٧٠٧٠٥٧٠٣' },
+      });
+      assert.equal(contactSave.status, 200);
+      const contact = (await contactSave.json()).restaurant;
+      assert.equal(contact.phone, '+201070705703');
+      assert.equal(contact.socialLinks.whatsapp, '+201070705703');
+      assert.equal(contact.deliverySettings.whatsappOrderingEnabled, false);
+      const publicContact = await restaurant(beta, b.slug);
+      assert.equal(publicContact.socialLinks.whatsapp, 'https://wa.me/201070705703');
+      assert.equal(publicContact.whatsappOrderingAvailable, false);
       const pizza = await product({ name: 'Pizza Margherita', price: 50,
         variants: [{ name: 'Medium', price: 200, isAvailable: true, sortOrder: 0 }] });
       const payload = { submissionMethod: 'whatsapp', items: [{ productId: String(pizza._id),

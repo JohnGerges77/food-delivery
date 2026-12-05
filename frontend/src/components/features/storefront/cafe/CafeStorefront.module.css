@@ -129,7 +129,8 @@
 
 .hero[data-cafe-hero="home"][data-has-photo="true"] { min-block-size: clamp(24rem, 39vw, 33.5rem); }
 .hero[data-cafe-hero="menu"] { min-block-size: 13rem; }
-.hero[data-cafe-hero="menu"] .heroInner { padding-block: 1.75rem; }
+.hero[data-cafe-hero="menu"] .heroInner { padding-block: 1rem; }
+.hero[data-cafe-hero="menu"] .heroMedia { inline-size: 66%; }
 .hero[data-cafe-hero="menu"] h1 { font-size: clamp(2.35rem, 4.1vw, 4.4rem); }
 .hero[data-has-photo="false"] .heroInner { padding-block: clamp(1.75rem, 4vw, 3.75rem); }
 .hero:focus-within :is(a, button):focus-visible { outline-color: var(--sf-cafe-on-dark); }
@@ -471,7 +472,8 @@
   .heroMedia { position: relative; inset: auto; inline-size: 100%; aspect-ratio: 2.25; order: 1; z-index: 0; }
   .heroMedia::after { background: linear-gradient(to bottom, var(--sf-cafe-deep), transparent 35%); }
   .hero[data-cafe-hero="home"][data-has-photo="true"], .hero[data-cafe-hero="menu"] { min-block-size: 0; }
-  .hero[data-cafe-hero="menu"] .heroMedia { aspect-ratio: 3.3; }
+  .hero[data-cafe-hero="menu"] .heroMedia { inline-size: 100%; aspect-ratio: 2.45; }
+  .hero[data-cafe-hero="menu"] .heroMedia::after { background: none; }
 
   .hero[data-cafe-hero="home"] {
     background: var(--sf-surface-alt);

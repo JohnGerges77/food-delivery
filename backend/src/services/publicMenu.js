@@ -87,7 +87,8 @@ export function serializePublicRestaurant(restaurant, { checkoutEnabled = true, 
     socialLinks: {
       facebook: restaurant.socialLinks?.facebook ?? null,
       instagram: restaurant.socialLinks?.instagram ?? null,
-      whatsapp: betaWhatsAppTargets ? null : whatsapp?.startsWith('+') ? normalizeWhatsAppNumber(whatsapp) : whatsapp ?? null,
+      whatsapp: betaWhatsAppTargets || whatsapp?.startsWith('+')
+        ? normalizeWhatsAppNumber(whatsapp) : whatsapp ?? null,
     },
     branding: {
       brandName: restaurant.branding?.brandName ?? null,

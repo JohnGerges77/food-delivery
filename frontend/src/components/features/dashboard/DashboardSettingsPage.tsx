@@ -30,7 +30,7 @@ const social: [Key, string, string?][] = [["facebook", "Facebook", "url"], ["ins
 function message(error: unknown, action: "load" | "save") {
   if (error instanceof ApiError) {
     if (error.code === "WHATSAPP_DESTINATION_NOT_APPROVED")
-      return "This WhatsApp number is not approved for ordering. Turn off WhatsApp ordering to save it.";
+      return "This WhatsApp number is not approved for ordering. Leave ordering off to save it as a contact.";
     if (error.status === 403) return "Request rejected. Check the trusted Origin and CSRF configuration, then retry.";
     if (error.status === 400) return "The server rejected these values. Review the fields and retry.";
     if (error.status === 404) return "Restaurant settings are unavailable for this owner.";
@@ -185,7 +185,7 @@ function RestaurantSettingsEditor({ ownerId }: { ownerId: string | undefined }) 
       </SettingsSection>
       <SettingsSection icon={MessageCircle} title={ar ? "روابط التواصل وواتساب" : "Social links and WhatsApp"} invalid={social.some(([key]) => Boolean(errors[key])) || Boolean(errors.whatsapp)}>
         <div className="grid gap-3 sm:grid-cols-2">{social.map(([key, label, type]) => field(key, label, type))}
-          {restaurant.onlineOrderingEnabled !== false && field("whatsapp", ar ? "رقم واتساب" : "WhatsApp number", "tel")}
+          {field("whatsapp", ar ? "رقم واتساب" : "WhatsApp number", "tel")}
         </div>
         {restaurant.onlineOrderingEnabled !== false && <label className="mt-3 flex min-h-11 items-center justify-between gap-3 rounded-lg bg-[color:var(--card-muted)] p-3">
           <span><span className="block font-semibold">{ar ? "تفعيل الطلب عبر واتساب" : "Enable WhatsApp ordering"}</span>

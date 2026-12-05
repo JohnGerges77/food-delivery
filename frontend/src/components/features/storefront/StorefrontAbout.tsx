@@ -72,5 +72,5 @@ export function StorefrontAbout({ home = false }: { home?: boolean }) {
       </div>}
     </section>
   </div>;
-  return home ? content : <main>{content}</main>;
+  return home ? content : <main className={styles.standalone}>{content}</main>;
 }
