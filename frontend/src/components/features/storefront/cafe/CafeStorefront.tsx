@@ -145,8 +145,8 @@ export function CafeHome({ restaurant, offers }: { restaurant: PublicRestaurant;
         </li>)}
       </ul>
     </section>}
+    <StorefrontAbout home showContact={false} />
     <CafeContact restaurant={restaurant} />
-    <StorefrontAbout home />
   </main>;
 }
 
@@ -170,7 +170,7 @@ function CafeContact({ restaurant }: { restaurant: PublicRestaurant }) {
   return <section className={styles.contact} id="contact">
     <div className={styles.contactCard}>
       <div className={styles.sectionHeading}>
-        <h2>{ar ? "تواصل معنا" : "Get in touch"}</h2>
+        <h2>{ar ? "تواصل معنا" : "Contact Us"}</h2>
         <Link href={href("/about")} className={styles.textLink}>{ar ? "عنّا" : "About"}<Arrow /></Link>
       </div>
       {facts.length > 0 && <dl className={styles.facts}>
@@ -249,6 +249,7 @@ export function CafeUnavailable() {
 export function CafeFooter() {
   const ar = useLocale() === "ar";
   const { restaurant, href } = useStorefront();
+  const pathname = usePathname();
   return <footer className={styles.footer}>
     <div className={styles.footerInner}>
       <div className={styles.footerTop}>
@@ -261,7 +262,7 @@ export function CafeFooter() {
       </div>
       <div className={styles.footerBottom}>
         <span>© {new Date().getFullYear()} <bdi>{restaurant.name}</bdi></span>
-        {restaurant.address && <bdi>{restaurant.address}</bdi>}
+        {restaurant.address && pathname !== href("/") && <bdi>{restaurant.address}</bdi>}
       </div>
     </div>
   </footer>;

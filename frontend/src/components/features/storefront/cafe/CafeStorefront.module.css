@@ -231,10 +231,12 @@
 .categoryList svg { color: var(--sf-accent-ink); }
 
 .contact {
+  inline-size: 100%;
   display: grid;
   align-items: start;
   gap: clamp(1.5rem, 5vw, 5rem);
   padding-block: clamp(1.75rem, 5vw, 4.25rem);
+  padding-block-start: 0;
   scroll-margin-block-start: 3.25rem;
 }
 
@@ -259,7 +261,7 @@
 
 .facts dt { display: flex; align-items: center; gap: .55rem; font-size: .95rem; font-weight: 700; }
 .facts svg { color: var(--sf-accent-ink); flex: none; }
-.facts dd { color: var(--sf-text); font-size: .95rem; align-self: center; }
+.facts dd { min-inline-size: 0; color: var(--sf-text); font-size: .95rem; align-self: center; overflow-wrap: anywhere; white-space: pre-line; }
 .facts a, .socials a { display: inline-flex; gap: .4rem; align-items: center; min-block-size: 44px; color: var(--sf-accent-ink); text-decoration: underline; text-underline-offset: .2em; }
 .socials { display: flex; align-items: center; flex-wrap: wrap; gap: .2rem 1rem; border-block-start: 1px solid var(--sf-border); }
 .socials a { font-size: .9rem; font-weight: 700; }

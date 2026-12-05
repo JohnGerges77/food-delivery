@@ -9,7 +9,7 @@ import { useStorefront } from "./StorefrontContext";
 import { StorefrontLink } from "./StorefrontLink";
 import styles from "./StorefrontAbout.module.css";
 
-export function StorefrontAbout({ home = false }: { home?: boolean }) {
+export function StorefrontAbout({ home = false, showContact = true }: { home?: boolean; showContact?: boolean }) {
   const { restaurant, href } = useStorefront();
   const ar = useLocale() === "ar";
   const t = useTranslations("storefront");
@@ -39,7 +39,7 @@ export function StorefrontAbout({ home = false }: { home?: boolean }) {
         </h1>}
         {restaurant.description?.trim() && <p className={styles.description} dir="auto">{restaurant.description}</p>}
         <div className={styles.information} id={home ? undefined : "contact"}>
-          <h2 className={styles.detailsHeading}>{t("businessInfo")}</h2>
+          {showContact && <h2 className={styles.detailsHeading}>{t("businessInfo")}</h2>}
           <StorefrontLink className={styles.menuLink} href={href("/menu")} data-about-menu>
             <UtensilsCrossed size={19} aria-hidden="true" />
             {t("exploreMenu")}
@@ -48,13 +48,13 @@ export function StorefrontAbout({ home = false }: { home?: boolean }) {
           {home && <StorefrontLink className={styles.aboutLink} href={href("/about")}>
             {ar ? "المزيد عنا" : "More about us"}<ArrowRight size={17} aria-hidden="true" className={styles.arrow} />
           </StorefrontLink>}
-          {facts.length > 0 && <dl className={styles.facts}>
+          {showContact && facts.length > 0 && <dl className={styles.facts}>
             {facts.map(({ label, value, target, icon: Icon }) => <div className={styles.fact} key={label} data-about-fact>
               <dt><Icon size={19} aria-hidden="true" />{label}</dt>
               <dd>{target ? <a href={target}><bdi>{value}</bdi></a> : <bdi>{value}</bdi>}</dd>
             </div>)}
           </dl>}
-          {socials.length > 0 && <div className={styles.socials}>
+          {showContact && socials.length > 0 && <div className={styles.socials}>
             {socials.map(({ label, url }) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}
           </div>}
         </div>
