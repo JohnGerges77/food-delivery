@@ -26,6 +26,11 @@
   background: var(--sf-surface-alt);
 }
 
+.nav :global([data-storefront-logo]) {
+  background: transparent;
+  box-shadow: none;
+}
+
 .navInner, .heroInner, .categories, .contact, .footerInner, .product {
   max-inline-size: var(--cafe-width);
   margin-inline: auto;
@@ -380,9 +385,8 @@
 }
 
 .footerBrand :global([data-storefront-logo]) {
-  background: #ebdfcf;
-  border-radius: .55rem;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sf-cafe-deep) 14%, transparent);
+  background: transparent;
+  box-shadow: none;
 }
 
 .footerBrand :global([data-storefront-logo]) img {
