@@ -110,6 +110,7 @@
 }
 
 .menuLink:hover { background: var(--sf-primary-hover); }
+.aboutLink { display: inline-flex; align-items: center; gap: .5rem; min-block-size: 44px; margin-inline-start: 1rem; color: var(--about-label); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
 .page :is(a):focus-visible { outline: 2px solid var(--about-label); outline-offset: 4px; }
 .page:dir(rtl) .arrow { transform: scaleX(-1); }
 

@@ -21,6 +21,7 @@ import type { ThemeFrameProps } from "../StorefrontFrame";
 import { StorefrontLink as Link } from "../StorefrontLink";
 import { StorefrontProductCard } from "../StorefrontProductCard";
 import styles from "./AquaStorefront.module.css";
+import { StorefrontAbout } from "../StorefrontAbout";
 
 function Brand({ restaurant }: { restaurant: PublicRestaurant }) {
   const name = restaurant.branding.brandName || restaurant.name;
@@ -197,6 +198,7 @@ export function AquaHome({ restaurant, initialProducts, offers }: {
       <h2>{t("storefront.businessInfo")}</h2>
       <ContactFacts delivery={Boolean(delivery)} />
     </section>}
+    <StorefrontAbout home />
   </main>;
 }
 

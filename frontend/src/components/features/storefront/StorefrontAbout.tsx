@@ -9,7 +9,7 @@ import { useStorefront } from "./StorefrontContext";
 import { StorefrontLink } from "./StorefrontLink";
 import styles from "./StorefrontAbout.module.css";
 
-export function StorefrontAbout() {
+export function StorefrontAbout({ home = false }: { home?: boolean }) {
   const { restaurant, href } = useStorefront();
   const ar = useLocale() === "ar";
   const t = useTranslations("storefront");
@@ -28,22 +28,26 @@ export function StorefrontAbout() {
     { label: "Facebook", url: restaurant.socialLinks.facebook },
   ].filter((link): link is { label: string; url: string } => Boolean(link.url && /^https?:\/\//i.test(link.url)));
 
-  return <main className={styles.page}>
+  const content = <div className={styles.page}>
     <section className={styles.about} data-storefront-about data-with-image={Boolean(src)} aria-labelledby="restaurant-about-title">
       <div className={styles.copy}>
         <p className={styles.eyebrow}>{t("aboutLabel")}</p>
-        <h1 className={styles.title} id="restaurant-about-title">
-          <bdi>{restaurant.name}</bdi>
-          <span>{t("getToKnowUs")}</span>
-        </h1>
+        {home ? <h2 className={styles.title} id="restaurant-about-title">
+          <bdi>{restaurant.name}</bdi><span>{ar ? "تعرّف علينا" : "About Us"}</span>
+        </h2> : <h1 className={styles.title} id="restaurant-about-title">
+          <bdi>{restaurant.name}</bdi><span>{t("getToKnowUs")}</span>
+        </h1>}
         {restaurant.description?.trim() && <p className={styles.description} dir="auto">{restaurant.description}</p>}
-        <div className={styles.information} id="contact">
+        <div className={styles.information} id={home ? undefined : "contact"}>
           <h2 className={styles.detailsHeading}>{t("businessInfo")}</h2>
           <StorefrontLink className={styles.menuLink} href={href("/menu")} data-about-menu>
             <UtensilsCrossed size={19} aria-hidden="true" />
             {t("exploreMenu")}
             <ArrowRight size={17} aria-hidden="true" className={styles.arrow} />
           </StorefrontLink>
+          {home && <StorefrontLink className={styles.aboutLink} href={href("/about")}>
+            {ar ? "المزيد عنا" : "More about us"}<ArrowRight size={17} aria-hidden="true" className={styles.arrow} />
+          </StorefrontLink>}
           {facts.length > 0 && <dl className={styles.facts}>
             {facts.map(({ label, value, target, icon: Icon }) => <div className={styles.fact} key={label} data-about-fact>
               <dt><Icon size={19} aria-hidden="true" />{label}</dt>
@@ -67,5 +71,6 @@ export function StorefrontAbout() {
         />}
       </div>}
     </section>
-  </main>;
+  </div>;
+  return home ? content : <main>{content}</main>;
 }

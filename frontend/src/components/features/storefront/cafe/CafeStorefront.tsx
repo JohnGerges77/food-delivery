@@ -19,6 +19,7 @@ import { StorefrontBrand } from "../StorefrontBrand";
 import type { ThemeFrameProps } from "../StorefrontFrame";
 import { StorefrontLink as Link } from "../StorefrontLink";
 import styles from "./CafeStorefront.module.css";
+import { StorefrontAbout } from "../StorefrontAbout";
 
 function Arrow() {
   return <ArrowRight size={18} strokeWidth={1.8} aria-hidden="true" className={styles.arrow} />;
@@ -145,6 +146,7 @@ export function CafeHome({ restaurant, offers }: { restaurant: PublicRestaurant;
       </ul>
     </section>}
     <CafeContact restaurant={restaurant} />
+    <StorefrontAbout home />
   </main>;
 }
 
