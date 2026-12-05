@@ -473,7 +473,18 @@
   .heroMedia::after { background: linear-gradient(to bottom, var(--sf-cafe-deep), transparent 35%); }
   .hero[data-cafe-hero="home"][data-has-photo="true"], .hero[data-cafe-hero="menu"] { min-block-size: 0; }
   .hero[data-cafe-hero="menu"] .heroMedia { inline-size: 100%; aspect-ratio: 2.45; }
-  .hero[data-cafe-hero="menu"] .heroMedia::after { background: none; }
+  .hero[data-cafe-hero="menu"][data-has-photo="true"] { display: grid; }
+  .hero[data-cafe-hero="menu"][data-has-photo="true"] .heroMedia,
+  .hero[data-cafe-hero="menu"][data-has-photo="true"] .heroInner { grid-area: 1 / 1; }
+  .hero[data-cafe-hero="menu"][data-has-photo="true"] .heroInner {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    padding-block: 1.1rem 2.5rem;
+  }
+  .hero[data-cafe-hero="menu"] .heroMedia::after {
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--sf-cafe-deep) 85%, transparent), transparent 72%);
+  }
 
   .hero[data-cafe-hero="home"] {
     background: var(--sf-surface-alt);
